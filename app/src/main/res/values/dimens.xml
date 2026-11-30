@@ -60,7 +60,7 @@
     <dimen name="feature_icon_radius">12dp</dimen>
 
     <!-- Swatch màu -->
-    <dimen name="swatch_size">40dp</dimen>
+    <dimen name="swatch_size">42dp</dimen>
     <dimen name="swatch_ring">2dp</dimen>
 
     <!-- Nút tròn -->

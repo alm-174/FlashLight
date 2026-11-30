@@ -18,33 +18,14 @@ import com.example.flashlight.core.ui.fitSystemBars
 import com.example.flashlight.databinding.DialogColorPickerBinding
 import kotlin.math.roundToInt
 
-/**
- * Hộp chọn màu dùng chung cho ScreenLight, LED, Edge Lighting.
- *
- * Trả kết quả bằng Fragment Result API thay vì truyền callback (lambda) vào dialog. Vì sao?
- *  Khi xoay máy / đổi ngôn ngữ, hệ thống tạo lại dialog bằng constructor rỗng → lambda truyền vào
- *  sẽ mất. Fragment Result gắn với requestKey, nên Activity vẫn nhận được kết quả sau khi tạo lại.
- *
- * Theo Figma: không có nút Cancel – đóng không chọn màu bằng cách chạm ra vùng tối ngoài thẻ
- * hoặc bấm Back. Vì cửa sổ được phóng to phủ kín màn hình (để thẻ nằm đúng vị trí dưới header),
- * cơ chế "chạm ngoài để đóng" mặc định của Dialog không còn tác dụng, nên rootPicker tự
- * setOnClickListener { dismiss() }; card (thẻ trắng) clickable riêng để chặn chạm lọt xuống rootPicker.
- *
- * Cách dùng ở Activity:
- *   supportFragmentManager.setFragmentResultListener(KEY, this) { _, b ->
- *       val color = ColorPickerDialog.colorFrom(b)
- *   }
- *   ColorPickerDialog.show(supportFragmentManager, KEY, initialColor)
- */
+
 class ColorPickerDialog : DialogFragment() {
 
     private var _binding: DialogColorPickerBinding? = null
     private val binding get() = _binding!!
 
-    /** Màu đang chọn ở dạng HSV: [hue 0..360, saturation 0..1, value 0..1]. */
     private val hsv = FloatArray(3)
 
-    /** Độ trong suốt đang chọn, 0..255 (tách riêng khỏi hsv vì Color.colorToHSV bỏ qua alpha). */
     private var alpha = 255
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {

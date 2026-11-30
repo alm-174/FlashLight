@@ -28,7 +28,7 @@ enum class FlashMode(
         R.drawable.img_sos_off, R.drawable.img_sos_on, R.dimen.flash_image_sos
     ),
     DJ(
-        R.string.flash_tab_dj, R.drawable.ic_music_note,
+        R.string.flash_tab_dj, R.drawable.ic_dj,
         R.drawable.img_dj_off, R.drawable.img_dj_on, R.dimen.flash_image_dj
     )
 }

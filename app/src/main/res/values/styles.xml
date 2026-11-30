@@ -90,14 +90,19 @@
         <item name="cardElevation">0dp</item>
     </style>
 
-    <!-- Slider: track cao 8dp bo 4dp màu track (#353534), núm 24dp (bán kính 12dp) -->
-    <style name="Widget.App.Slider" parent="Widget.Material3.Slider">
-        <item name="trackColorActive">@color/primary</item>
+    <!-- Slider: rãnh xám #353534 8dp cả 2 bên núm, núm tròn xanh 24dp, không chấm/bong bóng (Figma) -->
+    <style name="Widget.App.Slider" parent="Widget.MaterialComponents.Slider">
+        <item name="trackColorActive">@color/track</item>
         <item name="trackColorInactive">@color/track</item>
+        <item name="trackHeight">8dp</item>
         <item name="thumbColor">@color/primary</item>
-        <item name="trackHeight">@dimen/slider_track_height</item>
-        <item name="thumbRadius">@dimen/slider_thumb_radius</item>
+        <item name="thumbRadius">18dp</item>
+        <item name="thumbElevation">0dp</item>
+        <item name="haloColor">@android:color/transparent</item>
         <item name="labelBehavior">gone</item>
+        <item name="tickVisible">false</item>
+        <item name="tickColorActive">@android:color/transparent</item>
+        <item name="tickColorInactive">@android:color/transparent</item>
     </style>
 
     <!-- Chip: nền surface, viền stroke, bo 8dp; khi checked: viền primary, chữ primary -->

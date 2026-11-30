@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play (Figma: Play 800x360 – màn ngang): toàn màn hình 1 màu + nút đóng 28dp góc trái trên -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootPlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:background="#4FC3F7"
+    tools:context=".ui.screenlight.ScreenLightPlayActivity">
+
+    <ImageButton
+        android:id="@+id/btnClose"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_margin="24dp"
+        android:background="@drawable/bg_ft_round_dark"
+        android:contentDescription="@string/ft_close"
+        android:padding="4dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_close"
+        app:tint="@color/text_primary" />
+</FrameLayout>

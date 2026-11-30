@@ -13,6 +13,7 @@ import com.example.flashlight.R
 import com.example.flashlight.core.ui.DotGridDrawable
 import com.example.flashlight.databinding.ActivityHomeBinding
 import com.example.flashlight.ui.flash.FlashActivity
+import com.example.flashlight.ui.screenlight.ScreenLightActivity
 import com.example.flashlight.ui.settings.SettingsActivity
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -77,8 +78,12 @@ class HomeActivity : AppCompatActivity() {
             startActivity(Intent(this, FlashActivity::class.java))
         }
         binding.btnSetUpAlerts.setOnClickListener { /* TODO GĐ 9: mở FlashAlertActivity */ }
-        binding.btnScreenlightOpen.setOnClickListener { /* TODO GĐ 6: mở ScreenLightActivity */ }
-        binding.tvAdjust.setOnClickListener { /* TODO GĐ 6: mở ScreenLightActivity */ }
+        binding.btnScreenlightOpen.setOnClickListener {
+            startActivity(Intent(this, ScreenLightActivity::class.java))
+        }
+        binding.tvAdjust.setOnClickListener {
+            startActivity(Intent(this, ScreenLightActivity::class.java))
+        }
         binding.btnEdgeOpen.setOnClickListener { /* TODO GĐ 10: mở EdgeLightingActivity */ }
     }
 }

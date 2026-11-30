@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import com.example.flashlight.R
 import com.example.flashlight.core.ui.ColorPaletteAdapter
+import com.example.flashlight.core.ui.applyGlowThumb
 import com.example.flashlight.core.ui.applySystemBarsPadding
 import com.example.flashlight.core.ui.setupPalette
 import com.example.flashlight.core.ui.toast
@@ -41,6 +42,7 @@ class ComponentsPreviewActivity : AppCompatActivity() {
         // Slider Row (B5)
         binding.sliderRowSample.tvLabel.text = "Brightness"
         binding.sliderRowSample.slider.apply {
+            applyGlowThumb()
             valueFrom = 0f
             valueTo = 100f
             value = 80f
