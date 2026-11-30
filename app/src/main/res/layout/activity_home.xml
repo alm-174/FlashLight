@@ -157,8 +157,8 @@
                         android:layout_width="@dimen/home_play_now_width"
                         android:layout_height="@dimen/home_small_button_height"
                         android:background="@drawable/bg_button_gradient"
-                        android:foreground="?attr/selectableItemBackground"
                         android:fontFamily="@font/pathway_extreme_bold"
+                        android:foreground="?attr/selectableItemBackground"
                         android:gravity="center"
                         android:text="@string/home_play_now"
                         android:textColor="@color/on_primary"
@@ -506,18 +506,6 @@
                     </FrameLayout>
 
                     <FrameLayout
-                        android:id="@+id/preset2"
-                        android:layout_width="@dimen/home_preset_slot"
-                        android:layout_height="@dimen/home_preset_slot">
-                        <View
-                            android:layout_width="@dimen/home_preset_dot"
-                            android:layout_height="@dimen/home_preset_dot"
-                            android:layout_gravity="center"
-                            android:background="@drawable/bg_circle"
-                            android:backgroundTint="@color/home_preset_2" />
-                    </FrameLayout>
-
-                    <FrameLayout
                         android:id="@+id/preset3"
                         android:layout_width="@dimen/home_preset_slot"
                         android:layout_height="@dimen/home_preset_slot">
@@ -539,14 +527,28 @@
                             android:layout_gravity="center"
                             android:background="@drawable/bg_circle"
                             android:backgroundTint="@color/home_preset_4" />
+
+                        <FrameLayout
+                            android:id="@+id/preset2"
+                            android:layout_width="@dimen/home_preset_slot"
+                            android:layout_height="@dimen/home_preset_slot">
+
+                            <View
+                                android:layout_width="@dimen/home_preset_dot"
+                                android:layout_height="@dimen/home_preset_dot"
+                                android:layout_gravity="center"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/home_preset_2" />
+                        </FrameLayout>
                     </FrameLayout>
 
                     <FrameLayout
                         android:id="@+id/preset5"
                         android:layout_width="@dimen/home_preset_slot"
                         android:layout_height="@dimen/home_preset_slot">
+
                         <View
-                            android:layout_width="@dimen/home_preset_dot"
+                            android:layout_width="26dp"
                             android:layout_height="@dimen/home_preset_dot"
                             android:layout_gravity="center"
                             android:background="@drawable/bg_circle"

@@ -1,24 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Một ô của bảng màu. Ô rộng = 1/5 hàng, cao 54dp (= vòng tròn 42 + khoảng cách hàng 12).
+  Vòng tròn 42dp nằm sát trái → các màu cách nhau ~16dp như Figma.
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="@dimen/swatch_size"
-    android:layout_height="@dimen/swatch_size"
-    android:clickable="true"
-    android:focusable="true">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/ft_swatch_row">
 
-    <View
-        android:id="@+id/vColor"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_margin="@dimen/space_4"
-        android:background="@drawable/bg_circle"
-        tools:backgroundTint="#34D399" />
+    <FrameLayout
+        android:id="@+id/swatch"
+        android:layout_width="@dimen/ft_swatch"
+        android:layout_height="@dimen/ft_swatch"
+        android:foreground="?attr/selectableItemBackgroundBorderless">
 
-    <View
-        android:id="@+id/vSelectedRing"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_swatch_ring"
+        <ImageView
+            android:id="@+id/ivIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:tint="@color/primary" />
+    </FrameLayout>
+
+    <!-- Dấu x nhỏ góc phải trên – chỉ hiện trong hộp "Edit Border Color" -->
+    <ImageView
+        android:id="@+id/ivDelete"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginStart="30dp"
+        android:background="@drawable/bg_ft_round_dark"
+        android:contentDescription="@string/ft_close"
+        android:padding="2dp"
+        android:src="@drawable/ic_close"
         android:visibility="gone"
-        tools:visibility="visible" />
+        app:tint="@color/text_primary" />
 </FrameLayout>

@@ -4,10 +4,10 @@ import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
-import androidx.recyclerview.widget.GridLayoutManager
 import com.example.flashlight.R
-import com.example.flashlight.core.ui.ColorSwatchAdapter
+import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.applySystemBarsPadding
+import com.example.flashlight.core.ui.setupPalette
 import com.example.flashlight.core.ui.toast
 import com.example.flashlight.databinding.ActivityComponentsPreviewBinding
 
@@ -59,14 +59,13 @@ class ComponentsPreviewActivity : AppCompatActivity() {
 
     private fun setupColorGrid() {
         val presetColors = resources.getIntArray(R.array.preset_colors).toList()
-        val adapter = ColorSwatchAdapter(
-            actionIconRes = R.drawable.ic_back,
-            onActionClick = { toast("Open Color Picker") },
-            onColorSelected = { color -> toast("Selected: #${Integer.toHexString(color)}") }
+        val adapter = ColorPaletteAdapter(
+            addIcon = R.drawable.ic_back,
+            onAddClick = { toast("Open Color Picker") },
+            onColorClick = { color -> toast("Selected: #${Integer.toHexString(color)}") }
         )
-        binding.rvColors.layoutManager = GridLayoutManager(this, 6)
-        binding.rvColors.adapter = adapter
-        adapter.submitColors(presetColors, presetColors.firstOrNull())
+        binding.rvColors.setupPalette(adapter)
+        adapter.submit(presetColors, selected = presetColors.firstOrNull())
     }
 
     private fun setupPowerButton() {
