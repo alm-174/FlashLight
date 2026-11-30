@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Hộp chọn màu (Figma: thẻ trắng #FCFCFC bo 7, rộng 328, nằm NGAY DƯỚI header, không ở giữa màn).
+  rootPicker phủ kín màn hình + nền tối (set ở ColorPickerDialog.onStart) – chạm vào rootPicker
+  (ngoài thẻ) = đóng không chọn màu. card là thẻ trắng thật, tự clickable để chạm trong thẻ không đóng.
+  [Tiêu đề + mô tả – chỉ Edge Lighting có]
+  [Ô vuông độ đậm/độ sáng 269dp]
+  [Thanh cầu vồng 17dp]
+  [Thanh độ trong suốt 17dp]
+  [HEX] [R] [G] [B]
+  [Nút Choose/Apply] (không có Cancel – chạm ra ngoài hoặc Back để đóng)
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootPicker"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:id="@+id/card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="60dp"
+        android:background="@drawable/bg_picker_dialog"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/pathway_extreme_semibold"
+            android:gravity="center"
+            android:textColor="@color/picker_text"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:text="Add Border Color"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:fontFamily="@font/pathway_extreme_regular"
+            android:gravity="center"
+            android:textColor="@color/picker_subtitle"
+            android:textSize="14sp"
+            android:visibility="gone"
+            tools:text="Set the color of your edge effect"
+            tools:visibility="visible" />
+
+        <com.example.flashlight.core.ui.colorpicker.SatValView
+            android:id="@+id/satVal"
+            android:layout_width="match_parent"
+            android:layout_height="269dp" />
+
+        <com.example.flashlight.core.ui.colorpicker.HueSliderView
+            android:id="@+id/hueSlider"
+            android:layout_width="match_parent"
+            android:layout_height="17dp"
+            android:layout_marginTop="14dp" />
+
+        <com.example.flashlight.core.ui.colorpicker.AlphaSliderView
+            android:id="@+id/alphaSlider"
+            android:layout_width="match_parent"
+            android:layout_height="17dp"
+            android:layout_marginTop="14dp" />
+
+        <!-- HEX | R | G | B : chỉ hiển thị giá trị đang chọn -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.7"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/pathway_extreme_regular"
+                    android:text="@string/picker_hex"
+                    android:textColor="@color/picker_text"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvHex"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/bg_picker_field"
+                    android:fontFamily="@font/pathway_extreme_regular"
+                    android:gravity="center"
+                    android:textColor="@color/picker_text"
+                    android:textSize="16sp"
+                    tools:text="#9751F2" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="3"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/picker_r"
+                        android:textColor="@color/picker_text"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/picker_g"
+                        android:textColor="@color/picker_text"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/picker_b"
+                        android:textColor="@color/picker_text"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/bg_picker_field"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvRed"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textColor="@color/picker_text"
+                        android:textSize="16sp"
+                        tools:text="151" />
+
+                    <TextView
+                        android:id="@+id/tvGreen"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textColor="@color/picker_text"
+                        android:textSize="16sp"
+                        tools:text="81" />
+
+                    <TextView
+                        android:id="@+id/tvBlue"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textColor="@color/picker_text"
+                        android:textSize="16sp"
+                        tools:text="242" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnConfirm"
+            style="@style/Ft.Button.Primary"
+            android:layout_marginTop="24dp"
+            tools:text="Choose" />
+    </LinearLayout>
+</FrameLayout>
