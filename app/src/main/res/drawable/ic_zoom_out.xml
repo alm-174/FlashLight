@@ -18,13 +18,6 @@
       android:strokeColor="#ffffff"
       android:strokeLineCap="round"/>
   <path
-      android:pathData="M11,8V14"
-      android:strokeLineJoin="round"
-      android:strokeWidth="2"
-      android:fillColor="#00000000"
-      android:strokeColor="#ffffff"
-      android:strokeLineCap="round"/>
-  <path
       android:pathData="M8,11H14"
       android:strokeLineJoin="round"
       android:strokeWidth="2"

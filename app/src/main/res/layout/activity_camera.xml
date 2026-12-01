@@ -73,7 +73,6 @@
         android:layout_height="145dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:layout_marginBottom="61dp"
         android:paddingStart="32dp"
         android:paddingEnd="32dp">
 
