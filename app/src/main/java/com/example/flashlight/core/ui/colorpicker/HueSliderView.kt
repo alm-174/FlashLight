@@ -13,7 +13,7 @@ import android.view.MotionEvent
 import android.view.View
 import com.example.flashlight.core.ui.dpToPx
 
-/** Thanh cầu vồng chọn sắc màu (hue 0..360). Nút tròn tô đúng màu đang chọn, viền trắng. */
+
 class HueSliderView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null

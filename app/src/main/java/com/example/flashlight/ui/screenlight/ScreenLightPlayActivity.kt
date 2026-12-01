@@ -10,13 +10,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * Màn hình phát sáng toàn màn hình.
- *  - FLAG_KEEP_SCREEN_ON: không tự tắt màn hình khi đang dùng làm đèn.
- *  - screenBrightness: chỉ đổi độ sáng CỦA CỬA SỔ NÀY, thoát ra là máy về độ sáng cũ,
- *    nên không cần quyền WRITE_SETTINGS.
- * Chạm vào màn hình để ẩn/hiện nút đóng.
- */
+
 @AndroidEntryPoint
 class ScreenLightPlayActivity : AppCompatActivity() {
 

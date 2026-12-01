@@ -13,6 +13,8 @@ import com.example.flashlight.R
 import com.example.flashlight.core.ui.DotGridDrawable
 import com.example.flashlight.databinding.ActivityHomeBinding
 import com.example.flashlight.ui.flash.FlashActivity
+import com.example.flashlight.ui.led.LedActivity
+import com.example.flashlight.ui.led.LedPlayActivity
 import com.example.flashlight.ui.screenlight.ScreenLightActivity
 import com.example.flashlight.ui.settings.SettingsActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -72,8 +74,12 @@ class HomeActivity : AppCompatActivity() {
         binding.btnSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        binding.btnPlayNow.setOnClickListener { /* TODO GĐ 7: mở LedPlayActivity */ }
-        binding.tvCustomText.setOnClickListener { /* TODO GĐ 7: mở LedActivity */ }
+        binding.btnPlayNow.setOnClickListener {
+            startActivity(Intent(this, LedPlayActivity::class.java))
+        }
+        binding.tvCustomText.setOnClickListener {
+            startActivity(Intent(this, LedActivity::class.java))
+        }
         binding.btnExploreModes.setOnClickListener {
             startActivity(Intent(this, FlashActivity::class.java))
         }

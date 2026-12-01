@@ -5,16 +5,15 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
-import com.example.flashlight.core.ui.colorpicker.ColorPickerDialog
 import com.example.flashlight.core.ui.dpToPx
 import com.example.flashlight.core.ui.applyGlowThumb
+import com.example.flashlight.core.ui.colorpicker.ColorPickerDialog
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
 import com.example.flashlight.core.ui.fitSystemBars
 import com.example.flashlight.core.ui.setupPalette
@@ -91,8 +90,7 @@ class ScreenLightActivity : AppCompatActivity() {
     }
 
     private fun render(config: ScreenLightConfig) {
-        // 84% độ đục như Figma
-        previewBackground.setColor(ColorUtils.setAlphaComponent(config.color, 214))
+        previewBackground.setColor(config.color)
         if (!draggingBrightness) {
             binding.tvBrightness.text = getString(R.string.ft_percent, config.brightness)
             binding.sliderBrightness.value = config.brightness.toFloat().coerceIn(5f, 100f)

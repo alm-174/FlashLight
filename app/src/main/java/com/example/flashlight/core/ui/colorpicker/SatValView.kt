@@ -16,6 +16,9 @@ import com.example.flashlight.core.ui.dpToPx
 /**
  * Ô vuông chọn độ đậm (saturation, trục ngang) và độ sáng (value, trục dọc) cho 1 sắc màu (hue).
  *
+ * Satuation: độ đậm nhạt
+ * Value: độ sáng
+ *
  * Cách vẽ: vẽ 2 lớp chồng lên nhau trong cùng khung bo góc
  *   - lớp 1 ngang: trắng → màu thuần của hue  (độ đậm tăng dần sang phải)
  *   - lớp 2 dọc:   trong suốt → đen            (tối dần xuống dưới)
@@ -50,6 +53,7 @@ class SatValView @JvmOverloads constructor(
     }
 
     fun setSatVal(s: Float, v: Float) {
+        //coerceIn nếu soos vươt quá min hoặc max thì trả về min hoặc max
         saturation = s.coerceIn(0f, 1f)
         value = v.coerceIn(0f, 1f)
         invalidate()

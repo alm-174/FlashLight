@@ -2,6 +2,7 @@ package com.example.flashlight.ui.screenlight
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.flashlight.core.ui.DefaultPalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,10 +31,24 @@ class ScreenLightViewModel @Inject constructor(
     }
 
     /** Màu mới từ hộp chọn màu: thêm vào cuối bảng (nếu chưa có) và chọn luôn. */
-    fun addColor(color: Int) = viewModelScope.launch {
-        store.update { c ->
-            val custom = if (color in c.customColors) c.customColors else c.customColors + color
-            c.copy(color = color, customColors = custom)
+    fun addColor(color: Int) {
+        val defaultColors = DefaultPalette.colors.take(6)
+        val maxCustom = 9 - defaultColors.size // = 2 màu mới
+
+        viewModelScope.launch {
+            store.update { current ->
+                val updatedCustom = if (color in defaultColors) {
+                    // Nếu màu vừa chọn trùng với 7 màu mặc định thì không cần thêm vào custom
+                    current.customColors.takeLast(maxCustom)
+                } else {
+                    // Xóa nếu đã tồn tại để tránh trùng, thêm màu mới vào cuối, rồi giữ lại 2 màu mới nhất
+                    (listOf(color) + current.customColors.filterNot { it == color }).take(maxCustom)
+                }
+                current.copy(
+                    color = color,
+                    customColors = updatedCustom
+                )
+            }
         }
     }
 }
