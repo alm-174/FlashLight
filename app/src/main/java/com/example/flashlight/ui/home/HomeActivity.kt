@@ -12,6 +12,7 @@ import androidx.core.view.updatePadding
 import com.example.flashlight.R
 import com.example.flashlight.core.ui.DotGridDrawable
 import com.example.flashlight.databinding.ActivityHomeBinding
+import com.example.flashlight.ui.camera.CameraActivity
 import com.example.flashlight.ui.flash.FlashActivity
 import com.example.flashlight.ui.led.LedActivity
 import com.example.flashlight.ui.led.LedPlayActivity
@@ -70,7 +71,9 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun setupClicks() {
-        binding.btnCamera.setOnClickListener { /* TODO GĐ 8: mở CameraActivity */ }
+        binding.btnCamera.setOnClickListener {
+            startActivity(Intent(this, CameraActivity::class.java))
+        }
         binding.btnSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }

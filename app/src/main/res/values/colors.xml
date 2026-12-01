@@ -123,7 +123,8 @@
     <color name="flash_icon">#111111</color>
 
     <!-- Camera -->
-    <color name="camera_button_bg">#99221111</color>
+    <color name="camera_button_bg">#121212</color>
+    <color name="bg_camera">#CC000000</color>
 
     <!-- LED -->
     <color name="led_default_text">#FFD54F</color>
