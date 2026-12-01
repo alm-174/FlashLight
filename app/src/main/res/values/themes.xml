@@ -36,4 +36,14 @@
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.FlashLight</item>
     </style>
+
+    <style name="Widget.App.Slider.Zoom" parent="Widget.App.Slider">
+        <item name="trackHeight">3dp</item>
+        <item name="trackColorActive">#FFFFFF</item>
+        <item name="trackColorInactive">#4DFFFFFF</item>
+        <item name="thumbRadius">10dp</item>          <!-- = nửa kích thước nút (20dp) -->
+        <item name="haloRadius">0dp</item>            <!-- bỏ quầng tròn khi chạm -->
+        <item name="labelBehavior">gone</item>        <!-- bỏ bong bóng số khi kéo -->
+        <item name="tickVisible">false</item>
+    </style>
 </resources>

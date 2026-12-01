@@ -43,18 +43,14 @@
 
             <com.google.android.material.slider.Slider
                 android:id="@+id/sliderZoom"
-                style="@style/Widget.App.Slider"
+                style="@style/Widget.App.Slider.Zoom"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:stepSize="0"
                 android:valueFrom="0"
                 android:valueTo="1"
-                app:thumbColor="@color/text_primary"
-                app:trackColorActive="@color/text_primary"
-                app:trackColorInactive="#66FFFFFF"
-                app:trackHeight="8dp"
-                app:thumbRadius="9dp" />
+                app:trackHeight="@dimen/space_8"/>
+
 
             <ImageButton
                 android:id="@+id/btnZoomIn"

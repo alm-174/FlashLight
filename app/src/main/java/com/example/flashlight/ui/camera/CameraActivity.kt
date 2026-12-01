@@ -67,6 +67,8 @@ class CameraActivity : AppCompatActivity() {
         binding.btnCapture.setOnClickListener { takePhoto() }
         binding.btnTorch.setOnClickListener { toggleTorch() }
 
+        binding.sliderZoom.setCustomThumbDrawable(R.drawable.bg_zoom_thumb)
+
         binding.sliderZoom.addOnChangeListener { _, value, fromUser ->
             if (fromUser) camera?.cameraControl?.setLinearZoom(value)
         }

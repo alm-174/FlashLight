@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nút kéo zoom (Figma: tròn 20dp, viền, 2 gạch "=" ở giữa) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Lớp 1: hình tròn -->
+    <item android:width="20dp" android:height="20dp">
+        <shape android:shape="oval">
+            <solid android:color="#666D80" />                 <!-- màu nền nút: lấy từ Figma -->
+            <stroke android:width="1.5dp" android:color="@color/white" />  <!-- màu viền: lấy từ Figma -->
+        </shape>
+    </item>
+
+    <!-- Lớp 2: gạch trên -->
+    <item android:width="8dp" android:height="1.5dp"
+        android:gravity="center" android:top="-3dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/white" />
+            <corners android:radius="1dp" />
+        </shape>
+    </item>
+
+    <!-- Lớp 3: gạch dưới -->
+    <item android:width="8dp" android:height="1.5dp"
+        android:gravity="center" android:top="3dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/white" />
+            <corners android:radius="1dp" />
+        </shape>
+    </item>
+</layer-list>
