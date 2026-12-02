@@ -18,6 +18,7 @@ import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.DotGridDrawable
 import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityHomeBinding
+import com.example.flashlight.ui.alert.FlashAlertActivity
 import com.example.flashlight.ui.camera.CameraActivity
 import com.example.flashlight.ui.flash.FlashActivity
 import com.example.flashlight.ui.led.LedActivity
@@ -51,7 +52,6 @@ class HomeActivity : AppCompatActivity() {
         setupViews()
         setupClicks()
 
-        // cuối onCreate:
         observeInternet(networkMonitor)
 
     }
@@ -103,7 +103,9 @@ class HomeActivity : AppCompatActivity() {
         binding.btnExploreModes.setOnClickListener {
             startActivity(Intent(this, FlashActivity::class.java))
         }
-        binding.btnSetUpAlerts.setOnClickListener { /* TODO GĐ 9: mở FlashAlertActivity */ }
+        binding.btnSetUpAlerts.setOnClickListener {
+            startActivity(Intent(this, FlashAlertActivity::class.java))
+        }
         binding.btnScreenlightOpen.setOnClickListener {
             startActivity(Intent(this, ScreenLightActivity::class.java))
         }

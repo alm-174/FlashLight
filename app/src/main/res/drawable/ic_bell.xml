@@ -1,11 +1,17 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material icon 24dp; tô màu bằng app:tint -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.89,2 2,2zM18,16v-5c0,-3.07 -1.64,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5s-1.5,0.67 -1.5,1.5v0.68C7.63,5.36 6,7.92 6,11v5l-2,2v1h16v-1l-2,-2z" />
+    android:width="17dp"
+    android:height="21dp"
+    android:viewportWidth="17"
+    android:viewportHeight="21">
+  <path
+      android:pathData="M8.5,15.848C14.139,15.848 16.748,15.124 17,12.22C17,9.319 15.181,9.505 15.181,5.945C15.181,3.164 12.545,0 8.5,0C4.455,0 1.819,3.164 1.819,5.945C1.819,9.505 0,9.319 0,12.22C0.253,15.135 2.862,15.848 8.5,15.848Z"
+      android:fillColor="#34D399"
+      android:fillType="evenOdd"/>
+  <path
+      android:pathData="M10.889,18.857C9.525,20.372 7.397,20.39 6.02,18.857"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.5"
+      android:fillColor="#00000000"
+      android:strokeColor="#34D399"
+      android:strokeLineCap="round"/>
 </vector>

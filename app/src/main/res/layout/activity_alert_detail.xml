@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Chi tiết 1 loại báo đèn (Figma: Flash Alert | Incoming Calls / SMS / Notification)
+        ( vòng tròn màu 153 + icon )
+  [Status: On                  (●) ]   ← công tắc
+  [Select App                    › ]   ← chỉ Notification
+  [Flashing Speed                  ]
+  [Flashing ON              0.5s   ]
+  [━━●━━━━━━━━━━━━━━━━━━━━━        ]
+  [Flashing OFF             0.5s   ]
+  [━━●━━━━━━━━━━━━━━━━━━━━━        ]
+  [             TEST               ]
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootDetail"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical"
+    tools:context=".ui.alert.AlertDetailActivity">
+
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_screen_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_padding"
+            android:paddingTop="20dp"
+            android:paddingEnd="@dimen/screen_padding"
+            android:paddingBottom="24dp">
+
+            <FrameLayout
+                android:id="@+id/circle"
+                android:layout_width="@dimen/alert_circle"
+                android:layout_height="@dimen/alert_circle"
+                android:background="@drawable/bg_flash_circle"
+                tools:backgroundTint="@color/alert_call">
+
+                <ImageView
+                    android:id="@+id/ivIcon"
+                    android:layout_width="@dimen/alert_circle_icon"
+                    android:layout_height="@dimen/alert_circle_icon"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/text_primary"
+                    tools:src="@drawable/ic_phone" />
+            </FrameLayout>
+
+            <!-- Status -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/alert_row_height"
+                android:layout_marginTop="32dp"
+                android:background="@drawable/bg_alert_row"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp">
+
+                <TextView
+                    android:id="@+id/tvStatus"
+                    style="@style/Ft.Text.CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    tools:text="Status: Off" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchStatus"
+                    style="@style/Ft.Switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- Select App (chỉ Notification) -->
+            <LinearLayout
+                android:id="@+id/rowSelectApp"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/alert_row_height"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_alert_row"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    style="@style/Ft.Text.CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/alert_select_app" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/primary" />
+            </LinearLayout>
+
+            <!-- Flashing Speed -->
+            <LinearLayout
+                style="@style/Ft.Card"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    style="@style/Ft.Text.CardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/alert_flashing_speed" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ft_title_to_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Ft.Text.Label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/alert_flashing_on" />
+
+                    <TextView
+                        android:id="@+id/tvOnValue"
+                        style="@style/Ft.Text.Value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="0.5s" />
+                </LinearLayout>
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderOn"
+                    style="@style/Widget.App.Slider"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="-12dp"
+                    android:layout_marginEnd="-12dp"
+                    android:stepSize="100"
+                    android:valueFrom="100"
+                    android:valueTo="2000" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Ft.Text.Label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/alert_flashing_off" />
+
+                    <TextView
+                        android:id="@+id/tvOffValue"
+                        style="@style/Ft.Text.Value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="0.5s" />
+                </LinearLayout>
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderOff"
+                    style="@style/Widget.App.Slider"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="-12dp"
+                    android:layout_marginEnd="-12dp"
+                    android:stepSize="100"
+                    android:valueFrom="100"
+                    android:valueTo="2000" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnTest"
+                style="@style/Ft.Button.Primary"
+                android:layout_marginTop="32dp"
+                android:text="@string/alert_test" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

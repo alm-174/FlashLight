@@ -90,6 +90,14 @@
             android:name=".ui.nointernet.NoInternetActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.alert.FlashAlertActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.alert.AlertDetailActivity"
+            android:exported="false" />
+
         <activity android:name=".ui.camera.CameraActivity" android:exported="false" />
 
         <service
