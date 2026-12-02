@@ -12,23 +12,29 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
+import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
 import com.example.flashlight.core.ui.colorpicker.ColorPickerDialog
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
 import com.example.flashlight.core.ui.fitSystemBars
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.core.ui.setupPalette
 import com.example.flashlight.databinding.ActivityLedBinding
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class LedActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLedBinding
     private val viewModel: LedViewModel by viewModels()
+
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
 
     private val paletteAdapter = ColorPaletteAdapter(
         onAddClick = { ColorPickerDialog.show(supportFragmentManager, KEY_PICK_COLOR, viewModel.config.value.color) },
@@ -103,6 +109,8 @@ class LedActivity : AppCompatActivity() {
                     .collect { (config, backgrounds) -> render(config, backgrounds) }
             }
         }
+
+        observeInternet(networkMonitor)
     }
 
     private fun setupInputs() {

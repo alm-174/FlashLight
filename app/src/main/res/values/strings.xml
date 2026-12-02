@@ -56,7 +56,7 @@
 
     <!-- No internet -->
     <string name="no_internet_title">Oops, No Internet Connection</string>
-    <string name="no_internet_message">Make sure wifi or cellular data is turned on and then try again.</string>
+    <string name="no_internet_message">Make sure wifi or cellular data is turned on\nand then try again.</string>
     <string name="no_internet_go_settings">Go to Settings</string>
 
     <!-- Permission -->

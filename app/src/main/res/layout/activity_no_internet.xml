@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootNoInternet"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#111111"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp">
+
+    <ImageView
+        android:id="@+id/ivIcon"
+        android:layout_width="214dp"
+        android:layout_height="160dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_no_internet" />
+
+    <include
+        android:id="@+id/content"
+        layout="@layout/view_no_internet_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp" />
+</LinearLayout>

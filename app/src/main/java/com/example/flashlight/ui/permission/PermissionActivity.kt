@@ -13,10 +13,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.flashlight.MainActivity
 import com.example.flashlight.R
+import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.applySystemBarsPadding
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityPermissionBinding
 import com.example.flashlight.ui.home.HomeActivity
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+
 @AndroidEntryPoint
 class PermissionActivity : AppCompatActivity() {
 
@@ -25,6 +29,8 @@ class PermissionActivity : AppCompatActivity() {
 
     private var isNavigating = false
 
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
     private val cameraLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -46,6 +52,8 @@ class PermissionActivity : AppCompatActivity() {
 
         setupViews()
         setupListeners()
+
+        observeInternet(networkMonitor)
     }
 
     override fun onResume() {

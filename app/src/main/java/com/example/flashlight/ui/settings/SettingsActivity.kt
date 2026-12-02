@@ -17,16 +17,22 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.example.flashlight.R
+import com.example.flashlight.core.network.NetworkMonitor
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivitySettingsBinding
 import com.example.flashlight.databinding.ViewSettingsRowBinding
 import com.example.flashlight.ui.language.LanguageActivity
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
+
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +46,8 @@ class SettingsActivity : AppCompatActivity() {
         applyInsets()
         setupRows()
         setupClicks()
+
+        observeInternet(networkMonitor)
     }
 
     override fun onResume() {
@@ -77,14 +85,18 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowLanguage.root.setOnClickListener {
             startActivity(LanguageActivity.newIntent(this, fromSettings = true))
         }
-        binding.rowShare.root.setOnClickListener { shareApp() }
+        binding.rowShare.root.setOnClickListener {
+            //shareApp()
+        }
         binding.rowRate.root.setOnClickListener {
             // Không mở chồng 2 hộp nếu người dùng bấm nhanh 2 lần
             if (supportFragmentManager.findFragmentByTag(RateUsDialog.TAG) == null) {
                 RateUsDialog().show(supportFragmentManager, RateUsDialog.TAG)
             }
         }
-        binding.rowPrivacy.root.setOnClickListener { openUrl(getString(R.string.privacy_policy_url)) }
+        binding.rowPrivacy.root.setOnClickListener {
+            //openUrl(getString(R.string.privacy_policy_url))
+        }
     }
 
     private fun currentLanguageName(): String {

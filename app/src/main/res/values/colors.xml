@@ -16,6 +16,8 @@
     <color name="text_tertiary">#A4ACB9</color>
     <color name="on_primary">#1A1B25</color>
 
+    <color name="bg_dialog">#36394A</color>
+
     <!-- Figma token additions (Section A2) -->
     <color name="input_bg">#353534</color>
     <color name="track">#353534</color>

@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.enterImmersiveMode
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityLedPlayBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -17,6 +19,9 @@ class LedPlayActivity : AppCompatActivity() {
     @Inject lateinit var store: LedStore
 
     private lateinit var binding: ActivityLedPlayBinding
+
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,5 +50,7 @@ class LedPlayActivity : AppCompatActivity() {
                 binding.ivBackground.setImageBitmap(LedBackgrounds.decode(this@LedPlayActivity, path, width))
             }
         }
+
+        observeInternet(networkMonitor)
     }
 }

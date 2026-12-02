@@ -3,14 +3,20 @@ package com.example.flashlight.ui.home
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
+import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.DotGridDrawable
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityHomeBinding
 import com.example.flashlight.ui.camera.CameraActivity
 import com.example.flashlight.ui.flash.FlashActivity
@@ -19,11 +25,18 @@ import com.example.flashlight.ui.led.LedPlayActivity
 import com.example.flashlight.ui.screenlight.ScreenLightActivity
 import com.example.flashlight.ui.settings.SettingsActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
+
+    @Inject lateinit var networkMonitor: NetworkMonitor
+
+
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +50,10 @@ class HomeActivity : AppCompatActivity() {
         applyInsets()
         setupViews()
         setupClicks()
+
+        // cuối onCreate:
+        observeInternet(networkMonitor)
+
     }
 
     /** Cộng chiều cao thanh trạng thái / thanh điều hướng vào padding SẴN CÓ của nội dung. */

@@ -10,9 +10,12 @@ import com.example.flashlight.core.ui.fitSystemBars
 import androidx.core.view.isInvisible
 import androidx.fragment.app.commit
 import com.example.flashlight.R
+import com.example.flashlight.core.network.NetworkMonitor
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityFlashBinding
 import com.example.flashlight.databinding.ViewFlashTabBinding
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class FlashActivity : AppCompatActivity(){
@@ -20,6 +23,9 @@ class FlashActivity : AppCompatActivity(){
     private lateinit var binding: ActivityFlashBinding
     private val viewModel: FlashViewModel by viewModels()
     private var currentMode = FlashMode.LIGHT
+
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
 
     private val tabs: Map<FlashMode, ViewFlashTabBinding> by lazy {
         mapOf(
@@ -52,6 +58,8 @@ class FlashActivity : AppCompatActivity(){
         // Tab đang mở được nhớ qua lần tạo lại Activity (xoay máy, đổi ngôn ngữ)
         currentMode = savedInstanceState?.getString(KEY_TAB)?.let { FlashMode.valueOf(it) } ?: FlashMode.LIGHT
         selectTab(currentMode)
+
+        observeInternet(networkMonitor)
     }
 
     private fun selectTab(mode: FlashMode) {

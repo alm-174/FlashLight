@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.enterImmersiveMode
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityScreenLightPlayBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -17,6 +19,9 @@ class ScreenLightPlayActivity : AppCompatActivity() {
     @Inject lateinit var store: ScreenLightStore
 
     private lateinit var binding: ActivityScreenLightPlayBinding
+
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,5 +42,7 @@ class ScreenLightPlayActivity : AppCompatActivity() {
                 screenBrightness = (config.brightness / 100f).coerceIn(0.05f, 1f)
             }
         }
+
+        observeInternet(networkMonitor)
     }
 }

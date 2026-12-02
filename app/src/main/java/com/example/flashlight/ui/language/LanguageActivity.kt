@@ -16,14 +16,17 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.flashlight.R
+import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.VerticalSpaceItemDecoration
 import com.example.flashlight.core.ui.applySystemBarsPadding
 import com.example.flashlight.core.ui.collectOn
 import com.example.flashlight.core.ui.getStringForLocale
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityLanguageBinding
 import com.example.flashlight.ui.onboarding.OnboardingActivity
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class LanguageActivity : AppCompatActivity() {
@@ -32,6 +35,9 @@ class LanguageActivity : AppCompatActivity() {
     private val viewModel: LanguageViewModel by viewModels()
     private lateinit var tvSave: TextView
     private var isNavigating = false
+
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
 
     private val fromSettings by lazy { intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false) }
 
@@ -45,6 +51,7 @@ class LanguageActivity : AppCompatActivity() {
         setupTopBar()
         setupList()
         renderTexts(viewModel.selectedCode.value)
+        observeInternet(networkMonitor)
     }
 
     private fun setupTopBar() {

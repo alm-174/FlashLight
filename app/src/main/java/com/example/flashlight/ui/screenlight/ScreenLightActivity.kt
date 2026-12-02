@@ -9,6 +9,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
+import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
 import com.example.flashlight.core.ui.dpToPx
@@ -16,17 +17,22 @@ import com.example.flashlight.core.ui.applyGlowThumb
 import com.example.flashlight.core.ui.colorpicker.ColorPickerDialog
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
 import com.example.flashlight.core.ui.fitSystemBars
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.core.ui.setupPalette
 import com.example.flashlight.databinding.ActivityScreenLightBinding
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class ScreenLightActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityScreenLightBinding
     private val viewModel: ScreenLightViewModel by viewModels()
+
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
 
     private val paletteAdapter = ColorPaletteAdapter(
         onAddClick = { openColorPicker() },
@@ -68,6 +74,8 @@ class ScreenLightActivity : AppCompatActivity() {
                 viewModel.config.collect(::render)
             }
         }
+
+        observeInternet(networkMonitor)
     }
 
     private fun setupBrightnessSlider() {

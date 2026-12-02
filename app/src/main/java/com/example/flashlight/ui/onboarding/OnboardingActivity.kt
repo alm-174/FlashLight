@@ -10,10 +10,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.viewpager2.widget.ViewPager2
 import com.example.flashlight.R
+import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.applyBottomSystemBarsPadding
+import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityOnboardingBinding
 import com.example.flashlight.ui.permission.PermissionActivity
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class OnboardingActivity : AppCompatActivity() {
@@ -21,6 +24,11 @@ class OnboardingActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOnboardingBinding
     private val viewModel: OnboardingViewModel by viewModels()
     private var isNavigating = false
+
+    @Inject
+    lateinit var networkMonitor: NetworkMonitor
+
+
 
     // Thay ảnh và string theo đúng tên resource trong dự án của bạn
     private val pages = listOf(
@@ -43,6 +51,9 @@ class OnboardingActivity : AppCompatActivity() {
         setupDots(0)
         setupButtons()
         setupBackNavigation()
+
+
+        observeInternet(networkMonitor)
     }
 
     private fun setupBackNavigation() {

@@ -6,6 +6,8 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -84,6 +86,9 @@
             android:screenOrientation="landscape"
             android:theme="@style/Theme.App.Fullscreen" />
 
+        <activity
+            android:name=".ui.nointernet.NoInternetActivity"
+            android:exported="false" />
 
         <activity android:name=".ui.camera.CameraActivity" android:exported="false" />
 
