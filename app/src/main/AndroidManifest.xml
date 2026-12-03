@@ -98,6 +98,10 @@
             android:name=".ui.alert.AlertDetailActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.alert.AlertTestActivity"
+            android:exported="false" />
+
         <activity android:name=".ui.camera.CameraActivity" android:exported="false" />
 
         <service

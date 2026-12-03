@@ -46,6 +46,11 @@ class AlertDetailActivity : AppCompatActivity() {
         binding.rowSelectApp.isVisible = type.hasAppSelection
         // rowSelectApp → SelectAppActivity (giai đoạn 7), btnTest → AlertTestActivity (giai đoạn 5)
 
+        binding.btnTest.setOnClickListener {
+            val c = viewModel.config.value
+            startActivity(AlertTestActivity.newIntent(this, type, c.onMs, c.offMs))
+        }
+
         setupSliders()
 
         lifecycleScope.launch {
@@ -57,7 +62,8 @@ class AlertDetailActivity : AppCompatActivity() {
 
     private fun setupSliders() {
         binding.sliderOn.addOnChangeListener { _, v, _ -> binding.tvOnValue.text = formatSeconds(v.toInt()) }
-        // TODO bạn tự viết: giống dòng trên cho sliderOff / tvOffValue
+        binding.sliderOff.addOnChangeListener { _, v, _ -> binding.tvOffValue.text = formatSeconds(v.toInt()) }
+
 
         val saveOnRelease = object : Slider.OnSliderTouchListener {
             override fun onStartTrackingTouch(slider: Slider) { draggingSlider = true }
@@ -79,7 +85,10 @@ class AlertDetailActivity : AppCompatActivity() {
         binding.switchStatus.setOnCheckedChangeListener(switchListener)
 
         if (!draggingSlider) {
-            // TODO bạn tự viết: đặt value cho 2 slider bằng snap(…), đặt chữ cho tvOnValue, tvOffValue
+            binding.sliderOn.value = snap(config.onMs)
+            binding.sliderOff.value = snap(config.offMs)
+            binding.tvOnValue.text = formatSeconds(config.onMs)
+            binding.tvOffValue.text = formatSeconds(config.offMs)
         }
     }
 
