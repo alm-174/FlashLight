@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.CompoundButton
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -16,6 +17,7 @@ import com.example.flashlight.databinding.ActivityAlertDetailBinding
 import kotlinx.coroutines.launch
 import androidx.core.view.isVisible
 import com.example.flashlight.R
+import com.example.flashlight.core.ui.applyGlowThumb
 import com.example.flashlight.core.ui.fitSystemBars
 import com.google.android.material.slider.Slider
 import java.util.Locale
@@ -26,10 +28,13 @@ class AlertDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAlertDetailBinding
     private val viewModel: AlertDetailViewModel by viewModels()
     private var draggingSlider = false
+    private var pendingEnable = false
 
     private val switchListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
-        viewModel.setEnabled(isChecked)            // giai đoạn 6 sẽ thay bằng onSwitchChanged()
+        onSwitchChanged(isChecked)
     }
+
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +49,10 @@ class AlertDetailActivity : AppCompatActivity() {
         binding.circle.backgroundTintList = ContextCompat.getColorStateList(this, type.colorRes)
         binding.ivIcon.setImageResource(type.iconRes)
         binding.rowSelectApp.isVisible = type.hasAppSelection
-        // rowSelectApp → SelectAppActivity (giai đoạn 7), btnTest → AlertTestActivity (giai đoạn 5)
+
+        binding.rowSelectApp.setOnClickListener {
+            startActivity(Intent(this, SelectAppActivity::class.java))
+        }
 
         binding.btnTest.setOnClickListener {
             val c = viewModel.config.value
@@ -60,7 +68,20 @@ class AlertDetailActivity : AppCompatActivity() {
         }
     }
 
+
+    override fun onResume() {
+        super.onResume()
+        // Quay về từ màn Cài đặt: nếu vừa cấp quyền và trước đó người dùng muốn bật → bật luôn
+        if (pendingEnable && NotificationAccess.isGranted(this)) {
+            viewModel.setEnabled(true)
+        }
+        pendingEnable = false
+        render(viewModel.config.value)
+    }
+
     private fun setupSliders() {
+        binding.sliderOn.applyGlowThumb()
+        binding.sliderOff.applyGlowThumb()
         binding.sliderOn.addOnChangeListener { _, v, _ -> binding.tvOnValue.text = formatSeconds(v.toInt()) }
         binding.sliderOff.addOnChangeListener { _, v, _ -> binding.tvOffValue.text = formatSeconds(v.toInt()) }
 
@@ -92,6 +113,28 @@ class AlertDetailActivity : AppCompatActivity() {
         }
     }
 
+    private fun onSwitchChanged(isChecked: Boolean) {
+        when {
+            !isChecked -> viewModel.setEnabled(false)
+            NotificationAccess.isGranted(this) -> viewModel.setEnabled(true)
+            else -> {
+                render(viewModel.config.value)      // trả công tắc về OFF
+                askNotificationAccess()
+            }
+        }
+    }
+
+    private fun askNotificationAccess() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.alert_access_title)
+            .setMessage(getString(R.string.alert_access_message, getString(R.string.app_name)))
+            .setPositiveButton(R.string.alert_access_open) { _, _ ->
+                pendingEnable = true
+                startActivity(NotificationAccess.settingsIntent())
+            }
+            .setNegativeButton(R.string.ft_cancel, null)
+            .show()
+    }
     private fun snap(ms: Int): Float =
         ((ms / 100) * 100).coerceIn(AlertConfig.MIN_MS, AlertConfig.MAX_MS).toFloat()
 
