@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/box"
+        android:layout_width="@dimen/edge_notch_cell_width"
+        android:layout_height="@dimen/edge_notch_cell_height"
+        android:background="@drawable/bg_edge_notch"
+        android:foreground="?attr/selectableItemBackground">
+
+        <ImageView
+            android:id="@+id/ivNotch"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/text_secondary"
+            tools:src="@drawable/ic_notch_full" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvNotch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/pathway_extreme_medium"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp"
+        tools:text="Full" />
+</LinearLayout>

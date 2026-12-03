@@ -20,6 +20,7 @@ import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityHomeBinding
 import com.example.flashlight.ui.alert.FlashAlertActivity
 import com.example.flashlight.ui.camera.CameraActivity
+import com.example.flashlight.ui.edge.EdgeLightingActivity
 import com.example.flashlight.ui.flash.FlashActivity
 import com.example.flashlight.ui.led.LedActivity
 import com.example.flashlight.ui.led.LedPlayActivity
@@ -71,6 +72,8 @@ class HomeActivity : AppCompatActivity() {
     private fun setupViews() {
         binding.cardLed.clipToOutline = true
         binding.layoutMarquee.clipToOutline = true
+        binding.btnScreenlightOpen.clipToOutline = true
+        binding.btnEdgeOpen.clipToOutline = true
 
         binding.viewLedDots.background = DotGridDrawable(
             dotColor = getColor(R.color.home_led_dot),
@@ -112,6 +115,8 @@ class HomeActivity : AppCompatActivity() {
         binding.tvAdjust.setOnClickListener {
             startActivity(Intent(this, ScreenLightActivity::class.java))
         }
-        binding.btnEdgeOpen.setOnClickListener { /* TODO GĐ 10: mở EdgeLightingActivity */ }
+        binding.btnEdgeOpen.setOnClickListener {
+            startActivity(Intent(this, EdgeLightingActivity::class.java))
+        }
     }
 }

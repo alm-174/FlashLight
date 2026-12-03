@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô icon viền 42x42 trong lưới 6 cột -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="52dp">
+
+    <TextView
+        android:id="@+id/tvIcon"
+        android:layout_width="@dimen/edge_icon_cell"
+        android:layout_height="@dimen/edge_icon_cell"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_edge_icon_cell"
+        android:gravity="center"
+        android:textSize="20sp" />
+</FrameLayout>

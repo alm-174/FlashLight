@@ -39,6 +39,7 @@ class FlashModeFragment : Fragment(R.layout.fragment_flash_mode) {
             height = size
         }
         binding.circle.contentDescription = getString(mode.titleRes)
+        binding.circle.clipToOutline = true
         binding.circle.setOnClickListener { viewModel.toggle(mode) }
 
         // repeatOnLifecycle(STARTED): chỉ lắng nghe khi màn đang hiển thị, tự dừng khi xuống nền

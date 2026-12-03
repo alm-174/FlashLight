@@ -77,6 +77,7 @@ class ColorPaletteAdapter(
                 }
             }
             b.swatch.background = circle
+            b.swatch.clipToOutline = true
         }
     }
 
