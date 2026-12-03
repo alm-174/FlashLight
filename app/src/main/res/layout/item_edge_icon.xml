@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ô icon viền 42x42 trong lưới 6 cột -->
+<!-- Ô icon viền 42x42 (tỉ lệ 1:1) trong lưới 6 cột; đổi nền/viền theo state_selected của bg_edge_icon_cell -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="52dp">
 
-    <TextView
-        android:id="@+id/tvIcon"
+    <ImageView
+        android:id="@+id/ivIcon"
         android:layout_width="@dimen/edge_icon_cell"
         android:layout_height="@dimen/edge_icon_cell"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_edge_icon_cell"
-        android:gravity="center"
-        android:textSize="20sp" />
+        android:contentDescription="@null"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        app:tint="@color/white"
+        tools:src="@drawable/ic_butterfly" />
 </FrameLayout>

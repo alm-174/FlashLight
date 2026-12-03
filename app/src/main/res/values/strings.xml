@@ -170,7 +170,7 @@
     <string name="edge_add_color_title">Add Border Color</string>
     <string name="edge_add_color_desc">Set the color of your edge effect</string>
     <string name="edge_edit_color_title">Edit Border Color</string>
-    <string name="edge_edit_color_desc">Choose a color to personalize your edge lighting effect</string>
+    <string name="edge_edit_color_desc">Choose a color to personalize\n your edge lighting effect</string>
     <string name="edge_display_mode_title">Choose Display Mode</string>
     <string name="edge_display_mode_desc">Select where your edge lighting effect should appear on your device.</string>
     <string name="edge_mode_home">HomeScreen</string>

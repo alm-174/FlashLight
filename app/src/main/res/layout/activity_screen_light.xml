@@ -22,6 +22,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
             android:orientation="vertical"
             android:paddingStart="@dimen/screen_padding"
             android:paddingTop="@dimen/ft_content_top"
@@ -53,7 +54,8 @@
 
             <LinearLayout
                 style="@style/Ft.Card"
-                android:background="@drawable/bg_ft_card_large">
+                android:background="@drawable/bg_ft_card_large"
+                android:clipChildren="false">
 
                 <LinearLayout
                     android:layout_width="match_parent"

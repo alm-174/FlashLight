@@ -99,6 +99,7 @@
         <item name="thumbRadius">18dp</item>
         <item name="thumbElevation">0dp</item>
         <item name="haloColor">@android:color/transparent</item>
+        <item name="haloRadius">0dp</item>
         <item name="labelBehavior">gone</item>
         <item name="tickVisible">false</item>
         <item name="tickColorActive">@android:color/transparent</item>

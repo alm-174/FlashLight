@@ -66,6 +66,7 @@ class ColorPickerDialog : DialogFragment() {
             alpha = (a * 255).roundToInt()
             renderValues()
         }
+        binding.btnConfirm.clipToOutline = true
         binding.btnConfirm.setOnClickListener {
             setFragmentResult(args.getString(ARG_REQUEST_KEY)!!, bundleOf(RESULT_COLOR to currentColor()))
             dismiss()

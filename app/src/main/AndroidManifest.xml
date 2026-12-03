@@ -15,6 +15,11 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -66,10 +71,6 @@
 
         <activity
             android:name=".ui.flash.FlashActivity"
-            android:exported="false" />
-        <!-- TODO(dev-preview): man xem thu component GD2, go khi co man Home thuc -->
-        <activity
-            android:name=".ui.dev.ComponentsPreviewActivity"
             android:exported="false" />
 
         <activity
@@ -138,6 +139,15 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+        </service>
+
+        <service
+            android:name=".ui.edge.EdgeOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Draws an edge lighting border overlay on top of other apps" />
         </service>
     </application>
 

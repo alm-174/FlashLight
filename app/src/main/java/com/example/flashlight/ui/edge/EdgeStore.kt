@@ -25,7 +25,7 @@ enum class DisplayMode { HOME, LOCK, OVERLAY }
 data class EdgeConfig(
     val enabled: Boolean = false,
     val colors: List<Int> = DefaultPalette.colors,   // các màu chạy dọc viền, tối thiểu 1
-    val icon: String? = null,                        // emoji rải dọc viền; null = không có icon
+    val icon: String? = null,                        // tên drawable icon rải dọc viền (vd "ic_butterfly"); null = không có icon
     val runStyle: RunStyle = RunStyle.NONE,
     val topRadius: Int = 40,                         // bo góc trên (dp)
     val bottomRadius: Int = 40,                      // bo góc dưới (dp)
@@ -35,6 +35,7 @@ data class EdgeConfig(
     val displayMode: DisplayMode = DisplayMode.OVERLAY
 ) {
     companion object {
+        const val MAX_COLORS = 9
         const val MAX_RADIUS = 80
         const val MIN_WIDTH = 2
         const val MAX_WIDTH = 20
@@ -48,7 +49,7 @@ class EdgeStore @Inject constructor(
 
     override fun read(prefs: Preferences) = EdgeConfig(
         enabled = prefs[ENABLED] ?: false,
-        colors = prefs[COLORS]?.decodeColors()?.takeIf { it.isNotEmpty() } ?: DefaultPalette.colors,
+        colors = prefs[COLORS]?.decodeColors()?.take(EdgeConfig.MAX_COLORS)?.takeIf { it.isNotEmpty() } ?: DefaultPalette.colors,
         icon = prefs[ICON]?.takeIf { it.isNotEmpty() },
         runStyle = enumOr(prefs[RUN], RunStyle.NONE),
         topRadius = prefs[TOP] ?: 40,
