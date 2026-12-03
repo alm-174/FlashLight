@@ -1,17 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lựa chọn chế độ hiển thị Edge -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Trạng thái ĐANG CHỌN -->
     <item android:state_selected="true">
         <shape android:shape="rectangle">
             <solid android:color="@color/option_selected_bg" />
             <corners android:radius="12dp" />
-            <stroke android:width="1dp" android:color="@color/primary" />
+            <stroke
+                android:width="1.5dp"
+                android:color="@color/primary" />
         </shape>
     </item>
+
+    <!-- Trạng thái CHƯA CHỌN: ô xám nhạt bo góc có viền tối trên nền trắng -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/track" />
+            <solid android:color="#F4F5F7" />
             <corners android:radius="12dp" />
+            <stroke
+                android:width="1dp"
+                android:color="#331A1B25" />
         </shape>
     </item>
 </selector>

@@ -276,21 +276,14 @@
     <string name="edge_display_lock">LockScreen</string>
     <string name="edge_display_overlay">Overlay All Apps</string>
     <string name="edge_overlay_permission">Allow \"Display over other apps\" so the edge lighting can appear on top of other apps</string>
+    <string name="edge_usage_access_title">Allow usage access</string>
+    <string name="edge_usage_access_message">To show edge lighting only on the Home screen or only over other apps, %1$s needs usage access to detect the active screen. Without it, Home screen and other apps cannot be separated.</string>
+    <string name="edge_usage_access_open">Open settings</string>
     <string name="edge_mode_not_ready">This display mode is not available yet</string>
     <string name="edge_min_one_color">Keep at least one color</string>
     <string name="edge_notification_channel">Edge Lighting</string>
     <string name="edge_notification_text">Edge lighting is running</string>
     <string name="edge_cat_weather">Weather &amp; Nature</string>
     <string name="edge_cat_arrow">Arrow</string>
-    <string name="edge_cat_commerce">Commerce</string>
-    <string name="edge_cat_games">Games</string>
-    <string name="edge_cat_finance">Math &amp; Finance</string>
-    <string name="edge_cat_office">Office</string>
-    <string name="edge_cat_devices">Devices</string>
-    <string name="edge_cat_communication">Communication</string>
-    <string name="edge_cat_education">Education</string>
-    <string name="edge_cat_health">Health &amp; Wellness</string>
-    <string name="edge_cat_travel">Maps &amp; Travel</string>
-    <string name="edge_cat_media">Media</string>
-    <string name="edge_cat_people">People</string>
+    <string name="edge_cat_commerce">Light</string>
 </resources>

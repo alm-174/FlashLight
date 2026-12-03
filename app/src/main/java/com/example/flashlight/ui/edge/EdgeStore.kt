@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.example.flashlight.core.data.PrefsStore
 import com.example.flashlight.core.data.decodeColors
 import com.example.flashlight.core.data.encodeColors
@@ -32,7 +33,7 @@ data class EdgeConfig(
     val width: Int = 6,                              // độ dày viền (dp)
     val colorSpeed: Int = 5,                         // 1..10
     val notch: NotchStyle = NotchStyle.FULL,
-    val displayMode: DisplayMode = DisplayMode.OVERLAY
+    val displayModes: Set<DisplayMode> = setOf(DisplayMode.OVERLAY)
 ) {
     companion object {
         const val MAX_COLORS = 9
@@ -47,18 +48,30 @@ class EdgeStore @Inject constructor(
     dataStore: DataStore<Preferences>
 ) : PrefsStore<EdgeConfig>(dataStore) {
 
-    override fun read(prefs: Preferences) = EdgeConfig(
-        enabled = prefs[ENABLED] ?: false,
-        colors = prefs[COLORS]?.decodeColors()?.take(EdgeConfig.MAX_COLORS)?.takeIf { it.isNotEmpty() } ?: DefaultPalette.colors,
-        icon = prefs[ICON]?.takeIf { it.isNotEmpty() },
-        runStyle = enumOr(prefs[RUN], RunStyle.NONE),
-        topRadius = prefs[TOP] ?: 40,
-        bottomRadius = prefs[BOTTOM] ?: 40,
-        width = prefs[WIDTH] ?: 6,
-        colorSpeed = prefs[SPEED] ?: 5,
-        notch = enumOr(prefs[NOTCH], NotchStyle.FULL),
-        displayMode = enumOr(prefs[MODE], DisplayMode.OVERLAY)
-    )
+    override fun read(prefs: Preferences): EdgeConfig {
+        val rawModes = prefs[MODES]
+        // Ưu tiên key tập chế độ mới; nếu người dùng nâng cấp từ bản cũ thì chuyển tiếp từ key 1 chế độ cũ.
+        val modes = if (rawModes != null) {
+            rawModes.mapNotNull { runCatching { DisplayMode.valueOf(it) }.getOrNull() }.toSet()
+        } else {
+            prefs[LEGACY_MODE]
+                ?.let { runCatching { DisplayMode.valueOf(it) }.getOrNull() }
+                ?.let(::setOf)
+                ?: emptySet()
+        }
+        return EdgeConfig(
+            enabled = prefs[ENABLED] ?: false,
+            colors = prefs[COLORS]?.decodeColors()?.take(EdgeConfig.MAX_COLORS)?.takeIf { it.isNotEmpty() } ?: DefaultPalette.colors,
+            icon = prefs[ICON]?.takeIf { it.isNotEmpty() },
+            runStyle = enumOr(prefs[RUN], RunStyle.NONE),
+            topRadius = prefs[TOP] ?: 40,
+            bottomRadius = prefs[BOTTOM] ?: 40,
+            width = prefs[WIDTH] ?: 6,
+            colorSpeed = prefs[SPEED] ?: 5,
+            notch = enumOr(prefs[NOTCH], NotchStyle.FULL),
+            displayModes = modes.ifEmpty { setOf(DisplayMode.OVERLAY) }
+        )
+    }
 
     override fun write(prefs: MutablePreferences, value: EdgeConfig) {
         prefs[ENABLED] = value.enabled
@@ -70,7 +83,9 @@ class EdgeStore @Inject constructor(
         prefs[WIDTH] = value.width
         prefs[SPEED] = value.colorSpeed
         prefs[NOTCH] = value.notch.name
-        prefs[MODE] = value.displayMode.name
+        prefs[MODES] = value.displayModes.map { it.name }.toSet()
+        // Xoá key cũ sau khi lưu theo định dạng tập hợp mới.
+        prefs.remove(LEGACY_MODE)
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -86,6 +101,7 @@ class EdgeStore @Inject constructor(
         val WIDTH = intPreferencesKey("edge_width")
         val SPEED = intPreferencesKey("edge_color_speed")
         val NOTCH = stringPreferencesKey("edge_notch")
-        val MODE = stringPreferencesKey("edge_display_mode")
+        val MODES = stringSetPreferencesKey("edge_display_modes")
+        val LEGACY_MODE = stringPreferencesKey("edge_display_mode")
     }
 }

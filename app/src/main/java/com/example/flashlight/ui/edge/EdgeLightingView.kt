@@ -71,6 +71,15 @@ class EdgeLightingView @JvmOverloads constructor(
         buildGradient()
     }
 
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility == VISIBLE && width > 0 && height > 0) {
+            if (pathLength == 0f) buildPaths()
+            if (gradient == null) buildGradient()
+            invalidate()
+        }
+    }
+
     private fun iconSizePx(): Float = max(18 * density, config.width * density * 3f)
 
     private fun buildPaths() {
@@ -117,7 +126,7 @@ class EdgeLightingView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (pathLength == 0f) return
+        if (!isShown || pathLength == 0f) return
         val elapsed = SystemClock.uptimeMillis() - startTime
         // colorSpeed 10 = 1 vòng/giây, 1 = 1 vòng/10 giây
         val periodMs = (11 - config.colorSpeed.coerceIn(1, 10)) * 3000f

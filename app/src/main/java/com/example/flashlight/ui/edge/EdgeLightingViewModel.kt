@@ -48,7 +48,7 @@ class EdgeLightingViewModel @Inject constructor(
         return true
     }
 
-    fun applyDisplayMode(mode: DisplayMode) = edit { it.copy(displayMode = mode, enabled = true) }
+    fun applyDisplayModes(modes: Set<DisplayMode>) = edit { it.copy(displayModes = modes, enabled = true) }
 
     private fun edit(transform: (EdgeConfig) -> EdgeConfig) = viewModelScope.launch {
         store.update(transform)

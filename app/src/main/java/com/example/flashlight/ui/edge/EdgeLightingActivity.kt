@@ -1,10 +1,14 @@
 package com.example.flashlight.ui.edge
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.CompoundButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -20,18 +24,28 @@ import com.example.flashlight.core.ui.colorpicker.ColorPickerDialog
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
 import com.example.flashlight.core.ui.fitSystemBars
 import com.example.flashlight.core.ui.setupPalette
-import dagger.hilt.android.AndroidEntryPoint
 import com.example.flashlight.databinding.ActivityEdgeLightingBinding
 import com.example.flashlight.databinding.ViewNotchOptionBinding
 import com.google.android.material.slider.Slider
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class EdgeLightingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityEdgeLightingBinding
     private val viewModel: EdgeLightingViewModel by viewModels()
+
+    @Inject
+    lateinit var previewState: EdgePreviewState
+
+    @Inject
+    lateinit var placeDetector: EdgePlaceDetector
+
+    private var pendingOverlayStart = false
+    private var pendingUsageAccess = false
 
     private val paletteAdapter = ColorPaletteAdapter(
         addIcon = R.drawable.ic_add,
@@ -45,13 +59,19 @@ class EdgeLightingActivity : AppCompatActivity() {
         viewModel.toggleIcon(EdgeIconRes.nameOf(this, id))
     }
 
-
     private var draggingSlider = false
 
     private val enableListener = CompoundButton.OnCheckedChangeListener { _, checked ->
-        viewModel.setEnabled(checked)
+        lifecycleScope.launch {
+            viewModel.setEnabled(checked).join()
+            // Chỉ cần có ít nhất 1 chế độ được chọn là bật Service (Service tự kiểm tra nơi hiển thị).
+            if (checked) {
+                if (viewModel.config.value.displayModes.isNotEmpty()) startOverlayIfAllowed()
+            } else {
+                EdgeOverlayService.stop(this@EdgeLightingActivity)
+            }
+        }
     }
-
 
     private val runButtons: Map<TextView, RunStyle> by lazy {
         mapOf(
@@ -103,11 +123,31 @@ class EdgeLightingActivity : AppCompatActivity() {
         binding.header.tvTitle.setText(R.string.edge_title)
         binding.header.btnBack.setOnClickListener { finish() }
 
+        pendingOverlayStart = savedInstanceState?.getBoolean(KEY_PENDING_OVERLAY, false) ?: false
+        pendingUsageAccess = savedInstanceState?.getBoolean(KEY_PENDING_USAGE, false) ?: false
+
         binding.rvColors.setupPalette(paletteAdapter)
         binding.btnEditColors.setOnClickListener { EditColorsDialog.show(supportFragmentManager) }
 
         supportFragmentManager.setFragmentResultListener(KEY_ADD_COLOR, this) { _, result ->
             viewModel.addColor(ColorPickerDialog.colorFrom(result))
+        }
+
+        supportFragmentManager.setFragmentResultListener(DisplayModeDialog.REQUEST_KEY, this) { _, result ->
+            val modes = DisplayModeDialog.modesFrom(result)
+            lifecycleScope.launch {
+                viewModel.applyDisplayModes(modes).join()
+                if (modes.isNotEmpty()) {
+                    startOverlayIfAllowed()
+                    // Chỉ cần phân biệt màn hình chính với app khác khi bật đúng 1 trong 2 chế độ HOME / OVERLAY.
+                    val needsUsageAccess = (DisplayMode.HOME in modes) xor (DisplayMode.OVERLAY in modes)
+                    if (needsUsageAccess && !placeDetector.hasUsageAccess()) {
+                        askUsageAccess()
+                    }
+                } else {
+                    EdgeOverlayService.stop(this@EdgeLightingActivity)
+                }
+            }
         }
 
         binding.rvCategories.layoutManager =
@@ -130,14 +170,53 @@ class EdgeLightingActivity : AppCompatActivity() {
         binding.switchEnable.setOnCheckedChangeListener(enableListener)
 
         binding.btnApply.setOnClickListener {
-            // Service/overlay làm ở giai đoạn 4, tạm báo cho biết nút đã bấm được.
-            Toast.makeText(this, "Giai đoạn 4", Toast.LENGTH_SHORT).show()
+            if (supportFragmentManager.findFragmentByTag(DisplayModeDialog.TAG) == null) {
+                DisplayModeDialog.newInstance(viewModel.config.value.displayModes)
+                    .show(supportFragmentManager, DisplayModeDialog.TAG)
+            }
         }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.config.combine(viewModel.category) { c, cat -> c to cat }
                     .collect { (config, category) -> render(config, category) }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Báo cho Service tạm ẩn lớp overlay trong lúc người dùng đang xem trước ngay tại màn này.
+        previewState.set(true)
+    }
+
+    override fun onStop() {
+        previewState.set(false)
+        super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PENDING_OVERLAY, pendingOverlayStart)
+        outState.putBoolean(KEY_PENDING_USAGE, pendingUsageAccess)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (pendingOverlayStart && Settings.canDrawOverlays(this)) {
+            EdgeOverlayService.start(this)
+        }
+        pendingOverlayStart = false
+
+        if (pendingUsageAccess) {
+            pendingUsageAccess = false
+            // Nếu người dùng không cấp Usage access, Service vẫn chạy bình thường (nhưng foreground null → xem là APPS, không tách được HOME và APPS).
+            if (placeDetector.hasUsageAccess() &&
+                viewModel.config.value.enabled &&
+                viewModel.config.value.displayModes.isNotEmpty() &&
+                Settings.canDrawOverlays(this)
+            ) {
+                EdgeOverlayService.start(this)
             }
         }
     }
@@ -188,6 +267,34 @@ class EdgeLightingActivity : AppCompatActivity() {
         }
     }
 
+    private fun startOverlayIfAllowed() {
+        if (Settings.canDrawOverlays(this)) {
+            EdgeOverlayService.start(this)
+        } else {
+            Toast.makeText(this, R.string.edge_overlay_permission, Toast.LENGTH_LONG).show()
+            pendingOverlayStart = true
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+            )
+        }
+    }
+
+    private fun askUsageAccess() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.edge_usage_access_title)
+            .setMessage(getString(R.string.edge_usage_access_message, getString(R.string.app_name)))
+            .setPositiveButton(R.string.edge_usage_access_open) { _, _ ->
+                pendingUsageAccess = true
+                startActivity(placeDetector.usageAccessIntent())
+            }
+            // Nếu người dùng chọn Cancel không cấp quyền, viền vẫn chạy (nhưng foreground trả null → HOME và APPS cùng bị coi là APPS).
+            .setNegativeButton(R.string.ft_cancel, null)
+            .show()
+    }
+
     private fun openAddColor() {
         ColorPickerDialog.show(
             supportFragmentManager,
@@ -200,5 +307,7 @@ class EdgeLightingActivity : AppCompatActivity() {
 
     companion object {
         const val KEY_ADD_COLOR = "edge_add_color"
+        private const val KEY_PENDING_OVERLAY = "pending_overlay_start"
+        private const val KEY_PENDING_USAGE = "pending_usage_access"
     }
 }
