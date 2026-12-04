@@ -99,7 +99,7 @@ class AlertDetailActivity : AppCompatActivity() {
     }
 
     private fun render(config: AlertTypeConfig) {
-        val on = config.enabled                    // giai đoạn 6: && NotificationAccess.isGranted(this)
+        val on = config.enabled
         binding.tvStatus.setText(if (on) R.string.alert_status_on else R.string.alert_status_off)
         binding.switchStatus.setOnCheckedChangeListener(null)
         binding.switchStatus.isChecked = on
