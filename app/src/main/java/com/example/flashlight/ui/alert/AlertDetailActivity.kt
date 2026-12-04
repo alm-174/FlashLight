@@ -47,7 +47,7 @@ class AlertDetailActivity : AppCompatActivity() {
         binding.header.tvTitle.setText(type.titleRes)
         binding.header.btnBack.setOnClickListener { finish() }
         binding.circle.backgroundTintList = ContextCompat.getColorStateList(this, type.colorRes)
-        binding.ivIcon.setImageResource(type.iconRes)
+        binding.ivIcon.setImageResource(type.detailIconRes)
         binding.rowSelectApp.isVisible = type.hasAppSelection
 
         binding.rowSelectApp.setOnClickListener {

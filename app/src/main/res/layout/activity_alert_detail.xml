@@ -43,8 +43,7 @@
                     android:layout_height="@dimen/alert_circle_icon"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    app:tint="@color/text_primary"
-                    tools:src="@drawable/ic_phone" />
+                    tools:src="@drawable/ic_calling" />
             </FrameLayout>
 
             <!-- Status -->

@@ -26,10 +26,6 @@ object FlashPatterns {
     fun strobe(onMs: Long, offMs: Long): List<FlashStep> =
         listOf(FlashStep(true, onMs), FlashStep(false, offMs))
 
-    /**
-     * DJ: 8 nhịp ngắn với độ dài ngẫu nhiên → cảm giác nhấp nháy theo nhạc.
-     * TODO (hỏi mentor): bản "theo nhạc thật" cần quyền micro (RECORD_AUDIO) để bắt nhịp.
-     */
     fun dj(): List<FlashStep> = List(8) {
         listOf(
             FlashStep(true, Random.nextLong(40, 120)),
