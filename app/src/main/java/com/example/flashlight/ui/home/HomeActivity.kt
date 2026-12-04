@@ -4,11 +4,13 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
+import android.view.ViewGroup
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -26,6 +28,12 @@ import com.example.flashlight.ui.led.LedActivity
 import com.example.flashlight.ui.led.LedPlayActivity
 import com.example.flashlight.ui.screenlight.ScreenLightActivity
 import com.example.flashlight.ui.settings.SettingsActivity
+import com.google.ads.mediation.admob.AdMobAdapter
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -37,7 +45,7 @@ class HomeActivity : AppCompatActivity() {
 
     @Inject lateinit var networkMonitor: NetworkMonitor
 
-
+    private var adView: AdView? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +62,8 @@ class HomeActivity : AppCompatActivity() {
         setupClicks()
 
         observeInternet(networkMonitor)
+
+        setupBanner()
 
     }
 
@@ -90,6 +100,49 @@ class HomeActivity : AppCompatActivity() {
         binding.tvMarquee.isSelected = true
     }
 
+    private fun bannerWidthDp(): Int {
+        val metrics = resources.displayMetrics
+        return (metrics.widthPixels / metrics.density).toInt()   // pixel → dp
+    }
+
+    private fun setupBanner() {
+        // Mục 2: tạo AdView
+        val adView = AdView(this)
+        adView.adUnitId = "ca-app-pub-3940256099942544/9214589741"
+        // Mục 1: kích thước – biểu ngữ neo thích ứng CỠ LỚN, rộng bằng màn hình
+        //adView.setAdSize(AdSize.getLargeAnchoredAdaptiveBannerAdSize(this, bannerWidthDp()))
+
+        // SAU (thường, ~50–90dp) – đây là kích thước khi ĐÃ THU GỌN:
+        adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, bannerWidthDp()))
+
+        // Mục 6: gắn listener TRƯỚC khi tải
+        adView.adListener = object : AdListener() {
+            override fun onAdLoaded() {
+                binding.bannerContainer.isVisible = true
+                Log.d("ADS", "Banner: tải xong")
+            }
+            override fun onAdFailedToLoad(adError: LoadAdError) {
+                binding.bannerContainer.isVisible = false
+                Log.d("ADS", "Banner: lỗi ${adError.code} – ${adError.message}")
+            }
+            override fun onAdImpression() { Log.d("ADS", "Banner: đã hiển thị") }
+        }
+
+        // Mục 2: bỏ vào khung chứa
+        this.adView = adView
+        binding.bannerContainer.removeAllViews()
+        binding.bannerContainer.addView(adView)
+
+//        adView.loadAd(AdRequest.Builder().build())
+
+        // Mục 2: xin banner thu gọn, neo ở đáy
+        val extras = Bundle().apply { putString("collapsible", "bottom") }
+        val adRequest = AdRequest.Builder()
+            .addNetworkExtrasBundle(AdMobAdapter::class.java, extras)
+            .build()
+        adView.loadAd(adRequest)
+    }
+
     private fun setupClicks() {
         binding.btnCamera.setOnClickListener {
             startActivity(Intent(this, CameraActivity::class.java))
@@ -118,5 +171,27 @@ class HomeActivity : AppCompatActivity() {
         binding.btnEdgeOpen.setOnClickListener {
             startActivity(Intent(this, EdgeLightingActivity::class.java))
         }
+    }
+
+    override fun onPause() {
+        adView?.pause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        adView?.resume()
+    }
+
+    // Mục 5: giải phóng
+    private fun destroyBanner() {
+        (adView?.parent as? ViewGroup)?.removeView(adView)
+        adView?.destroy()
+        adView = null
+    }
+
+    override fun onDestroy() {
+        destroyBanner()
+        super.onDestroy()
     }
 }
