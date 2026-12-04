@@ -41,7 +41,7 @@
                     android:layout_marginTop="@dimen/text_body"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/pathway_extreme_semibold"
+                    app:fontFamily="@font/pathway_extreme_semibold"
                     android:text="@string/app_name"
                     android:textColor="@color/text_primary"
                     android:textSize="@dimen/home_text_title" />
@@ -51,7 +51,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:fontFamily="@font/pathway_extreme_regular"
+                    app:fontFamily="@font/pathway_extreme_regular"
                     android:text="@string/home_tagline"
                     android:textColor="@color/text_secondary"
                     android:textSize="@dimen/home_text_caption" />
@@ -138,7 +138,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/pathway_extreme_regular"
+                            app:fontFamily="@font/pathway_extreme_regular"
                             android:text="@string/home_led_label"
                             android:textColor="@color/text_secondary"
                             android:textSize="@dimen/home_text_caption" />
@@ -146,7 +146,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/pathway_extreme_bold"
+                            app:fontFamily="@font/pathway_extreme_bold"
                             android:text="@string/home_led_title"
                             android:textColor="@color/text_primary"
                             android:textSize="@dimen/home_text_title" />
@@ -157,7 +157,7 @@
                         android:layout_width="@dimen/home_play_now_width"
                         android:layout_height="@dimen/home_small_button_height"
                         android:background="@drawable/bg_button_gradient"
-                        android:fontFamily="@font/pathway_extreme_bold"
+                        app:fontFamily="@font/pathway_extreme_bold"
                         android:foreground="?attr/selectableItemBackground"
                         android:gravity="center"
                         android:text="@string/home_play_now"
@@ -184,7 +184,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:ellipsize="marquee"
-                        android:fontFamily="@font/pathway_extreme_semibold"
+                        app:fontFamily="@font/pathway_extreme_semibold"
                         android:gravity="center"
                         android:marqueeRepeatLimit="marquee_forever"
                         android:singleLine="true"
@@ -219,7 +219,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
-                        android:fontFamily="@font/pathway_extreme_regular"
+                        app:fontFamily="@font/pathway_extreme_regular"
                         android:text="@string/home_speed_label"
                         android:textColor="@color/home_led_label"
                         android:textSize="@dimen/home_text_caption" />
@@ -229,7 +229,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
-                        android:fontFamily="@font/pathway_extreme_medium"
+                        app:fontFamily="@font/pathway_extreme_medium"
                         android:text="@string/home_speed_value"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/home_text_caption" />
@@ -243,7 +243,7 @@
                         android:id="@+id/tvLedMode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/pathway_extreme_regular"
+                        app:fontFamily="@font/pathway_extreme_regular"
                         android:text="@string/home_led_rgb"
                         android:textColor="@color/home_led_label"
                         android:textSize="@dimen/home_text_caption" />
@@ -258,7 +258,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
-                        android:fontFamily="@font/pathway_extreme_semibold"
+                        app:fontFamily="@font/pathway_extreme_semibold"
                         android:text="@string/home_custom_text"
                         android:textColor="@color/primary"
                         android:textSize="@dimen/home_text_caption" />
@@ -304,7 +304,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/home_inner_gap"
-                    android:fontFamily="@font/pathway_extreme_semibold"
+                    app:fontFamily="@font/pathway_extreme_semibold"
                     android:text="@string/home_flash_title"
                     android:textColor="@color/text_primary"
                     android:textSize="@dimen/home_text_card_title" />
@@ -312,7 +312,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/pathway_extreme_regular"
+                    app:fontFamily="@font/pathway_extreme_regular"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:text="@string/home_flash_desc"
@@ -326,7 +326,7 @@
                     android:layout_marginTop="@dimen/home_inner_gap"
                     android:background="@drawable/bg_home_button_flash"
                     android:foreground="?attr/selectableItemBackground"
-                    android:fontFamily="@font/pathway_extreme_medium"
+                    app:fontFamily="@font/pathway_extreme_medium"
                     android:gravity="center"
                     android:text="@string/home_flash_action"
                     android:textColor="@color/text_primary"
@@ -362,7 +362,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/home_inner_gap"
-                    android:fontFamily="@font/pathway_extreme_semibold"
+                    app:fontFamily="@font/pathway_extreme_semibold"
                     android:text="@string/home_alert_title"
                     android:textColor="@color/text_primary"
                     android:textSize="@dimen/home_text_card_title" />
@@ -370,7 +370,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/pathway_extreme_regular"
+                    app:fontFamily="@font/pathway_extreme_regular"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:text="@string/home_alert_desc"
@@ -384,7 +384,7 @@
                     android:layout_marginTop="@dimen/home_inner_gap"
                     android:background="@drawable/bg_home_button_alert"
                     android:foreground="?attr/selectableItemBackground"
-                    android:fontFamily="@font/pathway_extreme_medium"
+                    app:fontFamily="@font/pathway_extreme_medium"
                     android:gravity="center"
                     android:text="@string/home_alert_action"
                     android:textColor="@color/text_primary"
@@ -436,7 +436,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/pathway_extreme_semibold"
+                        app:fontFamily="@font/pathway_extreme_semibold"
                         android:text="@string/home_screenlight_title"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/home_text_card_title" />
@@ -444,7 +444,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/pathway_extreme_regular"
+                        app:fontFamily="@font/pathway_extreme_regular"
                         android:text="@string/home_screenlight_desc"
                         android:textColor="@color/text_secondary"
                         android:textSize="@dimen/home_text_small" />
@@ -479,7 +479,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/pathway_extreme_regular"
+                    app:fontFamily="@font/pathway_extreme_regular"
                     android:text="@string/home_preset"
                     android:textColor="@color/home_preset_label"
                     android:textSize="@dimen/home_text_small" />
@@ -567,7 +567,7 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:drawablePadding="2dp"
-                    android:fontFamily="@font/pathway_extreme_medium"
+                    app:fontFamily="@font/pathway_extreme_medium"
                     android:gravity="center_vertical"
                     android:text="@string/home_adjust"
                     android:textColor="@color/accent_blue"
@@ -621,7 +621,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/pathway_extreme_medium"
+                        app:fontFamily="@font/pathway_extreme_medium"
                         android:text="@string/home_edge_title"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/home_text_card_title" />
@@ -629,7 +629,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/pathway_extreme_regular"
+                        app:fontFamily="@font/pathway_extreme_regular"
                         android:text="@string/home_edge_desc"
                         android:textColor="@color/text_secondary"
                         android:textSize="@dimen/home_text_small" />
@@ -671,7 +671,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/home_inner_gap"
-                    android:fontFamily="@font/pathway_extreme_medium"
+                    app:fontFamily="@font/pathway_extreme_medium"
                     android:text="@string/home_edge_effect"
                     android:textColor="@color/text_secondary"
                     android:textSize="@dimen/home_text_caption" />

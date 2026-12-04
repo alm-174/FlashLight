@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.view.MotionEvent
 import android.widget.CompoundButton
 import android.widget.TextView
 import android.widget.Toast
@@ -16,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.flashlight.R
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
@@ -60,6 +62,7 @@ class EdgeLightingActivity : AppCompatActivity() {
     }
 
     private var draggingSlider = false
+    private var currentCategory: EdgeIconCategory? = null
 
     private val enableListener = CompoundButton.OnCheckedChangeListener { _, checked ->
         lifecycleScope.launch {
@@ -153,10 +156,20 @@ class EdgeLightingActivity : AppCompatActivity() {
         binding.rvCategories.layoutManager =
             LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         binding.rvCategories.adapter = categoryAdapter
-        binding.rvIcons.layoutManager = GridLayoutManager(this, 6)
-        binding.rvIcons.isNestedScrollingEnabled = false
+        binding.rvIcons.layoutManager = GridLayoutManager(this, ICON_SPAN_COUNT)
         binding.rvIcons.itemAnimator = null
         binding.rvIcons.adapter = iconAdapter
+        binding.rvIcons.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                if (e.actionMasked == MotionEvent.ACTION_DOWN &&
+                    (rv.canScrollVertically(-1) || rv.canScrollVertically(1))
+                ) {
+                    // Ngăn NestedScrollView cướp cử chỉ vuốt dọc khi lưới icon vẫn còn dòng để cuộn.
+                    rv.parent.requestDisallowInterceptTouchEvent(true)
+                }
+                return false
+            }
+        })
 
         runButtons.forEach { (view, style) -> view.setOnClickListener { viewModel.setRunStyle(style) } }
         notchOptions.forEach { (style, option) ->
@@ -253,8 +266,13 @@ class EdgeLightingActivity : AppCompatActivity() {
         paletteAdapter.submit(config.colors, selected = null)
 
         categoryAdapter.submit(category)
+        updateIconsGridHeight(category.icons.size)
+        val categoryChanged = currentCategory != category
+        currentCategory = category
         val selectedId = EdgeIconRes.idOf(this, config.icon)
-        iconAdapter.submitList(category.icons.map { it to (it == selectedId) })
+        iconAdapter.submitList(category.icons.map { it to (it == selectedId) }) {
+            if (categoryChanged) binding.rvIcons.scrollToPosition(0)
+        }
 
         runButtons.forEach { (view, style) -> view.isSelected = style == config.runStyle }
         notchOptions.forEach { (style, option) -> option.first.box.isSelected = style == config.notch }
@@ -305,9 +323,23 @@ class EdgeLightingActivity : AppCompatActivity() {
         )
     }
 
+    // Giới hạn lưới icon tối đa 6 dòng; các dòng còn lại cuộn dọc ngay bên trong rvIcons.
+    private fun updateIconsGridHeight(itemCount: Int) {
+        val rows = ((itemCount + ICON_SPAN_COUNT - 1) / ICON_SPAN_COUNT).coerceAtMost(MAX_ICON_ROWS)
+        val rowHeightPx = resources.getDimensionPixelSize(R.dimen.edge_icon_row_height)
+        val targetHeight = rows * rowHeightPx
+        val lp = binding.rvIcons.layoutParams
+        if (lp.height != targetHeight) {
+            lp.height = targetHeight
+            binding.rvIcons.layoutParams = lp
+        }
+    }
+
     companion object {
         const val KEY_ADD_COLOR = "edge_add_color"
         private const val KEY_PENDING_OVERLAY = "pending_overlay_start"
         private const val KEY_PENDING_USAGE = "pending_usage_access"
+        private const val ICON_SPAN_COUNT = 6
+        private const val MAX_ICON_ROWS = 6
     }
 }

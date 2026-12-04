@@ -189,6 +189,7 @@
     <dimen name="led_bg_item_height">67dp</dimen>
     <dimen name="led_bg_add_width">72dp</dimen>
     <dimen name="edge_icon_cell">42dp</dimen>
+    <dimen name="edge_icon_row_height">52dp</dimen>
     <dimen name="edge_run_style_height">32dp</dimen>
     <dimen name="edge_notch_cell_width">66dp</dimen>
     <dimen name="edge_notch_cell_height">62dp</dimen>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.flashlight.core.ui.DefaultPalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.FlowPreview
@@ -58,9 +59,16 @@ class LedViewModel @Inject constructor(
     fun setDirection(direction: LedDirection) = edit { it.copy(direction = direction) }
     fun setEffect(effect: LedEffect) = edit { it.copy(effect = effect) }
 
-    fun addColor(color: Int) = edit { c ->
-        val custom = if (color in c.customColors) c.customColors else c.customColors + color
-        c.copy(color = color, customColors = custom)
+    /** Giữ nguyên 6 màu mặc định đầu tiên, tối đa 9 màu: màu mới thêm vào vị trí số 7 và xóa màu ở cuối. */
+    fun addColor(color: Int) = edit { current ->
+        val defaultColors = DefaultPalette.colors.take(DEFAULT_COLOR_COUNT)
+        val maxCustom = MAX_TOTAL_COLORS - defaultColors.size
+        val updatedCustom = if (color in defaultColors) {
+            current.customColors.take(maxCustom)
+        } else {
+            (listOf(color) + current.customColors.filterNot { it == color }).take(maxCustom)
+        }
+        current.copy(color = color, customColors = updatedCustom)
     }
 
     /** Bấm lại ảnh đang chọn = bỏ chọn (về nền đen). */
@@ -80,5 +88,10 @@ class LedViewModel @Inject constructor(
 
     private fun edit(transform: (LedConfig) -> LedConfig) = viewModelScope.launch {
         store.update(transform)
+    }
+
+    private companion object {
+        const val DEFAULT_COLOR_COUNT = 6
+        const val MAX_TOTAL_COLORS = 9
     }
 }

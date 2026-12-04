@@ -37,7 +37,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/splash_title_gap"
-        android:fontFamily="@font/pathway_extreme_bold"
+        app:fontFamily="@font/pathway_extreme_bold"
         android:text="@string/splash_title"
         android:textColor="@color/text_primary"
         android:textSize="@dimen/splash_title_size"

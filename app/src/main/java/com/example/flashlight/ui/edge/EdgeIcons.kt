@@ -9,7 +9,6 @@ enum class EdgeIconCategory(@StringRes val titleRes: Int, val icons: List<Int>) 
         listOf(
             R.drawable.ic_butterfly,
             R.drawable.ic_acorn,
-            R.drawable.ic_bolt,
             R.drawable.weather_3,
             R.drawable.weather_4,
             R.drawable.weather_5,
@@ -149,15 +148,5 @@ enum class EdgeIconCategory(@StringRes val titleRes: Int, val icons: List<Int>) 
             R.drawable.light_79,
             R.drawable.light_80,
         )
-    ),
-    // GAMES(R.string.edge_cat_games, emptyList()),
-    // FINANCE(R.string.edge_cat_finance, emptyList()),
-    // OFFICE(R.string.edge_cat_office, emptyList()),
-    // DEVICES(R.string.edge_cat_devices, emptyList()),
-    // COMMUNICATION(R.string.edge_cat_communication, emptyList()),
-    // EDUCATION(R.string.edge_cat_education, emptyList()),
-    // HEALTH(R.string.edge_cat_health, emptyList()),
-    // TRAVEL(R.string.edge_cat_travel, emptyList()),
-    // MEDIA(R.string.edge_cat_media, emptyList()),
-    // PEOPLE(R.string.edge_cat_people, emptyList()),
+    )
 }

@@ -15,6 +15,7 @@ import com.example.flashlight.R
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
+import com.example.flashlight.core.ui.applyGlowThumb
 import com.example.flashlight.core.ui.colorpicker.ColorPickerDialog
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
 import com.example.flashlight.core.ui.fitSystemBars
@@ -140,6 +141,8 @@ class LedActivity : AppCompatActivity() {
                 }
             }
         }
+        binding.sliderFontSize.applyGlowThumb()
+        binding.sliderSpeed.applyGlowThumb()
         binding.sliderFontSize.addOnSliderTouchListener(saveOnRelease)
         binding.sliderSpeed.addOnSliderTouchListener(saveOnRelease)
 
@@ -168,7 +171,9 @@ class LedActivity : AppCompatActivity() {
         directionButtons.forEach { (dir, button) -> button.isSelected = dir == config.direction }
         effectChips.forEach { (effect, chip) -> chip.isSelected = effect == config.effect }
 
-        paletteAdapter.submit(DefaultPalette.colors + config.customColors, selected = config.color)
+        val defaultColors = DefaultPalette.colors.take(DEFAULT_COLOR_COUNT)
+        val maxCustom = MAX_TOTAL_COLORS - defaultColors.size
+        paletteAdapter.submit(defaultColors + config.customColors.take(maxCustom), selected = config.color)
         backgroundAdapter.submit(backgrounds, config.background)
         renderPreviewBackground(config.background)
     }
@@ -191,5 +196,7 @@ class LedActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_PICK_COLOR = "led_pick_color"
+        const val DEFAULT_COLOR_COUNT = 6
+        const val MAX_TOTAL_COLORS = 9
     }
 }

@@ -32,6 +32,7 @@
             <!-- Xem trước: nền tô màu đang chọn (gán trong code) -->
 
             <!-- Brightness -->
+
             <FrameLayout
                 android:id="@+id/preview"
                 android:layout_width="match_parent"
@@ -101,7 +102,7 @@
                     style="@style/Ft.Text.CardTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/pathway_extreme_medium"
+                    app:fontFamily="@font/pathway_extreme_medium"
                     android:text="@string/ft_color" />
 
                 <androidx.recyclerview.widget.RecyclerView

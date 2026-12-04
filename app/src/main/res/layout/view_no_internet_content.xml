@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="@string/no_internet_title"
-        android:fontFamily="@font/pathway_extreme_semibold"
+        app:fontFamily="@font/pathway_extreme_semibold"
         android:textColor="@color/white"
         android:textSize="16sp"
         android:textStyle="bold" />
@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:gravity="center"
-        android:fontFamily="@font/pathway_extreme_regular"
+        app:fontFamily="@font/pathway_extreme_regular"
         android:text="@string/no_internet_message"
         android:textColor="#C1C7D0"
         android:textSize="14sp" />
@@ -39,7 +39,7 @@
         android:text="@string/no_internet_go_settings"
         android:textAllCaps="false"
         android:textColor="@color/white"
-        android:fontFamily="@font/pathway_extreme_semibold"
+        app:fontFamily="@font/pathway_extreme_semibold"
         android:textSize="16sp"
         app:backgroundTint="@color/primary"
         app:cornerRadius="12dp" />
@@ -53,7 +53,7 @@
         android:gravity="center"
         android:minHeight="48dp"
         android:paddingHorizontal="24dp"
-        android:fontFamily="@font/pathway_extreme_semibold"
+        app:fontFamily="@font/pathway_extreme_semibold"
         android:text="@string/ft_cancel"
         android:textColor="@color/white"
         android:textSize="16sp" />

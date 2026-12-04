@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/background"
     tools:context=".ui.edge.EdgeLightingActivity">
 
@@ -46,7 +47,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/pathway_extreme_semibold"
+                        app:fontFamily="@font/pathway_extreme_semibold"
                         android:text="@string/edge_enable"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp" />
@@ -79,7 +80,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="?attr/selectableItemBackground"
-                            android:fontFamily="@font/pathway_extreme_regular"
+                            app:fontFamily="@font/pathway_extreme_regular"
                             android:padding="4dp"
                             android:text="@string/ft_edit"
                             android:textColor="@color/primary"
@@ -119,6 +120,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/ft_title_to_content"
                         android:overScrollMode="never"
+                        android:scrollbars="vertical"
                         tools:listitem="@layout/item_edge_icon" />
                 </LinearLayout>
 

@@ -34,7 +34,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/pathway_extreme_semibold"
+            app:fontFamily="@font/pathway_extreme_semibold"
             android:text="@string/alert_calls"
             android:textColor="@color/text_primary"
             android:textSize="32sp" />
@@ -43,7 +43,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:fontFamily="@font/pathway_extreme_regular"
+            app:fontFamily="@font/pathway_extreme_regular"
             android:text="@string/alert_test_number"
             android:textColor="@color/text_secondary"
             android:textSize="18sp" />
@@ -131,7 +131,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/pathway_extreme_regular"
+                    app:fontFamily="@font/pathway_extreme_regular"
                     android:text="@string/alert_test_message"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
@@ -141,7 +141,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top"
-                android:fontFamily="@font/pathway_extreme_regular"
+                app:fontFamily="@font/pathway_extreme_regular"
                 android:text="@string/alert_test_now"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
@@ -151,7 +151,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="40dp"
-            android:fontFamily="@font/pathway_extreme_medium"
+            app:fontFamily="@font/pathway_extreme_medium"
             android:format12Hour="hh:mm"
             android:format24Hour="HH:mm"
             android:textColor="@color/text_primary"

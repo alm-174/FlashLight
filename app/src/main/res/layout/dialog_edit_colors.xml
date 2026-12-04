@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:paddingHorizontal="24dp">
 
     <LinearLayout
@@ -19,7 +20,7 @@
             android:text="@string/edge_edit_color_title"
             android:gravity="center"
             android:textColor="#1A1B25"
-            android:fontFamily="@font/pathway_extreme_semibold"
+            app:fontFamily="@font/pathway_extreme_semibold"
             android:textSize="16sp"/>
         <TextView
             android:layout_width="match_parent"
@@ -28,7 +29,7 @@
             android:gravity="center"
             android:textColor="#818898"
             android:layout_marginBottom="@dimen/space_24"
-            android:fontFamily="@font/pathway_extreme_regular"
+            app:fontFamily="@font/pathway_extreme_regular"
             android:textSize="16sp"/>
 
         <androidx.recyclerview.widget.RecyclerView
@@ -50,7 +51,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:background="?attr/selectableItemBackground"
-            android:fontFamily="@font/pathway_extreme_medium"
+            app:fontFamily="@font/pathway_extreme_medium"
             android:gravity="center"
             android:padding="8dp"
             android:text="@string/ft_cancel"

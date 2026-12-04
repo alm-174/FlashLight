@@ -3,6 +3,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:paddingStart="16dp"
     android:paddingEnd="16dp">
 
@@ -16,7 +17,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/pathway_extreme_semibold"
+            app:fontFamily="@font/pathway_extreme_semibold"
             android:gravity="center"
             android:text="@string/edge_display_title"
             android:textColor="#1A1B25"
@@ -26,7 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:fontFamily="@font/pathway_extreme_regular"
+            app:fontFamily="@font/pathway_extreme_regular"
             android:gravity="center"
             android:text="@string/edge_display_subtitle"
             android:textColor="@color/text_secondary"
@@ -49,7 +50,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/pathway_extreme_medium"
+                app:fontFamily="@font/pathway_extreme_medium"
                 android:text="@string/edge_display_home"
                 android:textColor="#1A1B25"
                 android:textSize="14sp" />
@@ -79,7 +80,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/pathway_extreme_medium"
+                app:fontFamily="@font/pathway_extreme_medium"
                 android:text="@string/edge_display_lock"
                 android:textColor="#1A1B25"
                 android:textSize="14sp" />
@@ -109,7 +110,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/pathway_extreme_medium"
+                app:fontFamily="@font/pathway_extreme_medium"
                 android:text="@string/edge_display_overlay"
                 android:textColor="#1A1B25"
                 android:textSize="14sp" />
@@ -135,7 +136,7 @@
             android:layout_height="40dp"
             android:layout_marginTop="4dp"
             android:background="?attr/selectableItemBackground"
-            android:fontFamily="@font/pathway_extreme_medium"
+            app:fontFamily="@font/pathway_extreme_medium"
             android:gravity="center"
             android:text="@string/ft_cancel"
             android:textColor="@color/text_secondary"

@@ -27,7 +27,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:fontFamily="@font/pathway_extreme_semibold"
+        app:fontFamily="@font/pathway_extreme_semibold"
         android:textColor="@color/text_primary"
         android:textSize="18sp"
         tools:text="Title" />
@@ -39,7 +39,7 @@
         android:layout_gravity="end|center_vertical"
         android:layout_marginEnd="16dp"
         android:background="?attr/selectableItemBackground"
-        android:fontFamily="@font/pathway_extreme_medium"
+        app:fontFamily="@font/pathway_extreme_medium"
         android:padding="4dp"
         android:textColor="@color/text_primary"
         android:textSize="16sp"

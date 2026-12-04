@@ -37,7 +37,7 @@
             android:maxLines="1"
             android:textColor="@android:color/white"
             android:textSize="16sp"
-            android:fontFamily="@font/pathway_extreme_medium"
+            app:fontFamily="@font/pathway_extreme_medium"
             tools:text="Incoming Calls" />
 
         <TextView
@@ -47,7 +47,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:fontFamily="@font/pathway_extreme_regular"
+            app:fontFamily="@font/pathway_extreme_regular"
             android:textColor="#818898"
             android:textSize="14sp"
             tools:text="Tap for more settings" />

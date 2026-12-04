@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="26dp"
             android:layout_gravity="center"
-            android:fontFamily="@font/pathway_extreme_semibold"
+            app:fontFamily="@font/pathway_extreme_semibold"
             android:text="@string/settings_title"
             android:textColor="@color/text_primary"
             android:textSize="18sp" />
