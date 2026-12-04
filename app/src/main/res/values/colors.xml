@@ -134,7 +134,7 @@
     <color name="led_input_text">#ECEFF3</color>
 
     <!-- Công tắc: tắt = #666D80 -->
-    <color name="ft_switch_off">#666D80</color>
+    <color name="ft_switch_off">#A4ACB9</color>
 
     <!-- Flash Alert -->
     <color name="alert_call">#34C759</color>

@@ -5,7 +5,7 @@
     android:id="@+id/rootCamera"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_camera"
+    app:background="@color/bg_camera"
     android:orientation="vertical"
     tools:context=".ui.camera.CameraActivity">
 

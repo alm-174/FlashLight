@@ -1,11 +1,14 @@
 package com.example.flashlight.core.ui
 
+import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -28,6 +31,7 @@ sealed interface PaletteItem {
 
 class ColorPaletteAdapter(
     @DrawableRes private val addIcon: Int = R.drawable.ic_palette,
+    @ColorRes private val addIconTint: Int = R.color.primary,
     private val onAddClick: () -> Unit,
     private val onColorClick: (Int) -> Unit,
     private val onDeleteClick: ((Int) -> Unit)? = null
@@ -56,6 +60,10 @@ class ColorPaletteAdapter(
                 PaletteItem.Add -> {
                     circle.setColor(ContextCompat.getColor(ctx, R.color.stroke))
                     b.ivIcon.setImageResource(addIcon)
+                    ImageViewCompat.setImageTintList(
+                        b.ivIcon,
+                        ColorStateList.valueOf(ContextCompat.getColor(ctx, addIconTint))
+                    )
                     b.ivIcon.isVisible = true
                     b.ivDelete.isVisible = false
                     b.swatch.contentDescription = ctx.getString(R.string.ft_add_color)

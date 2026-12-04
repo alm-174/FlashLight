@@ -10,6 +10,7 @@ import android.graphics.PathMeasure
 import android.graphics.RectF
 import android.graphics.SweepGradient
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
@@ -18,8 +19,10 @@ import androidx.core.graphics.ColorUtils
 import kotlin.math.atan2
 import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
+private data class Hole(val hx: Float, val hy: Float, val rr: Float, val c: Float)
 class EdgeLightingView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -30,15 +33,19 @@ class EdgeLightingView @JvmOverloads constructor(
     private val startTime = SystemClock.uptimeMillis()
 
     private val borderPath = Path()
-    private val notchPath = Path()
     private val segmentPath = Path()
     private val measure = PathMeasure()
     private var pathLength = 0f
-    private val rect = RectF()
+
+    private val arcRect = RectF()
     private val gradientMatrix = Matrix()
     private var gradient: SweepGradient? = null
     private var gradientColors: IntArray = intArrayOf(0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt())
     private var currentGradientAngle = 0f
+
+    private var borderTop = 0f
+
+    private val windowPos = IntArray(2)
 
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -86,33 +93,54 @@ class EdgeLightingView @JvmOverloads constructor(
         if (width == 0 || height == 0) return
         val stroke = config.width * density
         strokePaint.strokeWidth = stroke
-        // Khi vẽ icon thì thụt đường chạy vào đủ nửa kích thước icon (+1dp đệm) để icon không bị cắt mép.
-        val inset = if (iconDrawable != null) {
-            max(stroke / 2f, iconSizePx() / 2f + 1 * density)
-        } else {
-            stroke / 2f
-        }
-        rect.set(inset, inset, width - inset, height - inset)
 
-        val top = config.topRadius * density
-        val bottom = config.bottomRadius * density
+        // Nửa bề dày của THỨ ĐANG VẼ: nét viền, hoặc icon nếu có icon
+        val halfThing = if (iconDrawable != null) iconSizePx() / 2f else stroke / 2f
+        // Thụt vào để không bị cắt mép (giữ logic cũ của bạn)
+        val inset = if (iconDrawable != null) max(stroke / 2f, halfThing + 1 * density) else stroke / 2f
+        val l = inset; val t = inset; val r = width - inset; val b = height - inset
+
+        // Bo góc không được quá nửa cạnh ngắn, nếu không đường bị xoắn
+        val maxR = min(r - l, b - t) / 2f
+        val tr = (config.topRadius * density).coerceAtMost(maxR)
+        val br = (config.bottomRadius * density).coerceAtMost(maxR)
+
+        // Khoảng hở từ tâm đường tới mép camera = nửa thứ đang vẽ + 4dp
+        val gap = halfThing + 4 * density
+
+        // Hole: lấy lỗ camera (thật hoặc ước lượng); null = không cần lượn
+        val hole = if (config.notch == NotchStyle.HOLE) findHole(l, t, gap) else null
+
         borderPath.reset()
-        // 8 số = (rx, ry) của 4 góc theo thứ tự: trên-trái, trên-phải, dưới-phải, dưới-trái
-        borderPath.addRoundRect(rect, floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom), Path.Direction.CW)
+        if (hole != null) {
+            // Bắt đầu ngay chỗ đường vòng qua lỗ nhập vào cạnh trên
+            borderPath.moveTo(hole.hx + hole.rr + hole.c, t)
+        } else {
+            borderPath.moveTo(l + tr, t)
+            when (config.notch) {
+                NotchStyle.WATER -> waterDetour(width / 2f, t, gap)
+                NotchStyle.PILL -> pillDetour(width / 2f, t, gap)
+                else -> Unit
+            }
+        }
+        borderPath.lineTo(r - tr, t)
+
+        corner(r - 2 * tr, t, r, t + 2 * tr, -90f)       // trên phải
+        borderPath.lineTo(r, b - br)
+        corner(r - 2 * br, b - 2 * br, r, b, 0f)         // dưới phải
+        borderPath.lineTo(l + br, b)
+        corner(l, b - 2 * br, l + 2 * br, b, 90f)        // dưới trái
+
+        if (hole != null) {
+            holeCorner(l, hole)                           // góc trên trái: vòng qua lỗ
+        } else {
+            borderPath.lineTo(l, t + tr)
+            corner(l, t, l + 2 * tr, t + 2 * tr, 180f)   // trên trái bình thường
+        }
+        borderPath.close()
+
         measure.setPath(borderPath, true)
         pathLength = measure.length
-
-        notchPath.reset()
-        val cx = width / 2f
-        when (config.notch) {
-            NotchStyle.FULL -> Unit
-            NotchStyle.WATER -> notchPath.addArc(RectF(cx - 18 * density, -14 * density, cx + 18 * density, 22 * density), 0f, 180f)
-            NotchStyle.HOLE -> notchPath.addCircle(cx, 18 * density, 10 * density, Path.Direction.CW)
-            NotchStyle.PILL -> notchPath.addRoundRect(
-                RectF(cx - 48 * density, 6 * density, cx + 48 * density, 34 * density),
-                14 * density, 14 * density, Path.Direction.CW
-            )
-        }
     }
 
     private fun buildGradient() {
@@ -158,11 +186,6 @@ class EdgeLightingView @JvmOverloads constructor(
             }
         } else {
             drawIcons(canvas, offset)
-        }
-
-        if (!notchPath.isEmpty) {
-            strokePaint.pathEffect = null
-            canvas.drawPath(notchPath, strokePaint)
         }
 
         postInvalidateOnAnimation()
@@ -216,7 +239,78 @@ class EdgeLightingView @JvmOverloads constructor(
         }
     }
 
-    /** Lấy màu tại toạ độ (x, y) khớp đúng với dải màu SweepGradient đang xoay. */
+    private fun corner(left: Float, top: Float, right: Float, bottom: Float, startAngle: Float) {
+        if (right - left <= 0f) return
+        arcRect.set(left, top, right, bottom)
+        borderPath.arcTo(arcRect, startAngle, 90f, false)
+    }
+
+    private fun waterDetour(cx: Float, t: Float, gap: Float) {
+        val bottomY = 26 * density + gap          // đáy giọt nước + khoảng hở
+        if (bottomY <= t) return                  // đường đã nằm thấp hơn camera → khỏi lượn
+        val w = 18 * density + gap + 8 * density  // nửa bề rộng chỗ lõm (gồm "vai")
+        borderPath.lineTo(cx - w, t)
+        borderPath.cubicTo(cx - w * 0.45f, t, cx - w * 0.55f, bottomY, cx, bottomY)
+        borderPath.cubicTo(cx + w * 0.55f, bottomY, cx + w * 0.45f, t, cx + w, t)
+    }
+
+
+    private fun pillDetour(cx: Float, t: Float, gap: Float) {
+        val s = 8 * density
+        val bottomY = 34 * density + gap
+        if (bottomY <= t + s) return
+        val hw = 48 * density + gap
+        val pr = 14 * density
+        borderPath.lineTo(cx - hw - s, t)
+        borderPath.quadTo(cx - hw, t, cx - hw, t + s)
+        borderPath.lineTo(cx - hw, bottomY - pr)
+        arcRect.set(cx - hw, bottomY - 2 * pr, cx - hw + 2 * pr, bottomY)
+        borderPath.arcTo(arcRect, 180f, -90f, false)
+        borderPath.lineTo(cx + hw - pr, bottomY)
+        arcRect.set(cx + hw - 2 * pr, bottomY - 2 * pr, cx + hw, bottomY)
+        borderPath.arcTo(arcRect, 90f, -90f, false)
+        borderPath.lineTo(cx + hw, t + s)
+        borderPath.quadTo(cx + hw, t, cx + hw + s, t)
+    }
+
+    private fun findHole(l: Float, t: Float, gap: Float): Hole? {
+        var cx = 26 * density            // ước lượng: tâm lỗ cách mép trái 26dp
+        var cy = 26 * density            //            và cách mép trên 26dp
+        var radius = 6 * density         //            bán kính lỗ 6dp
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            // Lỗ đục là hình nhỏ; tai thỏ dài thì bề rộng lớn → bỏ qua
+            val rect = rootWindowInsets?.displayCutout?.boundingRects
+                ?.firstOrNull { it.width() < width / 4 }
+            if (rect != null) {
+                // boundingRects tính theo toạ độ CỬA SỔ → trừ vị trí của View trong cửa sổ
+                getLocationInWindow(windowPos)
+                cx = rect.exactCenterX() - windowPos[0]
+                cy = rect.exactCenterY() - windowPos[1]
+                radius = max(rect.width(), rect.height()) / 2f
+            }
+        }
+
+        val rr = radius + gap            // vòng lượn cách mép lỗ một khoảng gap
+        val c = 8 * density              // bo mềm ở 2 chỗ rẽ
+        if (cy + rr <= t) return null    // đường đã nằm thấp hơn lỗ → khỏi lượn
+        // Giữ đủ chỗ cho 2 chỗ rẽ bo tròn, kể cả khi viền/icon rất dày
+        return Hole(max(cx, l + c), max(cy, t + c), rr, c)
+    }
+
+    private fun holeCorner(l: Float, h: Hole) {
+        val (hx, hy, rr, c) = h
+        val t = h.hy.let { _ -> borderTop }               // xem ghi chú bên dưới
+        borderPath.lineTo(l, hy + rr + c)                  // đi lên cạnh trái tới ngang dưới lỗ
+        arcRect.set(l, hy + rr, l + 2 * c, hy + rr + 2 * c)
+        borderPath.arcTo(arcRect, 180f, 90f, false)        // rẽ phải: hướng lên → hướng sang phải
+        borderPath.lineTo(hx, hy + rr)                     // chạy ngang ngay dưới lỗ
+        arcRect.set(hx - rr, hy - rr, hx + rr, hy + rr)
+        borderPath.arcTo(arcRect, 90f, -90f, false)        // vòng 1/4 quanh lỗ: đáy → bên phải
+        borderPath.lineTo(hx + rr, t + c)                  // đi lên sát bên phải lỗ
+        arcRect.set(hx + rr, t, hx + rr + 2 * c, t + 2 * c)
+        borderPath.arcTo(arcRect, 180f, 90f, false)        // rẽ phải: nhập lại cạnh trên
+    }
     private fun colorAt(x: Float, y: Float): Int {
         val colors = gradientColors
         if (colors.size <= 1) return colors.firstOrNull() ?: 0xFFFFFFFF.toInt()

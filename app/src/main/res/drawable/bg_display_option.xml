@@ -19,7 +19,7 @@
             <corners android:radius="12dp" />
             <stroke
                 android:width="1dp"
-                android:color="#331A1B25" />
+                android:color="#272835" />
         </shape>
     </item>
 </selector>

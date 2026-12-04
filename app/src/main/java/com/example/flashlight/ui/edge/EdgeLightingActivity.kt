@@ -1,6 +1,7 @@
 package com.example.flashlight.ui.edge
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -11,7 +12,9 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.ImageViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -51,6 +54,7 @@ class EdgeLightingActivity : AppCompatActivity() {
 
     private val paletteAdapter = ColorPaletteAdapter(
         addIcon = R.drawable.ic_add,
+        addIconTint = R.color.white,
         onAddClick = { openAddColor() },
         onColorClick = { }   // Edge dùng TẤT CẢ màu làm dải màu → bấm 1 màu không làm gì
     )
@@ -275,7 +279,18 @@ class EdgeLightingActivity : AppCompatActivity() {
         }
 
         runButtons.forEach { (view, style) -> view.isSelected = style == config.runStyle }
-        notchOptions.forEach { (style, option) -> option.first.box.isSelected = style == config.notch }
+        notchOptions.forEach { (style, option) ->
+            val selected = style == config.notch
+            option.first.box.isSelected = selected
+            val iconColor = ContextCompat.getColor(
+                this,
+                if (selected) R.color.black else R.color.text_secondary
+            )
+            ImageViewCompat.setImageTintList(
+                option.first.ivNotch,
+                ColorStateList.valueOf(iconColor)
+            )
+        }
 
         if (!draggingSlider) {
             binding.sliderTopRadius.value = config.topRadius.toFloat().coerceIn(0f, 80f)
