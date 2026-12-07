@@ -126,4 +126,40 @@ object AdsManager {
 
 
     }
+
+
+    fun preloadInter(context: Context, placement: AdPlacement) {
+        if (!canRequest(context)) return
+        if (placement in interLoading) return
+        if (isInterFresh(placement)) return
+
+        interLoading += placement
+
+        InterstitialAd.load(
+            context.applicationContext,
+            placement.unitId,
+            AdRequest.Builder().build(),
+            object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: InterstitialAd) {
+                    interLoading -= placement
+                    //ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
+                    interAds[placement] = ad
+                    interLoadedAt[placement] = SystemClock.elapsedRealtime()
+                    Log.d(TAG, "${placement.key} loaded")
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    interLoading -= placement
+                    interAds.remove(placement)
+                    Log.w(TAG, "${placement.key} lỗi: $error")
+                }
+            }
+        )
+    }
+
+    fun showInterThen(activity: Activity, placement: AdPlacement, next: () -> Unit) {
+        if (isFullscreenShowing) return
+        val resumed = (activity as? LifecycleOwner)
+            ?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) ?: true
+    }
 }
