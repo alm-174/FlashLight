@@ -16,6 +16,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.DotGridDrawable
 import com.example.flashlight.core.ui.observeInternet
@@ -34,6 +36,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.interstitial.InterstitialAd
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -45,7 +48,6 @@ class HomeActivity : AppCompatActivity() {
 
     @Inject lateinit var networkMonitor: NetworkMonitor
 
-    private var adView: AdView? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,13 +59,17 @@ class HomeActivity : AppCompatActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        AdsManager.initOnce(this) {
+            AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
+        }
+
         applyInsets()
         setupViews()
         setupClicks()
 
         observeInternet(networkMonitor)
 
-        setupBanner()
+
 
     }
 
@@ -100,48 +106,6 @@ class HomeActivity : AppCompatActivity() {
         binding.tvMarquee.isSelected = true
     }
 
-    private fun bannerWidthDp(): Int {
-        val metrics = resources.displayMetrics
-        return (metrics.widthPixels / metrics.density).toInt()   // pixel → dp
-    }
-
-    private fun setupBanner() {
-        // Mục 2: tạo AdView
-        val adView = AdView(this)
-        adView.adUnitId = "ca-app-pub-3940256099942544/9214589741"
-        // Mục 1: kích thước – biểu ngữ neo thích ứng CỠ LỚN, rộng bằng màn hình
-        //adView.setAdSize(AdSize.getLargeAnchoredAdaptiveBannerAdSize(this, bannerWidthDp()))
-
-        // SAU (thường, ~50–90dp) – đây là kích thước khi ĐÃ THU GỌN:
-        adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, bannerWidthDp()))
-
-        // Mục 6: gắn listener TRƯỚC khi tải
-        adView.adListener = object : AdListener() {
-            override fun onAdLoaded() {
-                binding.bannerContainer.isVisible = true
-                Log.d("ADS", "Banner: tải xong")
-            }
-            override fun onAdFailedToLoad(adError: LoadAdError) {
-                binding.bannerContainer.isVisible = false
-                Log.d("ADS", "Banner: lỗi ${adError.code} – ${adError.message}")
-            }
-            override fun onAdImpression() { Log.d("ADS", "Banner: đã hiển thị") }
-        }
-
-        // Mục 2: bỏ vào khung chứa
-        this.adView = adView
-        binding.bannerContainer.removeAllViews()
-        binding.bannerContainer.addView(adView)
-
-//        adView.loadAd(AdRequest.Builder().build())
-
-        // Mục 2: xin banner thu gọn, neo ở đáy
-        val extras = Bundle().apply { putString("collapsible", "bottom") }
-        val adRequest = AdRequest.Builder()
-            .addNetworkExtrasBundle(AdMobAdapter::class.java, extras)
-            .build()
-        adView.loadAd(adRequest)
-    }
 
     private fun setupClicks() {
         binding.btnCamera.setOnClickListener {
@@ -174,24 +138,15 @@ class HomeActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
-        adView?.pause()
         super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
-        adView?.resume()
     }
 
-    // Mục 5: giải phóng
-    private fun destroyBanner() {
-        (adView?.parent as? ViewGroup)?.removeView(adView)
-        adView?.destroy()
-        adView = null
-    }
 
     override fun onDestroy() {
-        destroyBanner()
         super.onDestroy()
     }
 }

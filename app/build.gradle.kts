@@ -65,6 +65,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
 
     implementation("com.google.android.gms:play-services-ads:25.5.0")
+    //implementation("com.google.android.ump:user-messaging-platform:3.2.0")
 
     val cameraxVersion = "1.4.1"
     implementation("androidx.camera:camera-core:$cameraxVersion")

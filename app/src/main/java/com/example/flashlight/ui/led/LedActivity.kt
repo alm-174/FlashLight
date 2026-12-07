@@ -2,11 +2,14 @@ package com.example.flashlight.ui.led
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -22,6 +25,11 @@ import com.example.flashlight.core.ui.fitSystemBars
 import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.core.ui.setupPalette
 import com.example.flashlight.databinding.ActivityLedBinding
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
@@ -33,6 +41,8 @@ class LedActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLedBinding
     private val viewModel: LedViewModel by viewModels()
+
+    private var adView: AdView? = null
 
     @Inject
     lateinit var networkMonitor: NetworkMonitor
@@ -110,6 +120,8 @@ class LedActivity : AppCompatActivity() {
                     .collect { (config, backgrounds) -> render(config, backgrounds) }
             }
         }
+
+        setupInlineBanner();
 
         observeInternet(networkMonitor)
     }
@@ -191,6 +203,36 @@ class LedActivity : AppCompatActivity() {
             val bmp = LedBackgrounds.decode(this@LedActivity, path, binding.preview.width.coerceAtLeast(400))
             binding.ivPreviewBackground.setImageBitmap(bmp)
             binding.ivPreviewBackground.visibility = View.VISIBLE
+        }
+    }
+
+    private fun setupInlineBanner() {
+        val parent = binding.adContainer.parent as View
+        parent.doOnLayout {
+            // Bề rộng = bề rộng khối cha trừ padding 2 bên (đúng bằng bề rộng adContainer)
+            val widthPx = it.width - it.paddingStart - it.paddingEnd
+            val widthDp = (widthPx / resources.displayMetrics.density).toInt()
+
+            val adView = AdView(this)
+            adView.adUnitId = "ca-app-pub-3940256099942544/9214589741"          // banner THỬ
+            // Banner cùng dòng, cao tối đa 250dp (hỏi mentor số này)
+            adView.setAdSize(AdSize.getInlineAdaptiveBannerAdSize(widthDp, 250))
+
+            adView.adListener = object : AdListener() {
+                override fun onAdLoaded() {
+                    binding.adContainer.isVisible = true      // có quảng cáo mới hiện khung
+                    Log.d("ADS", "Banner LED: tải xong, cao ${adView.adSize?.height}dp")
+                }
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    binding.adContainer.isVisible = false
+                    Log.d("ADS", "Banner LED: lỗi ${adError.code} – ${adError.message}")
+                }
+            }
+
+            this.adView = adView
+            binding.adContainer.removeAllViews()
+            binding.adContainer.addView(adView)
+            adView.loadAd(AdRequest.Builder().build())
         }
     }
 
