@@ -30,13 +30,7 @@ import com.example.flashlight.ui.led.LedActivity
 import com.example.flashlight.ui.led.LedPlayActivity
 import com.example.flashlight.ui.screenlight.ScreenLightActivity
 import com.example.flashlight.ui.settings.SettingsActivity
-import com.google.ads.mediation.admob.AdMobAdapter
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.example.flashlight.core.ads.AppOpenManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -62,6 +56,7 @@ class HomeActivity : AppCompatActivity() {
         AdsManager.initOnce(this) {
             AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
             AdsManager.preloadInter(this, AdPlacement.INTER_HOME)
+            AppOpenManager.preload()
         }
 
         applyInsets()
@@ -110,7 +105,9 @@ class HomeActivity : AppCompatActivity() {
 
     private fun setupClicks() {
         binding.btnCamera.setOnClickListener {
-            startActivity(Intent(this, CameraActivity::class.java))
+            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+                startActivity(Intent(this, CameraActivity::class.java))
+            }
         }
         binding.btnSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -121,35 +118,35 @@ class HomeActivity : AppCompatActivity() {
             }
         }
         binding.tvCustomText.setOnClickListener {
-            startActivity(Intent(this, LedActivity::class.java))
+            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+                startActivity(Intent(this, LedActivity::class.java))
+            }
         }
         binding.btnExploreModes.setOnClickListener {
-            startActivity(Intent(this, FlashActivity::class.java))
+            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+                startActivity(Intent(this, FlashActivity::class.java))
+            }
         }
         binding.btnSetUpAlerts.setOnClickListener {
-            startActivity(Intent(this, FlashAlertActivity::class.java))
+            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+                startActivity(Intent(this, FlashAlertActivity::class.java))
+            }
         }
         binding.btnScreenlightOpen.setOnClickListener {
-            startActivity(Intent(this, ScreenLightActivity::class.java))
+            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+                startActivity(Intent(this, ScreenLightActivity::class.java))
+            }
         }
         binding.tvAdjust.setOnClickListener {
-            startActivity(Intent(this, ScreenLightActivity::class.java))
+            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+                startActivity(Intent(this, ScreenLightActivity::class.java))
+            }
         }
         binding.btnEdgeOpen.setOnClickListener {
-            startActivity(Intent(this, EdgeLightingActivity::class.java))
+            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+                startActivity(Intent(this, EdgeLightingActivity::class.java))
+            }
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-    }
-
-    override fun onResume() {
-        super.onResume()
-    }
-
-
-    override fun onDestroy() {
-        super.onDestroy()
-    }
 }
