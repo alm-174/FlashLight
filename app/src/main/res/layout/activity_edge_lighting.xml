@@ -342,11 +342,33 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/btnApply"
-                    style="@style/Ft.Button.Primary"
-                    android:layout_marginTop="@dimen/ft_card_gap"
-                    android:text="@string/ft_apply" />
+                <!-- ========== APPLY (reward) ========== -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ft_card_gap">
+
+                    <TextView
+                        android:id="@+id/btnApply"
+                        style="@style/Ft.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:text="@string/ft_apply" />
+
+                    <TextView
+                        android:id="@+id/tvAdBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_ad_badge"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="2dp"
+                        android:text="@string/ft_ad"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>

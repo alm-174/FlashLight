@@ -22,6 +22,8 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
 import com.example.flashlight.core.ui.applyGlowThumb
@@ -125,6 +127,9 @@ class EdgeLightingActivity : AppCompatActivity() {
         enableDarkEdgeToEdge()
         binding = ActivityEdgeLightingBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // gọi rewward ads
+        AdsManager.preloadRewarded(this, AdPlacement.REWARD_FUNCTION)
         binding.rootEdge.fitSystemBars()
 
         binding.header.tvTitle.setText(R.string.edge_title)
@@ -187,10 +192,19 @@ class EdgeLightingActivity : AppCompatActivity() {
         binding.switchEnable.setOnCheckedChangeListener(enableListener)
 
         binding.btnApply.setOnClickListener {
-            if (supportFragmentManager.findFragmentByTag(DisplayModeDialog.TAG) == null) {
-                DisplayModeDialog.newInstance(viewModel.config.value.displayModes)
-                    .show(supportFragmentManager, DisplayModeDialog.TAG)
-            }
+            var earned = false
+
+            AdsManager.showRewarded(
+                activity = this,
+                placement = AdPlacement.REWARD_FUNCTION,
+                onRewarded = { earned = true },            // 1) chỉ ghi nhận
+                onClosed = {                               // 2) ad đóng xong mới mở UI
+                    if (earned) showDisplayModeDialog()
+                },
+                onUnavailable = {
+                    Toast.makeText(this, "Chưa có quảng cáo, thử lại sau", Toast.LENGTH_SHORT).show()
+                },
+            )
         }
 
         lifecycleScope.launch {
@@ -199,6 +213,8 @@ class EdgeLightingActivity : AppCompatActivity() {
                     .collect { (config, category) -> render(config, category) }
             }
         }
+
+
     }
 
     override fun onStart() {
@@ -348,6 +364,12 @@ class EdgeLightingActivity : AppCompatActivity() {
             lp.height = targetHeight
             binding.rvIcons.layoutParams = lp
         }
+    }
+
+    private fun showDisplayModeDialog() {
+        if (supportFragmentManager.findFragmentByTag(DisplayModeDialog.TAG) != null) return
+        DisplayModeDialog.newInstance(viewModel.config.value.displayModes)
+            .show(supportFragmentManager, DisplayModeDialog.TAG)
     }
 
     companion object {

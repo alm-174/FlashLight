@@ -61,6 +61,7 @@ class HomeActivity : AppCompatActivity() {
 
         AdsManager.initOnce(this) {
             AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
+            AdsManager.preloadInter(this, AdPlacement.INTER_HOME)
         }
 
         applyInsets()
@@ -115,7 +116,9 @@ class HomeActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
         binding.btnPlayNow.setOnClickListener {
-            startActivity(Intent(this, LedPlayActivity::class.java))
+            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+                startActivity(Intent(this, LedPlayActivity::class.java))
+            }
         }
         binding.tvCustomText.setOnClickListener {
             startActivity(Intent(this, LedActivity::class.java))

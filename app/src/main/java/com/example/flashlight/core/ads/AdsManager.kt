@@ -18,6 +18,7 @@ import com.google.android.gms.ads.*
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
@@ -37,8 +38,21 @@ object AdsManager {
     private val initStarted = AtomicBoolean(false)
     @Volatile private var initialized = false
 
+    //tránh bật 2 lần
     @Volatile var isFullscreenShowing = false
         private set
+
+    /** Khóa nếu đang rảnh. Trả về true = khóa thành công, được phép show */
+    fun tryLockFullscreen(): Boolean {
+        if (isFullscreenShowing) return false
+        isFullscreenShowing = true
+        return true
+    }
+
+    /** Mở khóa sau khi quảng cáo toàn màn đóng / lỗi */
+    fun releaseFullscreenLock() {
+        isFullscreenShowing = false
+    }
 
     private val interAds = mutableMapOf<AdPlacement, InterstitialAd>()
 
@@ -47,6 +61,9 @@ object AdsManager {
     private val interLoading = mutableSetOf<AdPlacement>()
 
     private var lastInterClosedAt = 0L
+
+    private val rewardAds = mutableMapOf<AdPlacement, RewardedAd>()
+    private val rewardLoading = mutableSetOf<AdPlacement>()
 
     private fun isInterFresh(placement: AdPlacement): Boolean {
         val loadedAt = interLoadedAt[placement] ?: return false
@@ -84,6 +101,7 @@ object AdsManager {
             return
         }
 
+        //đặt đoạn code vào cuối hàng đợi thread
         container.post {
             if (activity.isFinishing || activity.isDestroyed) return@post
             if (container.width <= 0 || container.childCount > 0) return@post
@@ -159,7 +177,198 @@ object AdsManager {
 
     fun showInterThen(activity: Activity, placement: AdPlacement, next: () -> Unit) {
         if (isFullscreenShowing) return
+
+        //kiểm tra lifecycle RESUMED
         val resumed = (activity as? LifecycleOwner)
             ?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) ?: true
+
+        val now = SystemClock.elapsedRealtime()
+        val skipReason = when {
+            !canRequest(activity) -> "ads đang tắt"
+            activity.isFinishing || activity.isDestroyed -> "activity đang đóng"
+            !resumed -> "activity chưa RESUMED"
+            !isInterFresh(placement) -> "chưa load hoặc hết hạn"
+            lastInterClosedAt != 0L && now - lastInterClosedAt < AdConfig.interIntervalMs ->
+                "chưa đủ interval ${AdConfig.interIntervalMs}ms"
+            else -> null
+        }
+
+        if (skipReason != null) {
+            Log.d(TAG, "skip ${placement.key}: $skipReason")
+            preloadInter(activity, placement)
+            next()
+            return
+        }
+
+        val ad = interAds.remove(placement) ?: run {
+            next()
+            return
+        }
+
+        isFullscreenShowing = true
+
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+
+            override fun onAdDismissedFullScreenContent() {
+                isFullscreenShowing = false
+                lastInterClosedAt = SystemClock.elapsedRealtime()
+                next()
+                preloadInter(activity.applicationContext, placement)
+            }
+
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                isFullscreenShowing = false
+                Log.w(TAG, "${placement.key} show lỗi: $error")
+                next()
+                preloadInter(activity.applicationContext, placement)
+            }
+        }
+
+        ad.show(activity)
     }
+
+    fun isRewardedReady(placement: AdPlacement): Boolean = rewardAds[placement] != null
+
+    fun preloadRewarded(context: Context, placement: AdPlacement) {
+        if (!canRequest(context)) return
+        if (placement in rewardLoading) return
+        if (rewardAds[placement] != null) return
+        rewardLoading += placement
+
+        RewardedAd.load(
+            context.applicationContext,
+            placement.unitId,
+            AdRequest.Builder().build(),
+            object : RewardedAdLoadCallback() {
+                override fun onAdLoaded(ad: RewardedAd) {
+                    rewardLoading -= placement
+                    //ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
+                    rewardAds[placement] = ad
+                    Log.d(TAG, "${placement.key} loaded")
+                }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    rewardLoading -= placement
+                    rewardAds.remove(placement)
+                    Log.w(TAG, "${placement.key} lỗi: $error")
+                }
+            }
+        )
+    }
+
+    fun showRewarded(
+        activity: Activity,
+        placement: AdPlacement,
+        onRewarded: () -> Unit,
+        onUnavailable: () -> Unit,
+        onClosed: () -> Unit = {},
+    ) {
+        if (isFullscreenShowing) return
+
+        val ad = rewardAds[placement]
+        if (ad == null || !canRequest(activity) || activity.isFinishing || activity.isDestroyed) {
+            onUnavailable()
+            preloadRewarded(activity, placement)
+            return
+        }
+
+        rewardAds.remove(placement)
+        isFullscreenShowing = true
+
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() {
+                isFullscreenShowing = false
+                onClosed()
+                preloadRewarded(activity.applicationContext, placement)
+            }
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                isFullscreenShowing = false
+                Log.w(TAG, "${placement.key} show lỗi: $error")
+                onUnavailable()
+                preloadRewarded(activity.applicationContext, placement)
+            }
+        }
+
+        ad.show(activity) { reward ->
+            Log.d(TAG, "${placement.key} thưởng: ${reward.amount} ${reward.type}")
+            onRewarded()
+        }
+    }
+
+    fun loadNative(
+        activity: ComponentActivity,
+        container: FrameLayout,
+        placement: AdPlacement,
+        @LayoutRes layoutRes: Int = R.layout.native_ad_medium,
+        @LayoutRes loadingRes: Int = R.layout.native_loading_medium,
+        fallback: AdPlacement? = null,
+    ) {
+        if (!canRequest(activity)) {
+            container.visibility = View.GONE
+            return
+        }
+
+        if (container.tag != null) return
+        container.tag = placement.key
+
+        if (container.childCount == 0) {
+            activity.layoutInflater.inflate(loadingRes, container, true)
+        }
+        container.visibility = View.VISIBLE
+
+        var current: NativeAd? = null
+        activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) {
+                current?.destroy()
+                current = null
+            }
+        })
+
+        requestNative(activity, container, placement, layoutRes, fallback) { ad ->
+            current = ad
+        }
+    }
+
+    private fun requestNative(
+        activity: ComponentActivity,
+        container: FrameLayout,
+        placement: AdPlacement,
+        @LayoutRes layoutRes: Int,
+        fallback: AdPlacement?,
+        onLoaded: (NativeAd) -> Unit,
+    ) {
+        val options = NativeAdOptions.Builder()
+            .setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT)
+            .build()
+
+        AdLoader.Builder(activity, placement.unitId)
+            .forNativeAd { ad ->
+                if (activity.isFinishing || activity.isDestroyed) {
+                    ad.destroy()
+                    return@forNativeAd
+                }
+                //ad.setOnPaidEventListener(AdRevenueTracker.listener(placement) { ad.responseInfo })
+                onLoaded(ad)
+
+                val adView = activity.layoutInflater.inflate(layoutRes, container, false) as NativeAdView
+                NativeAdBinder.bind(ad, adView)
+
+                container.removeAllViews()
+                container.addView(adView)
+            }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    Log.w(TAG, "${placement.key} lỗi: $error")
+                    if (fallback != null) {
+                        requestNative(activity, container, fallback, layoutRes, null, onLoaded)
+                    } else {
+                        container.removeAllViews()
+                        container.visibility = View.GONE
+                    }
+                }
+            })
+            .withNativeAdOptions(options)
+            .build()
+            .loadAd(AdRequest.Builder().build())
+    }
+
 }

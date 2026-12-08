@@ -15,6 +15,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
@@ -84,6 +86,9 @@ class LedActivity : AppCompatActivity() {
         binding = ActivityLedBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.rootLed.fitSystemBars()
+
+        AdsManager.loadNative(this, binding.adContainer, AdPlacement.NATIVE_CUSTOM)
+        AdsManager.preloadInter(this, AdPlacement.INTER_BACK)
 
         binding.header.tvTitle.setText(R.string.led_title)
         binding.header.btnBack.setOnClickListener { finish() }

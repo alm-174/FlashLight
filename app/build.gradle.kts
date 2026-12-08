@@ -42,6 +42,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.generativeai)
     implementation(libs.material)
     implementation(libs.androidx.fragment.ktx)
@@ -65,6 +66,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
 
     implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("androidx.lifecycle:lifecycle-process:2.8.7")
     //implementation("com.google.android.ump:user-messaging-platform:3.2.0")
 
     val cameraxVersion = "1.4.1"

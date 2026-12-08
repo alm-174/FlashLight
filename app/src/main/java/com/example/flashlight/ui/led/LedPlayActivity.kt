@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.enterImmersiveMode
 import com.example.flashlight.core.ui.observeInternet
@@ -11,6 +13,8 @@ import com.example.flashlight.databinding.ActivityLedPlayBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+import androidx.activity.OnBackPressedCallback
 
 /** Phát chữ LED toàn màn hình, màn ngang. Chạm màn hình để ẩn/hiện nút đóng. */
 @AndroidEntryPoint
@@ -30,10 +34,20 @@ class LedPlayActivity : AppCompatActivity() {
         enterImmersiveMode()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        binding.btnClose.setOnClickListener { finish() }
+        binding.btnClose.setOnClickListener { exitWithAd() }
         binding.rootPlay.setOnClickListener {
             binding.btnClose.animate().alpha(if (binding.btnClose.alpha > 0f) 0f else 1f).start()
         }
+
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+
+                override fun handleOnBackPressed() {
+                    exitWithAd()
+                }
+            }
+        )
 
         lifecycleScope.launch {
             val config = store.current()
@@ -52,5 +66,10 @@ class LedPlayActivity : AppCompatActivity() {
         }
 
         observeInternet(networkMonitor)
+    }
+
+
+    private fun exitWithAd() {
+        AdsManager.showInterThen(this, AdPlacement.INTER_BACK) { finish() }
     }
 }

@@ -141,7 +141,6 @@
     <string name="alert_flashing_on">Flashing ON</string>
     <string name="alert_flashing_off">Flashing OFF</string>
     <string name="alert_select_app">Select App</string>
-
     <!-- Edge Lighting -->
     <string name="edge_title">Edge Lighting</string>
     <string name="edge_enable">Enable Edge Lighting to begin</string>
@@ -209,6 +208,9 @@
     <string name="ft_close">Close</string>
     <string name="ft_cancel">Cancel</string>
     <string name="ft_apply">Apply</string>
+    <string name="ft_ad" translatable="false">AD</string>
+    <string name="ad_loading" translatable="false">Loading ad…</string>
+    <string name="app_open_welcome_back" translatable="false">Welcome back</string>
     <string name="ft_choose">Choose</string>
     <string name="ft_done">Done</string>
     <string name="ft_on">ON</string>

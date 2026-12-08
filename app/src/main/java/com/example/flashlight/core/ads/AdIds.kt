@@ -13,7 +13,8 @@ enum class AdPlacement(val key: String, val format: AdFormat) {
     INTER_HOME("inter_home", AdFormat.INTERSTITIAL),
     INTER_BACK("inter_back", AdFormat.INTERSTITIAL),
     NATIVE_CUSTOM("native_custom", AdFormat.NATIVE),
-    REWARD_FUNCTION("reward_function", AdFormat.REWARDED);
+    REWARD_FUNCTION("reward_function", AdFormat.REWARDED),
+    APP_OPEN_RESUME("app_open_resume", AdFormat.APP_OPEN),;
 
     val unitId: String get() = format.testId
 }

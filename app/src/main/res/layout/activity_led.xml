@@ -316,8 +316,10 @@
                 android:id="@+id/adContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:visibility="gone" />
+                android:layout_marginTop="16dp">
+
+                <include layout="@layout/native_loading_medium" />
+            </FrameLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>
