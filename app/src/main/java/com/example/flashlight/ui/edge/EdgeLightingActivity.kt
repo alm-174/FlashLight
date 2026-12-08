@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.MotionEvent
+import android.view.View
 import android.widget.CompoundButton
 import android.widget.TextView
 import android.widget.Toast
@@ -63,10 +64,7 @@ class EdgeLightingActivity : AppCompatActivity() {
     )
 
     private val categoryAdapter = EdgeCategoryAdapter { viewModel.selectCategory(it) }
-    private val iconAdapter = EdgeIconAdapter { id ->
-        // Đổi id drawable sang tên resource để lưu DataStore ổn định giữa các lần build.
-        viewModel.toggleIcon(EdgeIconRes.nameOf(this, id))
-    }
+    private val iconAdapter = EdgeIconAdapter { iconId, position -> onBorderIconClick(iconId, position) }
 
     private var draggingSlider = false
     private var currentCategory: EdgeIconCategory? = null
@@ -93,6 +91,20 @@ class EdgeLightingActivity : AppCompatActivity() {
             binding.runRCrawler to RunStyle.R_CRAWLER,
             binding.runSnake to RunStyle.SNAKE,
             binding.runRSnake to RunStyle.R_SNAKE
+        )
+    }
+
+    private data class RunOption(val name: String, val view: TextView, val badge: View)
+
+    // Run style khóa từ mục thứ 3 (None, Rotation miễn phí); mỗi mục khóa có 1 badge riêng trong XML.
+    private val lockedRunOptions by lazy {
+        listOf(
+            RunOption("run", binding.runRun, binding.badgeRunRun.root),
+            RunOption("r_run", binding.runRRun, binding.badgeRunRRun.root),
+            RunOption("crawler", binding.runCrawler, binding.badgeRunCrawler.root),
+            RunOption("r_crawler", binding.runRCrawler, binding.badgeRunRCrawler.root),
+            RunOption("snake", binding.runSnake, binding.badgeRunSnake.root),
+            RunOption("r_snake", binding.runRSnake, binding.badgeRunRSnake.root),
         )
     }
 
@@ -191,6 +203,16 @@ class EdgeLightingActivity : AppCompatActivity() {
         })
 
         runButtons.forEach { (view, style) -> view.setOnClickListener { viewModel.setRunStyle(style) } }
+        lockedRunOptions.forEach { option ->
+            option.view.setOnClickListener {
+                val key = EdgeUnlock.runKey(option.name)
+                if (key in viewModel.unlockedKeys.value) {
+                    selectRunStyle(option.view)
+                } else {
+                    unlockWithReward(key) { selectRunStyle(option.view) }
+                }
+            }
+        }
         notchOptions.forEach { (style, option) ->
             val (optionBinding, iconRes, stringRes) = option
             optionBinding.ivNotch.setImageResource(iconRes)
@@ -212,7 +234,7 @@ class EdgeLightingActivity : AppCompatActivity() {
                     if (earned) showDisplayModeDialog()
                 },
                 onUnavailable = {
-                    Toast.makeText(this, "Chưa có quảng cáo, thử lại sau", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.ad_not_ready, Toast.LENGTH_SHORT).show()
                 },
             )
         }
@@ -399,6 +421,21 @@ class EdgeLightingActivity : AppCompatActivity() {
         unlockWithReward(key) { selectBorderIcon(iconRes) }
     }
 
+    private fun selectBorderIcon(iconRes: Int) {
+        // Đổi id drawable sang tên resource để lưu DataStore ổn định giữa các lần build.
+        viewModel.toggleIcon(EdgeIconRes.nameOf(this, iconRes))
+    }
+
+    private fun selectRunStyle(view: TextView) {
+        runButtons[view]?.let { viewModel.setRunStyle(it) }
+    }
+
+    private fun updateRunStyleBadges(unlocked: Set<String>) {
+        lockedRunOptions.forEach { option ->
+            option.badge.isVisible = EdgeUnlock.runKey(option.name) !in unlocked
+        }
+    }
+
     private fun unlockWithReward(key: String, afterUnlocked: () -> Unit) {
         var earned = false
         AdsManager.showRewarded(
@@ -412,7 +449,7 @@ class EdgeLightingActivity : AppCompatActivity() {
                 if (earned) afterUnlocked()    // (2) cập nhật GIAO DIỆN khi quảng cáo đã đóng
             },
             onUnavailable = {
-                Toast.makeText(this,"Chưa có quảng cáo, thử lại sau", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.ad_not_ready, Toast.LENGTH_SHORT).show()
             },
         )
     }

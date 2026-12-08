@@ -209,6 +209,7 @@
     <string name="ft_cancel">Cancel</string>
     <string name="ft_apply">Apply</string>
     <string name="ft_ad" translatable="false">AD</string>
+    <string name="ad_not_ready">Chưa có quảng cáo, thử lại sau</string>
     <string name="ad_loading" translatable="false">Loading ad…</string>
     <string name="app_open_welcome_back" translatable="false">Welcome back</string>
     <string name="ft_choose">Choose</string>
