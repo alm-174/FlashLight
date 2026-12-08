@@ -1,10 +1,8 @@
 package com.example.flashlight.ui.settings
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.DrawableRes
@@ -17,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.startOutsideApp
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivitySettingsBinding
@@ -111,14 +110,10 @@ class SettingsActivity : AppCompatActivity() {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, getString(R.string.share_message, getString(R.string.splash_title), link))
         }
-        startActivity(Intent.createChooser(send, null))
+        startOutsideApp(Intent.createChooser(send, null))
     }
 
     private fun openUrl(url: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.open_link_error, Toast.LENGTH_SHORT).show()
-        }
+        startOutsideApp(Intent(Intent.ACTION_VIEW, url.toUri()))
     }
 }

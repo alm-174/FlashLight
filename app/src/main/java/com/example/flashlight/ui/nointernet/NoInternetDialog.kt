@@ -20,7 +20,7 @@ class NoInternetDialog : DialogFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        binding.content.btnSettings.setOnClickListener { requireContext().openInternetSettings() }
+        binding.content.btnSettings.setOnClickListener { requireActivity().openInternetSettings() }
         binding.content.btnCancel.setOnClickListener {
             requireActivity().finishAffinity() // Đổi thành dismiss() nếu chỉ muốn đóng dialog
         }

@@ -1,10 +1,11 @@
 package com.example.flashlight.core.ui
 
-import android.content.Context
+import android.app.Activity
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatActivity
+import com.example.flashlight.core.ads.startOutsideApp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -14,13 +15,14 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 
-fun Context.openInternetSettings() {
-    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY)   // bảng nổi Wi-Fi/4G, không rời app
+fun Activity.openInternetSettings() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        // Bảng nổi Wi-Fi/4G, không rời app → không cần skipNext.
+        startActivity(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
     } else {
-        Intent(Settings.ACTION_WIRELESS_SETTINGS)
+        // Màn Cài đặt thật, app ra nền → báo AppOpenManager bỏ qua lần quay lại tới.
+        startOutsideApp(Intent(Settings.ACTION_WIRELESS_SETTINGS))
     }
-    startActivity(intent)
 }
 
 @OptIn(FlowPreview::class)

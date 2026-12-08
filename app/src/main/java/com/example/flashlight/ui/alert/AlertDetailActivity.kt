@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.flashlight.core.ads.startOutsideApp
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
 import com.example.flashlight.databinding.ActivityAlertDetailBinding
@@ -130,7 +131,7 @@ class AlertDetailActivity : AppCompatActivity() {
             .setMessage(getString(R.string.alert_access_message, getString(R.string.app_name)))
             .setPositiveButton(R.string.alert_access_open) { _, _ ->
                 pendingEnable = true
-                startActivity(NotificationAccess.settingsIntent())
+                startOutsideApp(NotificationAccess.settingsIntent())
             }
             .setNegativeButton(R.string.ft_cancel, null)
             .show()

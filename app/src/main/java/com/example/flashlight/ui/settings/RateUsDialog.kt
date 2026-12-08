@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.DialogFragment
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AppOpenManager
 import com.example.flashlight.databinding.DialogRateUsBinding
 
 class RateUsDialog : DialogFragment() {
@@ -99,12 +100,16 @@ class RateUsDialog : DialogFragment() {
 
     private fun openPlayStore() {
         val pkg = requireContext().packageName
+        // Mở 1 trong 2 nơi (market:// hoặc web) đều tính là "rời app", chỉ skip 1 lần cho cả 2 lần thử;
+        // nếu cả 2 đều không mở được thì huỷ skip vì người dùng không thực sự rời app.
+        AppOpenManager.skipNext()
         try {
             startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=$pkg".toUri()))
         } catch (e: ActivityNotFoundException) {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, getString(R.string.play_store_web_url, pkg).toUri()))
             } catch (e: ActivityNotFoundException) {
+                AppOpenManager.cancelSkip()
                 Toast.makeText(requireContext(), R.string.open_link_error, Toast.LENGTH_SHORT).show()
             }
         }

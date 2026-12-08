@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsManager
+import com.example.flashlight.core.ads.startOutsideApp
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
 import com.example.flashlight.core.ui.applyGlowThumb
@@ -322,7 +323,7 @@ class EdgeLightingActivity : AppCompatActivity() {
         } else {
             Toast.makeText(this, R.string.edge_overlay_permission, Toast.LENGTH_LONG).show()
             pendingOverlayStart = true
-            startActivity(
+            startOutsideApp(
                 Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:$packageName")
@@ -337,7 +338,7 @@ class EdgeLightingActivity : AppCompatActivity() {
             .setMessage(getString(R.string.edge_usage_access_message, getString(R.string.app_name)))
             .setPositiveButton(R.string.edge_usage_access_open) { _, _ ->
                 pendingUsageAccess = true
-                startActivity(placeDetector.usageAccessIntent())
+                startOutsideApp(placeDetector.usageAccessIntent())
             }
             // Nếu người dùng chọn Cancel không cấp quyền, viền vẫn chạy (nhưng foreground trả null → HOME và APPS cùng bị coi là APPS).
             .setNegativeButton(R.string.ft_cancel, null)
