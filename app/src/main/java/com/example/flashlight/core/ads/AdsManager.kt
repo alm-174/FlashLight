@@ -179,7 +179,10 @@ object AdsManager {
     }
 
     fun showInterThen(activity: Activity, placement: AdPlacement, next: () -> Unit) {
-        if (isFullscreenShowing) return
+        if (isFullscreenShowing) {
+            next()
+            return
+        }
 
         //kiểm tra lifecycle RESUMED
         val resumed = (activity as? LifecycleOwner)
@@ -268,7 +271,10 @@ object AdsManager {
         onUnavailable: () -> Unit,
         onClosed: () -> Unit = {},
     ) {
-        if (isFullscreenShowing) return
+        if (isFullscreenShowing) {
+            onUnavailable()
+            return
+        }
 
         val ad = rewardAds[placement]
         if (ad == null || !canRequest(activity) || activity.isFinishing || activity.isDestroyed) {
