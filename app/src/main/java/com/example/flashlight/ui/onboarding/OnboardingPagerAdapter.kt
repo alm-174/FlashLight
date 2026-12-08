@@ -1,3 +1,4 @@
+
 package com.example.flashlight.ui.onboarding
 
 import androidx.fragment.app.Fragment
@@ -6,11 +7,21 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 
 class OnboardingPagerAdapter(
     activity: FragmentActivity,
-    private val pages: List<OnboardingPage>
+    private val pages: List<ObdPage>
 ) : FragmentStateAdapter(activity) {
 
     override fun getItemCount(): Int = pages.size
 
-    override fun createFragment(position: Int): Fragment =
-        OnboardingPageFragment.newInstance(pages[position])
+    override fun createFragment(position: Int): Fragment {
+        return when (val page = pages[position]) {
+
+            is ObdPage.Content -> {
+                OnboardingPageFragment.newInstance(page.page)
+            }
+
+            is ObdPage.AdFull -> {
+                NativeFullPageFragment.newInstance(page.placement)
+            }
+        }
+    }
 }

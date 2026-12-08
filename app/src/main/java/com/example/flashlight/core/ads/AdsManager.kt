@@ -14,6 +14,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.example.flashlight.R
+import com.example.flashlight.ui.ads.NativeFullActivity
 import com.google.android.gms.ads.*
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
@@ -36,6 +37,9 @@ object AdsManager {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val initStarted = AtomicBoolean(false)
+
+    private val nativeCache = mutableMapOf<AdPlacement, NativeAd>()
+    private val nativeLoading = mutableSetOf<AdPlacement>()
     @Volatile private var initialized = false
 
     //tránh bật 2 lần
@@ -64,6 +68,8 @@ object AdsManager {
 
     private val rewardAds = mutableMapOf<AdPlacement, RewardedAd>()
     private val rewardLoading = mutableSetOf<AdPlacement>()
+
+    private val NATIVE_AFTER_INTER = setOf(AdPlacement.INTER_HOME, AdPlacement.INTER_BACK)
 
     private fun isInterFresh(placement: AdPlacement): Boolean {
         val loadedAt = interLoadedAt[placement] ?: return false
@@ -216,6 +222,9 @@ object AdsManager {
                 isFullscreenShowing = false
                 lastInterClosedAt = SystemClock.elapsedRealtime()
                 next()
+                if (placement in NATIVE_AFTER_INTER) {
+                    NativeFullActivity.startIfReady(activity, AdPlacement.NATIVE_FULL_AFTER_INTER)
+                }
                 preloadInter(activity.applicationContext, placement)
             }
 
@@ -434,6 +443,118 @@ object AdsManager {
         })
 
         load()
+    }
+
+    fun preloadNative(context: Context, placement: AdPlacement) {
+        if (!canRequest(context)) return
+        if (placement in nativeLoading || nativeCache[placement] != null) return
+        nativeLoading += placement
+
+        val options = NativeAdOptions.Builder()
+            .setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT)
+            .build()
+
+        AdLoader.Builder(context.applicationContext, placement.unitId)
+            .forNativeAd { ad ->
+                nativeLoading -= placement
+                ad.setOnPaidEventListener(AdRevenueTracker.listener(placement) { ad.responseInfo })
+                nativeCache[placement]?.destroy()
+                nativeCache[placement] = ad
+                Log.d(TAG, "${placement.key} loaded")
+            }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    nativeLoading -= placement
+                    Log.w(TAG, "${placement.key} lỗi: $error")
+                }
+                override fun onAdClicked() {
+                    AppOpenManager.skipNext()
+                }
+            })
+            .withNativeAdOptions(options)
+            .build()
+            .loadAd(AdRequest.Builder().build())
+    }
+
+    fun hasNative(placement: AdPlacement): Boolean = nativeCache[placement] != null
+
+    /** Lấy ra và XÓA khỏi kho: mỗi native chỉ hiển thị 1 lần */
+    fun takeNative(placement: AdPlacement): NativeAd? = nativeCache.remove(placement)
+
+    fun showInterOnSplash(
+        activity: ComponentActivity,
+        placement: AdPlacement,
+        timeoutMs: Long,
+        next: (shown: Boolean) -> Unit,
+    ) {
+        if (!canRequest(activity)) { next(false); return }
+
+        var done = false
+        fun finish(shown: Boolean) {
+            if (done) return
+            done = true
+            next(shown)
+        }
+
+        val timeout = Runnable {
+            Log.d(TAG, "skip ${placement.key}: timeout ${timeoutMs}ms")
+            finish(false)
+        }
+        mainHandler.postDelayed(timeout, timeoutMs)
+
+        InterstitialAd.load(
+            activity.applicationContext,
+            placement.unitId,
+            AdRequest.Builder().build(),
+            object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: InterstitialAd) {
+                    mainHandler.removeCallbacks(timeout)
+                    if (done) return    // đã hết giờ → KHÔNG show bất ngờ
+
+                    val resumed = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                    if (!resumed || activity.isFinishing || !tryLockFullscreen()) {
+                        finish(false)
+                        return
+                    }
+                    ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
+                    ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                        override fun onAdDismissedFullScreenContent() {
+                            releaseFullscreenLock()
+                            lastInterClosedAt = SystemClock.elapsedRealtime()
+                            finish(true)
+                        }
+                        override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                            releaseFullscreenLock()
+                            Log.w(TAG, "${placement.key} show lỗi: $error")
+                            finish(false)
+                        }
+                        override fun onAdClicked() {
+                            AppOpenManager.skipNext()
+                        }
+                    }
+                    ad.show(activity)
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    mainHandler.removeCallbacks(timeout)
+                    Log.w(TAG, "${placement.key} lỗi: $error")
+                    finish(false)
+                }
+            }
+        )
+    }
+
+    fun reloadNative(
+        activity: ComponentActivity,
+        container: FrameLayout,
+        placement: AdPlacement,
+        @LayoutRes layoutRes: Int = R.layout.native_ad_medium,
+        @LayoutRes loadingRes: Int = R.layout.native_loading_medium,
+        fallback: AdPlacement? = null,
+    ) {
+        container.tag = null
+        container.removeAllViews()
+        loadNative(activity, container, placement, layoutRes, loadingRes, fallback)
     }
 
 }

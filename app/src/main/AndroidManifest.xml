@@ -132,6 +132,10 @@
             android:name=".ui.edge.EdgeLightingActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.ads.NativeFullActivity"
+            android:exported="false" />
+
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"

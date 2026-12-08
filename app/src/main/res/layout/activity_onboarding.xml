@@ -1,21 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Onboarding (OBD1-4). ViewPager2 cao theo tỉ lệ cố định H,360:560 (ảnh 436 + khối chữ ~124) để
-     hàng chấm+Next bám NGAY DƯỚI nội dung trang, không bị ghim xuống đáy màn hình. Phần còn lại
-     dưới hàng đó (adContainer) để trống cho quảng cáo native, chỉ phần này nhận padding nav bar. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background">
 
+
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Space
+        android:id="@+id/contentArea"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintDimensionRatio="H,360:560"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
 
     <LinearLayout
         android:id="@+id/layoutBottom"
@@ -27,7 +35,7 @@
         android:paddingVertical="@dimen/onboarding_bottom_row_padding_vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/viewPager">
+        app:layout_constraintTop_toBottomOf="@id/contentArea">
 
         <LinearLayout
             android:id="@+id/layoutDots"
@@ -45,14 +53,34 @@
             android:text="@string/common_next" />
     </LinearLayout>
 
-    <!-- Chỗ trống cho quảng cáo native; chỉ view này nhận padding navigation bar (xem OnboardingActivity.kt) -->
+
     <FrameLayout
         android:id="@+id/adContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:paddingHorizontal="@dimen/onboarding_content_padding"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/layoutBottom" />
+        app:layout_constraintTop_toBottomOf="@id/layoutBottom">
 
+        <FrameLayout
+            android:id="@+id/nativeObd1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top">
+
+            <include layout="@layout/native_loading_collapse" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/nativeObd3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:visibility="gone">
+
+            <include layout="@layout/native_loading_collapse" />
+        </FrameLayout>
+    </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

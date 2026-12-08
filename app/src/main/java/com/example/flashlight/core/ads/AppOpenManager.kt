@@ -11,6 +11,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.example.flashlight.R
+import com.example.flashlight.ui.ads.NativeFullActivity
+import com.example.flashlight.ui.splash.SplashActivity
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -37,6 +39,8 @@ object AppOpenManager : Application.ActivityLifecycleCallbacks, DefaultLifecycle
 
     private var coverView: WeakReference<View>? = null
 
+
+
     private fun showCover(activity: Activity) {
         val root = activity.window.decorView as? ViewGroup ?: return
         val cover = activity.layoutInflater.inflate(R.layout.view_app_open_cover, root, false)
@@ -49,8 +53,10 @@ object AppOpenManager : Application.ActivityLifecycleCallbacks, DefaultLifecycle
         (cover.parent as? ViewGroup)?.removeView(cover)
         coverView = null
     }
+
     private val excludedActivities: Set<Class<out Activity>> = setOf(
-        // SplashActivity::class.java,   // thêm khi có Splash
+        NativeFullActivity::class.java,
+        SplashActivity::class.java,
     )
 
     fun init(application: Application) {
@@ -156,6 +162,8 @@ object AppOpenManager : Application.ActivityLifecycleCallbacks, DefaultLifecycle
     fun cancelSkip() {
         skipNext = false
     }
+
+
 
     override fun onActivityStarted(activity: Activity) {
         if (!AdsManager.isFullscreenShowing) {

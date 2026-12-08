@@ -59,6 +59,7 @@ class HomeActivity : AppCompatActivity() {
             AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
             AdsManager.preloadInter(this, AdPlacement.INTER_HOME)
             AppOpenManager.preload()
+            AdsManager.preloadNative(this, AdPlacement.NATIVE_FULL_AFTER_INTER)
         }
 
         applyInsets()

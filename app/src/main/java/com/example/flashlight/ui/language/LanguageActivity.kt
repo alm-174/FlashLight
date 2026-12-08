@@ -16,6 +16,8 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.VerticalSpaceItemDecoration
 import com.example.flashlight.core.ui.applySystemBarsPadding
@@ -41,6 +43,8 @@ class LanguageActivity : AppCompatActivity() {
 
     private val fromSettings by lazy { intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false) }
 
+    private var hasReloadedAd = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -48,6 +52,19 @@ class LanguageActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarsPadding()
 
+        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE)
+
+        if (!fromSettings) {
+            AdsManager.preloadNative(
+                this,
+                AdPlacement.NATIVE_OBD12_FULL
+            )
+
+            AdsManager.preloadNative(
+                this,
+                AdPlacement.NATIVE_OBD34_FULL
+            )
+        }
         setupTopBar()
         setupList()
         renderTexts(viewModel.selectedCode.value)
@@ -93,6 +110,17 @@ class LanguageActivity : AppCompatActivity() {
 
         val adapter = LanguageAdapter(languages) { option ->
             viewModel.selectLanguage(option.code)
+
+            if (!hasReloadedAd) {
+                hasReloadedAd = true
+
+                AdsManager.reloadNative(
+                    activity = this,
+                    container = binding.nativeContainer,
+                    placement = AdPlacement.NATIVE_LANGUAGE_SELECT_2F,
+                    fallback = AdPlacement.NATIVE_LANGUAGE_SELECT
+                )
+            }
         }
         binding.rvLanguages.layoutManager = LinearLayoutManager(this)
         if (binding.rvLanguages.itemDecorationCount == 0) {

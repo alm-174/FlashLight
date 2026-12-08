@@ -3,18 +3,25 @@ package com.example.flashlight.ui.onboarding
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
 import androidx.viewpager2.widget.ViewPager2
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.applyBottomSystemBarsPadding
 import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityOnboardingBinding
 import com.example.flashlight.ui.permission.PermissionActivity
+import com.google.android.gms.ads.nativead.NativeAd
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -28,40 +35,156 @@ class OnboardingActivity : AppCompatActivity() {
     @Inject
     lateinit var networkMonitor: NetworkMonitor
 
-
-
-    // Thay ảnh và string theo đúng tên resource trong dự án của bạn
-    private val pages = listOf(
+    // 4 trang nội dung (giữ nguyên như cũ)
+    private val contentPages = listOf(
         OnboardingPage(R.drawable.img_onboarding_1, R.string.onboarding_1_title, R.string.onboarding_1_desc),
         OnboardingPage(R.drawable.img_onboarding_2, R.string.onboarding_2_title, R.string.onboarding_2_desc),
         OnboardingPage(R.drawable.img_onboarding_3, R.string.onboarding_3_title, R.string.onboarding_3_desc),
         OnboardingPage(R.drawable.img_onboarding_4, R.string.onboarding_4_title, R.string.onboarding_4_desc)
     )
 
+    // ===== Quảng cáo =====
+    private val fullAds = mutableMapOf<AdPlacement, NativeAd>()   // native full Activity đang giữ
+    private lateinit var pages: List<ObdPage>                       // tất cả trang (nội dung + quảng cáo)
+    private val loadedBottom = mutableSetOf<AdPlacement>()          // native dưới đã load
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        // Anh phai tran len duoi status bar -> KHONG pad top cho ca man; chi adContainer o day can
-        // tranh navigation bar duoi cung.
         binding.adContainer.applyBottomSystemBarsPadding()
 
+        pages = buildPages()
+
         setupViewPager()
-        setupDots(0)
         setupButtons()
         setupBackNavigation()
-
+        updateForPage(0)
 
         observeInternet(networkMonitor)
     }
 
+    // ---------- Dựng danh sách trang ----------
+
+    private fun buildPages(): List<ObdPage> = buildList {
+        add(ObdPage.Content(0, contentPages[0]))
+        takeFullAd(AdPlacement.NATIVE_OBD12_FULL)?.let { add(ObdPage.AdFull(it)) }
+        add(ObdPage.Content(1, contentPages[1]))
+        add(ObdPage.Content(2, contentPages[2]))
+        takeFullAd(AdPlacement.NATIVE_OBD34_FULL)?.let { add(ObdPage.AdFull(it)) }
+        add(ObdPage.Content(3, contentPages[3]))
+    }
+
+    /** Lấy native full khỏi kho AdsManager và giữ lại. Không có thì trả về null (bỏ trang) */
+    private fun takeFullAd(placement: AdPlacement): AdPlacement? {
+        val ad = AdsManager.takeNative(placement) ?: return null
+        fullAds[placement] = ad
+        return placement
+    }
+
+    /** Fragment trang quảng cáo mượn ad ở đây */
+    fun fullAdFor(placement: AdPlacement): NativeAd? = fullAds[placement]
+
+    fun setSwipeEnabled(enabled: Boolean) {
+        binding.viewPager.isUserInputEnabled = enabled
+    }
+
+    // ---------- ViewPager ----------
+
+    private fun setupViewPager() {
+        binding.viewPager.adapter = OnboardingPagerAdapter(this, pages)
+        binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+
+            override fun onPageSelected(position: Int) {
+                updateForPage(position)
+            }
+
+            override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
+                // Đang ở / đang vuốt sang trang quảng cáo → ẩn lớp phủ (hàng nút + native dưới)
+                val touchingAd = pages[position] is ObdPage.AdFull ||
+                        (positionOffset > 0f && pages.getOrNull(position + 1) is ObdPage.AdFull)
+                binding.layoutBottom.isInvisible = touchingAd
+                binding.adContainer.isInvisible = touchingAd
+            }
+        })
+    }
+
+    private fun updateForPage(position: Int) {
+        when (val page = pages[position]) {
+            is ObdPage.Content -> {
+                setupDots(page.index)
+                binding.btnNext.setText(
+                    if (page.index == contentPages.lastIndex) R.string.onboarding_get_started
+                    else R.string.common_next
+                )
+                showBottomNativeFor(page.index)
+            }
+            is ObdPage.AdFull -> Unit   // lớp phủ đã ẩn trong onPageScrolled
+        }
+    }
+
+    // ---------- Native dưới (obd1, obd3) ----------
+
+    private fun showBottomNativeFor(contentIndex: Int) {
+        binding.nativeObd1.isVisible = false
+        binding.nativeObd3.isVisible = false
+        when (contentIndex) {
+            0 -> showBottomNative(binding.nativeObd1, AdPlacement.NATIVE_OBD1, fallback = null)
+            2 -> showBottomNative(binding.nativeObd3, AdPlacement.NATIVE_OBD3_2F, fallback = AdPlacement.NATIVE_OBD3)
+        }
+    }
+
+    private fun showBottomNative(container: FrameLayout, placement: AdPlacement, fallback: AdPlacement?) {
+        container.isVisible = true
+        if (loadedBottom.add(placement)) {
+            AdsManager.loadNative(
+                activity = this,
+                container = container,
+                placement = placement,
+                layoutRes = R.layout.native_ad_collapse,
+                loadingRes = R.layout.native_loading_collapse,
+                fallback = fallback,
+            )
+        }
+    }
+
+    // ---------- Nút ----------
+
+    private fun setupButtons() {
+        binding.btnNext.setOnClickListener { goNext() }
+    }
+
+    /** Sang trang kế; trang cuối thì hoàn tất onboarding. Fragment quảng cáo cũng gọi hàm này khi bấm X */
+    fun goNext() {
+        val current = binding.viewPager.currentItem
+        if (current < pages.lastIndex) {
+            binding.viewPager.currentItem = current + 1
+        } else {
+            completeOnboarding()
+        }
+    }
+
+    private fun completeOnboarding() {
+        if (isNavigating) return
+        isNavigating = true
+        viewModel.completeOnboarding {
+            startActivity(Intent(this, PermissionActivity::class.java))
+            finish()
+        }
+    }
+
     private fun setupBackNavigation() {
-        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // Đang ở trang quảng cáo và chưa hết đếm ngược → không cho thoát
+                if (!binding.viewPager.isUserInputEnabled) return
+
                 val current = binding.viewPager.currentItem
-                if (current > 0) {
-                    binding.viewPager.currentItem = current - 1
+                // Lùi về trang NỘI DUNG gần nhất phía trước (bỏ qua trang quảng cáo)
+                val previous = (current - 1 downTo 0).firstOrNull { pages[it] is ObdPage.Content }
+                if (previous != null) {
+                    binding.viewPager.currentItem = previous
                 } else {
                     finish()
                 }
@@ -69,34 +192,7 @@ class OnboardingActivity : AppCompatActivity() {
         })
     }
 
-    private fun setupViewPager() {
-        binding.viewPager.adapter = OnboardingPagerAdapter(this, pages)
-        binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                setupDots(position)
-                val isLast = position == pages.lastIndex
-                binding.btnNext.setText(
-                    if (isLast) R.string.onboarding_get_started else R.string.common_next
-                )
-            }
-        })
-    }
-
-    private fun setupButtons() {
-        binding.btnNext.setOnClickListener {
-            val current = binding.viewPager.currentItem
-            if (current < pages.lastIndex) {
-                binding.viewPager.currentItem = current + 1
-            } else {
-                if (isNavigating) return@setOnClickListener
-                isNavigating = true
-                viewModel.completeOnboarding {
-                    startActivity(Intent(this, PermissionActivity::class.java))
-                    finish()
-                }
-            }
-        }
-    }
+    // ---------- Chấm tròn: chỉ tính 4 trang nội dung ----------
 
     private fun setupDots(selectedIndex: Int) {
         binding.layoutDots.removeAllViews()
@@ -105,7 +201,7 @@ class OnboardingActivity : AppCompatActivity() {
         val activeWidthPx = resources.getDimensionPixelSize(R.dimen.onboarding_dot_width_active)
         val inactiveWidthPx = resources.getDimensionPixelSize(R.dimen.onboarding_dot_width_inactive)
 
-        pages.indices.forEach { index ->
+        contentPages.indices.forEach { index ->
             val isSelected = index == selectedIndex
             val widthPx = if (isSelected) activeWidthPx else inactiveWidthPx
             val dot = View(this).apply {
@@ -119,5 +215,11 @@ class OnboardingActivity : AppCompatActivity() {
             }
             binding.layoutDots.addView(dot)
         }
+    }
+
+    override fun onDestroy() {
+        fullAds.values.forEach { it.destroy() }
+        fullAds.clear()
+        super.onDestroy()
     }
 }

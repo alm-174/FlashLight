@@ -13,6 +13,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.flashlight.MainActivity
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.ads.startOutsideApp
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.applySystemBarsPadding
@@ -50,6 +52,8 @@ class PermissionActivity : AppCompatActivity() {
         binding = ActivityPermissionBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.applySystemBarsPadding()
+
+        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_PERMISSION)
 
         setupViews()
         setupListeners()

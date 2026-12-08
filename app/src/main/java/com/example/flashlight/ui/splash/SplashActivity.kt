@@ -3,17 +3,24 @@ package com.example.flashlight.ui.splash
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
-import com.example.flashlight.MainActivity
+import com.example.flashlight.core.ads.AdConfig
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.data.settings.OnboardingStep
 import com.example.flashlight.data.settings.SettingsRepository
 import com.example.flashlight.databinding.ActivitySplashBinding
+import com.example.flashlight.ui.ads.NativeFullActivity
 import com.example.flashlight.ui.home.HomeActivity
 import com.example.flashlight.ui.language.LanguageActivity
 import com.example.flashlight.ui.nointernet.NoInternetActivity
@@ -34,6 +41,9 @@ class SplashActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySplashBinding
 
+    /** Thời điểm mở Splash, để đảm bảo hiện tối thiểu MIN_DURATION_MS */
+    private val startedAt = SystemClock.elapsedRealtime()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -43,17 +53,41 @@ class SplashActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
 
+        // (1) Mất mạng → màn No Internet, KHÔNG làm gì với quảng cáo
         if (!networkMonitor.isOnlineNow()) {
             startActivity(Intent(this, NoInternetActivity::class.java))
             finish()
             return
         }
 
+        // (2) Tạo giao diện TRƯỚC khi đụng tới binding
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
+        applyBottomInsetToBanner()
         fadeInBackground()
-        navigateWhenReady()
+
+        // (3) Luồng quảng cáo DUY NHẤT → xong mới chuyển màn
+        AdsManager.initOnce(this) {
+            AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_SPLASH)
+            AdsManager.preloadNative(this, AdPlacement.NATIVE_FULL_SPLASH)
+
+            AdsManager.showInterOnSplash(
+                activity = this,
+                placement = AdPlacement.INTER_SPLASH,
+                timeoutMs = AdConfig.splashTimeoutMs,
+            ) { shown ->
+                navigateNext(interShown = shown)
+            }
+        }
+    }
+
+    /** Đẩy banner lên trên thanh điều hướng (edge-to-edge) */
+    private fun applyBottomInsetToBanner() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bannerContainer) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.updatePadding(bottom = bars.bottom)
+            insets
+        }
     }
 
     private fun fadeInBackground() {
@@ -64,26 +98,32 @@ class SplashActivity : AppCompatActivity() {
             .start()
     }
 
-    private fun navigateWhenReady() {
+    /** Chạy đúng 1 lần, sau khi quảng cáo Splash kết thúc (hiện xong / lỗi / timeout) */
+    private fun navigateNext(interShown: Boolean) {
         lifecycleScope.launch {
             val step = settingsRepository.onboardingStep.first()
-            delay(MIN_DURATION_MS)
-            // Chỉ chuyển màn khi Activity đang hiển thị. Người dùng thoát ra ngoài giữa chừng
-            // thì đợi họ quay lại mới chuyển (Android chặn mở Activity khi app đang ở nền).
+
+            // Đảm bảo Splash hiện tối thiểu MIN_DURATION_MS
+            val elapsed = SystemClock.elapsedRealtime() - startedAt
+            if (elapsed < MIN_DURATION_MS) delay(MIN_DURATION_MS - elapsed)
+
+            // Chỉ chuyển màn khi Activity đang hiển thị (người dùng ra nền thì đợi họ quay lại)
             withStarted {
                 startActivity(intentFor(step))
+                if (interShown) {
+                    NativeFullActivity.startIfReady(this@SplashActivity, AdPlacement.NATIVE_FULL_SPLASH)
+                }
                 finish()
             }
         }
     }
 
     private fun intentFor(step: OnboardingStep): Intent {
-        // TODO GĐ 3: thay MainActivity bằng màn thật khi đã tạo
         val target = when (step) {
-            OnboardingStep.LANGUAGE -> LanguageActivity::class.java  // → LanguageActivity
-            OnboardingStep.INTRO -> OnboardingActivity::class.java      // → OnboardingActivity
-            OnboardingStep.PERMISSION -> PermissionActivity::class.java // → PermissionActivity
-            OnboardingStep.DONE -> HomeActivity::class.java       // → HomeActivity
+            OnboardingStep.LANGUAGE -> LanguageActivity::class.java
+            OnboardingStep.INTRO -> OnboardingActivity::class.java
+            OnboardingStep.PERMISSION -> PermissionActivity::class.java
+            OnboardingStep.DONE -> HomeActivity::class.java
         }
         return Intent(this, target)
     }
