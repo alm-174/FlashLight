@@ -1,12 +1,13 @@
 package com.example.flashlight
 
 import android.app.Application
-import android.util.Log
-import com.google.android.gms.ads.MobileAds
+import com.example.flashlight.core.ads.AppOpenManager
 import dagger.hilt.android.HiltAndroidApp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 @HiltAndroidApp
-class App : Application()
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        AppOpenManager.init(this)
+    }
+}

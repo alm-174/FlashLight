@@ -121,9 +121,12 @@ object AdsManager {
                     Log.w(TAG, "${placement.key} lỗi: $error")
                     container.visibility = View.GONE
                 }
+                override fun onAdClicked() {
+                    AppOpenManager.skipNext()
+                }
             }
 
-            //adView.onPaidEventListener = AdRevenueTracker.listener(placement) { adView.responseInfo }
+            adView.onPaidEventListener = AdRevenueTracker.listener(placement) { adView.responseInfo }
             container.addView(adView)
 
             activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -160,7 +163,7 @@ object AdsManager {
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     interLoading -= placement
-                    //ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
+                    ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
                     interAds[placement] = ad
                     interLoadedAt[placement] = SystemClock.elapsedRealtime()
                     Log.d(TAG, "${placement.key} loaded")
@@ -222,6 +225,9 @@ object AdsManager {
                 next()
                 preloadInter(activity.applicationContext, placement)
             }
+            override fun onAdClicked() {
+                AppOpenManager.skipNext()
+            }
         }
 
         ad.show(activity)
@@ -242,7 +248,7 @@ object AdsManager {
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     rewardLoading -= placement
-                    //ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
+                    ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
                     rewardAds[placement] = ad
                     Log.d(TAG, "${placement.key} loaded")
                 }
@@ -285,6 +291,9 @@ object AdsManager {
                 Log.w(TAG, "${placement.key} show lỗi: $error")
                 onUnavailable()
                 preloadRewarded(activity.applicationContext, placement)
+            }
+            override fun onAdClicked() {
+                AppOpenManager.skipNext()
             }
         }
 
@@ -346,7 +355,7 @@ object AdsManager {
                     ad.destroy()
                     return@forNativeAd
                 }
-                //ad.setOnPaidEventListener(AdRevenueTracker.listener(placement) { ad.responseInfo })
+                ad.setOnPaidEventListener(AdRevenueTracker.listener(placement) { ad.responseInfo })
                 onLoaded(ad)
 
                 val adView = activity.layoutInflater.inflate(layoutRes, container, false) as NativeAdView
@@ -364,6 +373,9 @@ object AdsManager {
                         container.removeAllViews()
                         container.visibility = View.GONE
                     }
+                }
+                override fun onAdClicked() {
+                    AppOpenManager.skipNext()
                 }
             })
             .withNativeAdOptions(options)

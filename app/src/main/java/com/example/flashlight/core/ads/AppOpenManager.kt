@@ -11,7 +11,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.example.flashlight.R
-import com.example.flashlight.core.ads.AppOpenManager.skipNext
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -77,7 +76,7 @@ object AppOpenManager : Application.ActivityLifecycleCallbacks, DefaultLifecycle
             object : AppOpenAd.AppOpenAdLoadCallback() {
                 override fun onAdLoaded(ad: AppOpenAd) {
                     isLoading = false
-                    //ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
+                    ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
                     cachedAd = ad
                     loadedAt = SystemClock.elapsedRealtime()
                     Log.d(TAG, "${placement.key} loaded")
