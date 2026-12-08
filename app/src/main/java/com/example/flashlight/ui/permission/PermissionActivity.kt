@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.flashlight.MainActivity
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.startOutsideApp
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.applySystemBarsPadding
 import com.example.flashlight.core.ui.observeInternet
@@ -118,7 +119,7 @@ class PermissionActivity : AppCompatActivity() {
                 PackageManager.PERMISSION_GRANTED
 
     private fun openAppSettings() {
-        startActivity(
+        startOutsideApp(
             Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", packageName, null)
