@@ -9,6 +9,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
@@ -51,6 +53,10 @@ class ScreenLightActivity : AppCompatActivity() {
         binding = ActivityScreenLightBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.rootScreenLight.fitSystemBars()
+
+        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_CUSTOM)
+
+        AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
 
         binding.header.tvTitle.setText(R.string.screenlight_title)
         binding.header.btnBack.setOnClickListener { finish() }

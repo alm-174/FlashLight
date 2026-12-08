@@ -371,7 +371,38 @@
 
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+
+        <LinearLayout
+            android:id="@+id/collapseWrapper"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="15dp"
+            android:paddingBottom="8dp">
+
+            <ImageView
+                android:id="@+id/btnCloseCollapse"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="end"
+                android:layout_marginBottom="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="ad close"
+                android:padding="4dp"
+                android:src="@drawable/ic_close"
+                android:visibility="gone" />
+
+            <FrameLayout
+                android:id="@+id/collapseSlot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <include layout="@layout/native_loading_collapse" />
+            </FrameLayout>
+        </LinearLayout>
     </LinearLayout>
+
+
 
     <com.example.flashlight.ui.edge.EdgeLightingView
         android:id="@+id/edgePreview"

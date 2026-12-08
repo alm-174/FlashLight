@@ -92,6 +92,15 @@
                     android:textSize="18sp" />
             </LinearLayout>
 
+            <FrameLayout
+                android:id="@+id/nativeContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ft_card_gap">
+
+                <include layout="@layout/native_loading_medium" />
+            </FrameLayout>
+
             <!-- ========== FONT SIZE + SPEED ========== -->
             <LinearLayout
                 style="@style/Ft.Card"
@@ -312,14 +321,6 @@
                     tools:listitem="@layout/item_led_background" />
             </LinearLayout>
 
-            <FrameLayout
-                android:id="@+id/adContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
-
-                <include layout="@layout/native_loading_medium" />
-            </FrameLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

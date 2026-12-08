@@ -78,7 +78,7 @@ class LedActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.rootLed.fitSystemBars()
 
-        AdsManager.loadNative(this, binding.adContainer, AdPlacement.NATIVE_CUSTOM)
+        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_CUSTOM)
         AdsManager.preloadInter(this, AdPlacement.INTER_BACK)
         AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
 

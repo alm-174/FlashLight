@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.flashlight.databinding.ItemEdgeCategoryBinding
 import com.example.flashlight.databinding.ItemEdgeIconBinding
+import androidx.core.view.isVisible
 
 // Dùng chung cho 2 adapter dưới: so sánh theo "key" (first), đổi UI theo cờ chọn (second).
 private class PairDiff<T> : DiffUtil.ItemCallback<Pair<T, Boolean>>() {
@@ -38,17 +39,36 @@ class EdgeCategoryAdapter(
 }
 
 class EdgeIconAdapter(
-    private val onClick: (Int) -> Unit
+    private val onClick: (iconId: Int, position: Int) -> Unit
 ) : ListAdapter<Pair<Int, Boolean>, EdgeIconAdapter.VH>(PairDiff()) {
+
+    var unlockedKeys: Set<String> = emptySet()
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyDataSetChanged()
+        }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         VH(ItemEdgeIconBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val (iconId, selected) = getItem(position)
-        holder.binding.ivIcon.setImageResource(iconId)
-        holder.binding.ivIcon.isSelected = selected
-        holder.binding.ivIcon.setOnClickListener { onClick(iconId) }
+        val b = holder.binding
+
+        b.ivIcon.setImageResource(iconId)
+        b.ivIcon.isSelected = selected
+
+        // (1) Nhãn AD: hiện khi mục này bị khóa
+        val key = EdgeUnlock.borderKey(b.root.context, iconId)
+        b.badge.root.isVisible = EdgeUnlock.isLocked(position, key, unlockedKeys)
+
+        // (2) Click: gửi cả icon lẫn vị trí lên Activity
+        b.ivIcon.setOnClickListener {
+            val pos = holder.bindingAdapterPosition
+            if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
+            onClick(getItem(pos).first, pos)
+        }
     }
 
     class VH(val binding: ItemEdgeIconBinding) : RecyclerView.ViewHolder(binding.root)

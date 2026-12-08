@@ -383,4 +383,57 @@ object AdsManager {
             .loadAd(AdRequest.Builder().build())
     }
 
+    fun loadNativeCollapse(
+        activity: ComponentActivity,
+        wrapper: View,
+        slot: FrameLayout,
+        closeButton: View,
+        placement: AdPlacement,
+        @LayoutRes layoutRes: Int = R.layout.native_ad_collapse,
+        @LayoutRes loadingRes: Int = R.layout.native_loading_collapse,
+    ) {
+        if (!canRequest(activity)) {
+            wrapper.visibility = View.GONE
+            return
+        }
+        var current: NativeAd? = null
+
+        fun load() {
+            slot.removeAllViews()
+            activity.layoutInflater.inflate(loadingRes, slot, true)
+            slot.visibility = View.VISIBLE
+            closeButton.visibility = View.GONE
+            wrapper.visibility = View.VISIBLE
+
+            requestNative(activity, slot, placement, layoutRes, null) { ad ->
+                current?.destroy()
+                current = ad
+                closeButton.visibility = View.VISIBLE
+            }
+        }
+
+        val reloadTask = Runnable {
+            if (!activity.isFinishing && !activity.isDestroyed) load()
+        }
+
+        closeButton.setOnClickListener {
+            current?.destroy()
+            current = null
+            slot.removeAllViews()
+            wrapper.visibility = View.GONE
+            wrapper.removeCallbacks(reloadTask)
+            wrapper.postDelayed(reloadTask, AdConfig.collapseReloadSec * 1000)
+        }
+
+        activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) {
+                wrapper.removeCallbacks(reloadTask)
+                current?.destroy()
+                current = null
+            }
+        })
+
+        load()
+    }
+
 }

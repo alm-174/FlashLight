@@ -11,8 +11,8 @@
     <LinearLayout
         android:id="@+id/rootAlert"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/background"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="vertical">
 
         <include
@@ -46,5 +46,12 @@
                 android:layout_marginTop="@dimen/ft_card_gap" />
 
         </LinearLayout>
+
     </LinearLayout>
+    <FrameLayout
+        android:id="@+id/bannerContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="50dp" />
+
 </LinearLayout>

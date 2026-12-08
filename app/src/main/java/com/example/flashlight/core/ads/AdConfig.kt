@@ -10,12 +10,15 @@ object AdConfig {
     const val KEY_SPLASH_TIMEOUT_MS = "splash_inter_timeout_ms"
     const val KEY_COLLAPSE_RELOAD_SEC = "native_collapse_reload_sec"
 
+    const val KEY_NATIVE_FULL_CLOSE_SEC = "native_full_close_delay_sec"
+
     // ===== Giá trị mặc định = cột "Default Value" trong sheet =====
     private val DEFAULTS: Map<String, Any> = mapOf(
         KEY_CONFIG_ADS to true,
         KEY_INTERVAL_INTER to 30_000L,
         KEY_SPLASH_TIMEOUT_MS to 25_000L,
         KEY_COLLAPSE_RELOAD_SEC to 15L,
+        KEY_NATIVE_FULL_CLOSE_SEC to 3L,
     )
 
     private val values = DEFAULTS.toMutableMap()
@@ -25,6 +28,8 @@ object AdConfig {
     val interIntervalMs: Long get() = values[KEY_INTERVAL_INTER] as Long
     val splashTimeoutMs: Long get() = values[KEY_SPLASH_TIMEOUT_MS] as Long
     val collapseReloadSec: Long get() = values[KEY_COLLAPSE_RELOAD_SEC] as Long
+
+    val nativeFullCloseDelaySec: Long get() = values[KEY_NATIVE_FULL_CLOSE_SEC] as Long
 
     /** Dùng khi test: ví dụ rút interval xuống 5s để test nhanh */
     fun overrideForDebug(key: String, value: Any) {

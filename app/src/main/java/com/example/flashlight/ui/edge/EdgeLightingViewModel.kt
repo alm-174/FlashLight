@@ -2,6 +2,7 @@ package com.example.flashlight.ui.edge
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.flashlight.core.ads.AdUnlockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,7 +14,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class EdgeLightingViewModel @Inject constructor(
-    private val store: EdgeStore
+    private val store: EdgeStore,
+    private val adUnlockRepository: AdUnlockRepository,
 ) : ViewModel() {
 
     val config: StateFlow<EdgeConfig> = store.flow
@@ -21,6 +23,9 @@ class EdgeLightingViewModel @Inject constructor(
 
     private val _category = MutableStateFlow(EdgeIconCategory.WEATHER)
     val category: StateFlow<EdgeIconCategory> = _category.asStateFlow()
+
+    val unlockedKeys: StateFlow<Set<String>> = adUnlockRepository.unlockedKeys
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
     fun selectCategory(c: EdgeIconCategory) { _category.value = c }
 
     fun setEnabled(enabled: Boolean) = edit { it.copy(enabled = enabled) }
@@ -52,5 +57,9 @@ class EdgeLightingViewModel @Inject constructor(
 
     private fun edit(transform: (EdgeConfig) -> EdgeConfig) = viewModelScope.launch {
         store.update(transform)
+    }
+
+    fun unlock(key: String) {
+        viewModelScope.launch { adUnlockRepository.unlock(key) }
     }
 }

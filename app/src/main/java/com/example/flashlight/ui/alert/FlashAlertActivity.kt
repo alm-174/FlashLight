@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
 import com.example.flashlight.core.ui.observeInternet
@@ -27,6 +29,8 @@ class FlashAlertActivity : AppCompatActivity() {
         binding = ActivityFlashAlertBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.rootAlert.fitSystemBars()
+
+        AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
 
         binding.header.tvTitle.setText(R.string.alert_title)
         binding.header.btnBack.setOnClickListener { finish() }

@@ -129,9 +129,18 @@ class EdgeLightingActivity : AppCompatActivity() {
         binding = ActivityEdgeLightingBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+
         // gọi rewward ads
         AdsManager.preloadRewarded(this, AdPlacement.REWARD_FUNCTION)
         binding.rootEdge.fitSystemBars()
+
+        AdsManager.loadNativeCollapse(
+            activity = this,
+            wrapper = binding.collapseWrapper,
+            slot = binding.collapseSlot,
+            closeButton = binding.btnCloseCollapse,
+            placement = AdPlacement.NATIVE_COLLAPSE,
+        )
 
         binding.header.tvTitle.setText(R.string.edge_title)
         binding.header.btnBack.setOnClickListener { finish() }
@@ -215,6 +224,14 @@ class EdgeLightingActivity : AppCompatActivity() {
             }
         }
 
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.unlockedKeys.collect { unlocked ->
+                    iconAdapter.unlockedKeys = unlocked
+                    updateRunStyleBadges(unlocked)
+                }
+            }
+        }
 
     }
 
@@ -371,6 +388,33 @@ class EdgeLightingActivity : AppCompatActivity() {
         if (supportFragmentManager.findFragmentByTag(DisplayModeDialog.TAG) != null) return
         DisplayModeDialog.newInstance(viewModel.config.value.displayModes)
             .show(supportFragmentManager, DisplayModeDialog.TAG)
+    }
+
+    private fun onBorderIconClick(iconRes: Int, position: Int) {
+        val key = EdgeUnlock.borderKey(this, iconRes)
+        if (!EdgeUnlock.isLocked(position, key, viewModel.unlockedKeys.value)) {
+            selectBorderIcon(iconRes)
+            return
+        }
+        unlockWithReward(key) { selectBorderIcon(iconRes) }
+    }
+
+    private fun unlockWithReward(key: String, afterUnlocked: () -> Unit) {
+        var earned = false
+        AdsManager.showRewarded(
+            activity = this,
+            placement = AdPlacement.REWARD_FUNCTION,
+            onRewarded = {
+                earned = true
+                viewModel.unlock(key)          // (1) LƯU ngay khi SDK xác nhận
+            },
+            onClosed = {
+                if (earned) afterUnlocked()    // (2) cập nhật GIAO DIỆN khi quảng cáo đã đóng
+            },
+            onUnavailable = {
+                Toast.makeText(this,"Chưa có quảng cáo, thử lại sau", Toast.LENGTH_SHORT).show()
+            },
+        )
     }
 
     companion object {

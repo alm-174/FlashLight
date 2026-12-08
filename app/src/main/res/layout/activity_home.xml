@@ -400,6 +400,15 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <FrameLayout
+                android:id="@+id/nativeContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ft_card_gap">
+
+                <include layout="@layout/native_loading_medium" />
+            </FrameLayout>
+
             <!-- ========== THẺ SCREENLIGHT ========== -->
             <LinearLayout
                 android:id="@+id/cardScreenlight"
