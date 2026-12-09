@@ -43,8 +43,6 @@ class LanguageActivity : AppCompatActivity() {
 
     private val fromSettings by lazy { intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false) }
 
-    private var hasReloadedAd = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -52,7 +50,15 @@ class LanguageActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarsPadding()
 
-        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE)
+        // Activity tạo lại (xoay màn) sau khi đã chọn: dựng lại đúng quảng cáo của trạng thái "đã chọn"
+        if (viewModel.hasReloadedAd) {
+            AdsManager.loadNative(
+                this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE_SELECT_2F,
+                fallback = AdPlacement.NATIVE_LANGUAGE_SELECT
+            )
+        } else {
+            AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE)
+        }
 
         if (!fromSettings) {
             AdsManager.preloadNative(
@@ -111,9 +117,7 @@ class LanguageActivity : AppCompatActivity() {
         val adapter = LanguageAdapter(languages) { option ->
             viewModel.selectLanguage(option.code)
 
-            if (!hasReloadedAd) {
-                hasReloadedAd = true
-
+            if (viewModel.consumeAdReload()) {
                 AdsManager.reloadNative(
                     activity = this,
                     container = binding.nativeContainer,
@@ -165,11 +169,14 @@ class LanguageActivity : AppCompatActivity() {
         if (isNavigating) return
         val code = viewModel.selectedCode.value ?: return
         isNavigating = true
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
         if (fromSettings) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
             finish()
         } else {
+            // Lưu bước xong TRƯỚC; rồi trong cùng 1 callback: đổi ngôn ngữ -> mở màn kế -> finish().
+            // Activity đã finish() nên không bị tạo lại khi đổi locale (không load lại quảng cáo).
             viewModel.completeLanguageStep {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
                 startActivity(Intent(this, OnboardingActivity::class.java))
                 finish()
             }

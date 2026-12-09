@@ -321,6 +321,7 @@ object AdsManager {
         fallback: AdPlacement? = null,
     ) {
         if (!canRequest(activity)) {
+            container.removeAllViews()
             container.visibility = View.GONE
             return
         }
@@ -402,6 +403,7 @@ object AdsManager {
         @LayoutRes loadingRes: Int = R.layout.native_loading_collapse,
     ) {
         if (!canRequest(activity)) {
+            slot.removeAllViews()
             wrapper.visibility = View.GONE
             return
         }

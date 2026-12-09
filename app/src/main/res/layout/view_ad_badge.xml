@@ -9,5 +9,4 @@
     android:text="@string/ft_ad"
     android:textColor="#FFFFFF"
     android:textSize="9sp"
-    android:textStyle="bold"
-    android:visibility="gone" />
+    android:textStyle="bold" />

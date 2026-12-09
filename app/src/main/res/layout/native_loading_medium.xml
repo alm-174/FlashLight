@@ -1,80 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<com.facebook.shimmer.ShimmerFrameLayout android:id="@+id/shimmer"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_native_ad"
-    android:orientation="vertical"
-    android:padding="10dp">
+    app:shimmer_auto_start="true"
+    app:shimmer_base_alpha="0.5"
+    app:shimmer_duration="1200"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- Hàng trên: nhãn Ad + ô icon + vạch tiêu đề -->
-    <LinearLayout
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:background="@drawable/bg_native_ad"
+        android:orientation="vertical"
+        android:padding="10dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Hàng trên: nhãn Ad + ô icon + vạch tiêu đề -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minWidth="22dp"
-            android:minHeight="16dp"
-            android:gravity="center"
-            android:paddingHorizontal="4dp"
-            android:background="@drawable/bg_native_ad_label"
-            android:text="Ad"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="22dp"
+                android:minHeight="16dp"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:background="@drawable/bg_native_ad_label"
+                android:text="Ad"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_native_skeleton" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="14dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/bg_native_skeleton" />
+        </LinearLayout>
+
+        <!-- Vạch body (giả 2 dòng) -->
         <View
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="8dp"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_native_skeleton" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="14dp"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="20dp"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="60dp"
+            android:background="@drawable/bg_native_skeleton" />
+
+        <!-- Ô media: CÙNG 140dp với MediaView -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_native_skeleton">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/ad_loading"
+                android:textColor="#8A94A6"
+                android:textSize="12sp" />
+        </FrameLayout>
+
+        <!-- Nút: CÙNG 44dp với nút CTA -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_native_skeleton" />
     </LinearLayout>
-
-    <!-- Vạch body (giả 2 dòng) -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="12dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_native_skeleton" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="12dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="60dp"
-        android:background="@drawable/bg_native_skeleton" />
-
-    <!-- Ô media: CÙNG 140dp với MediaView -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="140dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_native_skeleton">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/ad_loading"
-            android:textColor="#8A94A6"
-            android:textSize="12sp" />
-    </FrameLayout>
-
-    <!-- Nút: CÙNG 44dp với nút CTA -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_native_skeleton" />
-</LinearLayout>
+</com.facebook.shimmer.ShimmerFrameLayout>

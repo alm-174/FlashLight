@@ -1,54 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<com.facebook.shimmer.ShimmerFrameLayout android:id="@+id/shimmer"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_native_ad"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="8dp">
+    app:shimmer_auto_start="true"
+    app:shimmer_base_alpha="0.8"
+    app:shimmer_duration="1200"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- Các khối xám giả nội dung (skeleton) -->
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minWidth="22dp"
-        android:minHeight="16dp"
-        android:gravity="center"
-        android:paddingHorizontal="4dp"
-        android:background="@drawable/bg_native_ad_label"
-        android:text="Ad"
-        android:textColor="#FFFFFF"
-        android:textSize="11sp"
-        android:textStyle="bold" />
+        android:background="@drawable/bg_native_ad"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp">
 
-    <View
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="8dp"
-        android:background="@drawable/bg_native_skeleton" />
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="20dp"
-        android:orientation="vertical">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="22dp"
+            android:minHeight="16dp"
+            android:gravity="center"
+            android:paddingHorizontal="4dp"
+            android:background="@drawable/bg_native_ad_label"
+            android:text="Ad"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <View
-            android:layout_width="match_parent"
-            android:layout_height="12dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_native_skeleton" />
 
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="20dp"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:background="@drawable/bg_native_skeleton" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="10dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="40dp"
+                android:background="@drawable/bg_native_skeleton" />
+        </LinearLayout>
+
         <View
-            android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_marginTop="6dp"
-            android:layout_marginEnd="40dp"
+            android:layout_width="72dp"
+            android:layout_height="36dp"
             android:background="@drawable/bg_native_skeleton" />
     </LinearLayout>
-
-    <View
-        android:layout_width="72dp"
-        android:layout_height="36dp"
-        android:background="@drawable/bg_native_skeleton" />
-</LinearLayout>
+</com.facebook.shimmer.ShimmerFrameLayout>

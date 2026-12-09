@@ -125,6 +125,13 @@
                 </LinearLayout>
 
                 <!-- ========== RUN STYLE ========== -->
+
+                <com.example.flashlight.ui.edge.EdgeLightingView
+                    android:id="@+id/edgePreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no" />
+
                 <LinearLayout style="@style/Ft.Card">
 
                     <TextView
@@ -174,7 +181,7 @@
 
                             <include
                                 android:id="@+id/badgeRunRun"
-                                layout="@layout/view_ad_badge" />
+                                layout="@layout/view_ad_badge_run" />
                         </FrameLayout>
 
                         <FrameLayout
@@ -193,7 +200,7 @@
 
                             <include
                                 android:id="@+id/badgeRunRRun"
-                                layout="@layout/view_ad_badge" />
+                                layout="@layout/view_ad_badge_run" />
                         </FrameLayout>
                     </LinearLayout>
 
@@ -219,7 +226,7 @@
 
                             <include
                                 android:id="@+id/badgeRunCrawler"
-                                layout="@layout/view_ad_badge" />
+                                layout="@layout/view_ad_badge_run" />
                         </FrameLayout>
 
                         <FrameLayout
@@ -238,7 +245,7 @@
 
                             <include
                                 android:id="@+id/badgeRunRCrawler"
-                                layout="@layout/view_ad_badge" />
+                                layout="@layout/view_ad_badge_run" />
                         </FrameLayout>
                     </LinearLayout>
 
@@ -264,7 +271,7 @@
 
                             <include
                                 android:id="@+id/badgeRunSnake"
-                                layout="@layout/view_ad_badge" />
+                                layout="@layout/view_ad_badge_run" />
                         </FrameLayout>
 
                         <FrameLayout
@@ -283,7 +290,7 @@
 
                             <include
                                 android:id="@+id/badgeRunRSnake"
-                                layout="@layout/view_ad_badge" />
+                                layout="@layout/view_ad_badge_run" />
                         </FrameLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -481,10 +488,4 @@
     </LinearLayout>
 
 
-
-    <com.example.flashlight.ui.edge.EdgeLightingView
-        android:id="@+id/edgePreview"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no" />
 </FrameLayout>
