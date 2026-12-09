@@ -7,34 +7,5 @@
     <FrameLayout
         android:id="@+id/adSlot"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="44dp" />
-
-    <!-- Thanh trên cùng: đếm ngược / nút X, NGOÀI khung quảng cáo -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:paddingHorizontal="12dp">
-
-        <TextView
-            android:id="@+id/tvCountdown"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_gravity="center_vertical|start"
-            android:background="@drawable/bg_native_skeleton"
-            android:gravity="center"
-            android:textColor="@color/text_primary"
-            android:textSize="12sp" />
-
-        <ImageView
-            android:id="@+id/btnClose"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_gravity="center_vertical|start"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="ad close"
-            android:padding="6dp"
-            android:src="@drawable/ic_close"
-            android:visibility="gone" />
-    </FrameLayout>
+        android:layout_height="match_parent" />
 </FrameLayout>

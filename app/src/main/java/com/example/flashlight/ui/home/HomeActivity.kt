@@ -1,5 +1,6 @@
 package com.example.flashlight.ui.home
 
+import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -89,6 +90,10 @@ class HomeActivity : AppCompatActivity() {
         binding.layoutMarquee.clipToOutline = true
         binding.btnScreenlightOpen.clipToOutline = true
         binding.btnEdgeOpen.clipToOutline = true
+        binding.cardFlash.clipToOutline = true
+        binding.cardAlert.clipToOutline = true
+        binding.cardScreenlight.clipToOutline = true
+        binding.cardEdge.clipToOutline = true
 
         binding.viewLedDots.background = DotGridDrawable(
             dotColor = getColor(R.color.home_led_dot),
@@ -106,6 +111,12 @@ class HomeActivity : AppCompatActivity() {
     }
 
 
+    private fun openWithInter(target: Class<out Activity>) {
+        AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+            startActivity(Intent(this, target))
+        }
+    }
+
     private fun setupClicks() {
         binding.btnCamera.setOnClickListener {
             AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
@@ -115,41 +126,26 @@ class HomeActivity : AppCompatActivity() {
         binding.btnSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        binding.btnPlayNow.setOnClickListener {
-            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
-                startActivity(Intent(this, LedPlayActivity::class.java))
-            }
-        }
-        binding.tvCustomText.setOnClickListener {
-            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
-                startActivity(Intent(this, LedActivity::class.java))
-            }
-        }
-        binding.btnExploreModes.setOnClickListener {
-            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
-                startActivity(Intent(this, FlashActivity::class.java))
-            }
-        }
-        binding.btnSetUpAlerts.setOnClickListener {
-            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
-                startActivity(Intent(this, FlashAlertActivity::class.java))
-            }
-        }
-        binding.btnScreenlightOpen.setOnClickListener {
-            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
-                startActivity(Intent(this, ScreenLightActivity::class.java))
-            }
-        }
-        binding.tvAdjust.setOnClickListener {
-            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
-                startActivity(Intent(this, ScreenLightActivity::class.java))
-            }
-        }
-        binding.btnEdgeOpen.setOnClickListener {
-            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
-                startActivity(Intent(this, EdgeLightingActivity::class.java))
-            }
-        }
+
+
+        binding.cardLed.setOnClickListener { openWithInter(LedActivity::class.java) }
+
+        binding.tvCustomText.setOnClickListener { openWithInter(LedActivity::class.java) }
+
+        binding.btnPlayNow.setOnClickListener { openWithInter(LedPlayActivity::class.java) }
+
+        binding.cardFlash.setOnClickListener { openWithInter(FlashActivity::class.java) }
+        binding.btnExploreModes.setOnClickListener { openWithInter(FlashActivity::class.java) }
+
+        binding.cardAlert.setOnClickListener { openWithInter(FlashAlertActivity::class.java) }
+        binding.btnSetUpAlerts.setOnClickListener { openWithInter(FlashAlertActivity::class.java) }
+
+        binding.cardScreenlight.setOnClickListener { openWithInter(ScreenLightActivity::class.java) }
+        binding.btnScreenlightOpen.setOnClickListener { openWithInter(ScreenLightActivity::class.java) }
+        binding.tvAdjust.setOnClickListener { openWithInter(ScreenLightActivity::class.java) }
+
+        binding.cardEdge.setOnClickListener { openWithInter(EdgeLightingActivity::class.java) }
+        binding.btnEdgeOpen.setOnClickListener { openWithInter(EdgeLightingActivity::class.java) }
     }
 
 }

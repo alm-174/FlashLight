@@ -117,7 +117,7 @@ object AdsManager {
 
             val adView = AdView(activity)
             adView.adUnitId = placement.unitId
-            adView.setAdSize(AdSize.getLargeAnchoredAdaptiveBannerAdSize(activity, widthDp))
+            adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp))
 
             adView.adListener = object : AdListener() {
                 override fun onAdLoaded() {

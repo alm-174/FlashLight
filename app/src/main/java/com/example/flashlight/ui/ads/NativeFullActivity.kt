@@ -3,6 +3,9 @@ package com.example.flashlight.ui.ads
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -25,6 +28,8 @@ class NativeFullActivity : AppCompatActivity() {
     private lateinit var binding: ActivityNativeFullBinding
     private var nativeAd: NativeAd? = null
     private var canClose = false
+    private lateinit var tvCountdown: TextView
+    private lateinit var btnClose: ImageView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,6 +37,8 @@ class NativeFullActivity : AppCompatActivity() {
         // (1) Lấy quảng cáo trong kho. Không có thì đóng luôn
         val placement = intent.getStringExtra(EXTRA_PLACEMENT)
             ?.let { name -> AdPlacement.entries.firstOrNull { it.name == name } }
+
+        Log.d("Ads", "NativeFull show: ${placement?.key}")
         val ad = placement?.let { AdsManager.takeNative(it) }
         if (placement == null || ad == null) {
             finish()
@@ -39,16 +46,18 @@ class NativeFullActivity : AppCompatActivity() {
         }
         nativeAd = ad
 
-        // (2) Dựng giao diện
         binding = ActivityNativeFullBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.fitSystemBars()
         val adView = layoutInflater.inflate(R.layout.native_ad_full, binding.adSlot, false) as NativeAdView
         NativeAdBinder.bind(ad, adView)
         binding.adSlot.addView(adView)
+        tvCountdown = adView.findViewById(R.id.tvCountdown)
+        btnClose = adView.findViewById(R.id.btnClose)
 
         // (3) Nút X theo config
         setupClose(AdConfig.nativeFullCloseDelaySec)
-        binding.btnClose.setOnClickListener { finish() }
+        btnClose.setOnClickListener { finish() }
         onBackPressedDispatcher.addCallback(this) {
             if (canClose) finish()
         }
@@ -60,13 +69,13 @@ class NativeFullActivity : AppCompatActivity() {
     private fun setupClose(delaySec: Long) {
         when {
             delaySec < 0 -> {                    // -1: không có nút X, chỉ Back
-                binding.tvCountdown.isVisible = false
+                tvCountdown.isVisible = false
                 canClose = true
             }
             delaySec == 0L -> showCloseButton()   // 0: hiện X ngay
             else -> lifecycleScope.launch {       // N: đếm ngược N giây
                 for (second in delaySec downTo 1) {
-                    binding.tvCountdown.text = second.toString()
+                    tvCountdown.text = second.toString()
                     delay(1000)
                 }
                 showCloseButton()
@@ -75,8 +84,8 @@ class NativeFullActivity : AppCompatActivity() {
     }
 
     private fun showCloseButton() {
-        binding.tvCountdown.isVisible = false
-        binding.btnClose.isVisible = true
+        tvCountdown.isVisible = false
+        btnClose.isVisible = true
         canClose = true
     }
 

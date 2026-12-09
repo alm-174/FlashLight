@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.gms.ads.nativead.NativeAdView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_native_ad">
@@ -10,6 +11,34 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:padding="16dp">
+
+        <!-- Hàng đếm ngược / nút đóng: nằm TRONG khung quảng cáo, góc trái, KHÔNG phải asset -->
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:id="@+id/tvCountdown"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_native_skeleton"
+                android:gravity="center"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+            <ImageView
+                android:id="@+id/btnClose"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="ad close"
+                android:padding="6dp"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="@color/black" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -25,10 +54,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="4dp"
                 android:background="@drawable/bg_native_ad_label"
-                android:text="Ad"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:text="Ad"/>
 
             <ImageView
                 android:id="@+id/ad_icon"

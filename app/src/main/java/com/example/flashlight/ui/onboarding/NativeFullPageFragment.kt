@@ -26,6 +26,8 @@ class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
 
     private var canClose = false
     private var countdownJob: Job? = null
+    private var tvCountdown: android.widget.TextView? = null
+    private var btnClose: android.widget.ImageView? = null
 
     private val placement: AdPlacement by lazy {
         val name = requireArguments().getString(ARG_PLACEMENT)
@@ -53,11 +55,12 @@ class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
             val adView = layoutInflater.inflate(R.layout.native_ad_full, binding.adSlot, false) as NativeAdView
             NativeAdBinder.bind(ad, adView)
             binding.adSlot.addView(adView)
+            tvCountdown = adView.findViewById(R.id.tvCountdown)
+            btnClose = adView.findViewById(R.id.btnClose)
+            btnClose?.setOnClickListener { host.goNext() }
         } else {
             canClose = true     // không có ad (hiếm) → cho qua luôn
         }
-
-        binding.btnClose.setOnClickListener { host.goNext() }
     }
 
     // (3) Chỉ trang ĐANG HIỂN THỊ mới ở trạng thái RESUMED (ViewPager2 tự làm vậy)
@@ -66,8 +69,8 @@ class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
         val delaySec = AdConfig.nativeFullCloseDelaySec
         when {
             delaySec < 0 -> {                       // -1: không có X, vuốt để qua
-                binding.tvCountdown.isVisible = false
-                binding.btnClose.isVisible = false
+                tvCountdown?.isVisible = false
+                btnClose?.isVisible = false
                 host.setSwipeEnabled(true)
             }
             canClose || delaySec == 0L -> showClose()
@@ -75,8 +78,8 @@ class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
                 host.setSwipeEnabled(false)
                 countdownJob = viewLifecycleOwner.lifecycleScope.launch {
                     for (second in delaySec downTo 1) {
-                        binding.tvCountdown.isVisible = true
-                        binding.tvCountdown.text = second.toString()
+                        tvCountdown?.isVisible = true
+                        tvCountdown?.text = second.toString()
                         delay(1000)
                     }
                     showClose()
@@ -93,8 +96,8 @@ class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
 
     private fun showClose() {
         canClose = true
-        binding.tvCountdown.isVisible = false
-        binding.btnClose.isVisible = true
+        tvCountdown?.isVisible = false
+        btnClose?.isVisible = true
         host.setSwipeEnabled(true)
     }
 
