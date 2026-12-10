@@ -168,6 +168,7 @@
     <string name="settings_share">Bagikan</string>
     <string name="settings_rate">Beri Nilai Aplikasi</string>
     <string name="settings_privacy">Kebijakan Privasi</string>
+    <string name="settings_privacy_options">Opsi privasi</string>
     <string name="settings_policy">Pengaturan Kebijakan</string>
 
     <!-- Rate dialog: 0-5 stars -->

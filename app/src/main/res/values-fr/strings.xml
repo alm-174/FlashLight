@@ -168,6 +168,7 @@
     <string name="settings_share">Partager</string>
     <string name="settings_rate">Noter l\'app</string>
     <string name="settings_privacy">Politique de confidentialité</string>
+    <string name="settings_privacy_options">Options de confidentialité</string>
     <string name="settings_policy">Paramètres de confidentialité</string>
 
     <!-- Rate dialog: 0-5 stars -->

@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.ConsentManager
 import com.example.flashlight.core.ads.startOutsideApp
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.observeInternet
@@ -53,6 +54,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onResume()
         // Quay lại từ màn Language thì cập nhật tên ngôn ngữ
         binding.rowLanguage.tvValue.text = currentLanguageName()
+        updatePrivacyOptionsVisibility()
     }
 
     private fun applyInsets() {
@@ -69,7 +71,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowLanguage.tvValue.isVisible = true
         binding.rowShare.bind(R.drawable.ic_share, R.string.settings_share)
         binding.rowRate.bind(R.drawable.ic_rate, R.string.settings_rate)
-        binding.rowPrivacy.bind(R.drawable.ic_privacy, R.string.settings_privacy)
+        binding.rowPrivacy.bind(R.drawable.ic_privacy, R.string.settings_privacy_options)
         binding.rowPolicy.bind(R.drawable.ic_policy, R.string.settings_policy)
     }
 
@@ -94,8 +96,14 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
         binding.rowPrivacy.root.setOnClickListener {
-            //openUrl(getString(R.string.privacy_policy_url))
+            ConsentManager.showPrivacyOptions(this) {
+                updatePrivacyOptionsVisibility()
+            }
         }
+    }
+
+    private fun updatePrivacyOptionsVisibility() {
+        binding.rowPrivacy.root.isVisible = ConsentManager.isPrivacyOptionsRequired(this)
     }
 
     private fun currentLanguageName(): String {

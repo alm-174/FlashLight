@@ -168,6 +168,7 @@
     <string name="settings_share">Compartir</string>
     <string name="settings_rate">Calificar app</string>
     <string name="settings_privacy">Política de privacidad</string>
+    <string name="settings_privacy_options">Opciones de privacidad</string>
     <string name="settings_policy">Configuración de políticas</string>
 
     <!-- Rate dialog: 0-5 stars -->

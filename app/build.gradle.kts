@@ -77,4 +77,5 @@ dependencies {
 
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-config")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
 }

@@ -182,6 +182,7 @@
     <string name="settings_share">Share</string>
     <string name="settings_rate">Rate app</string>
     <string name="settings_privacy">Privacy policy</string>
+    <string name="settings_privacy_options">Privacy options</string>
     <string name="settings_policy">Policy setting</string>
     <string name="share_message">Try %1$s – flashlight, LED scroller, screenlight and more: %2$s</string>
     <string name="open_link_error">No app can open this link</string>

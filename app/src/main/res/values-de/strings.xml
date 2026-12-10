@@ -168,6 +168,7 @@
     <string name="settings_share">Teilen</string>
     <string name="settings_rate">App bewerten</string>
     <string name="settings_privacy">Datenschutzrichtlinie</string>
+    <string name="settings_privacy_options">Datenschutzoptionen</string>
     <string name="settings_policy">Richtlinieneinstellungen</string>
 
     <!-- Rate dialog: 0-5 stars -->

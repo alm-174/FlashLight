@@ -168,6 +168,7 @@
     <string name="settings_share">शेयर करें</string>
     <string name="settings_rate">ऐप को रेट करें</string>
     <string name="settings_privacy">प्राइवेसी पॉलिसी</string>
+    <string name="settings_privacy_options">निजता के विकल्प</string>
     <string name="settings_policy">पॉलिसी सेटिंग</string>
 
     <!-- Rate dialog: 0-5 stars -->

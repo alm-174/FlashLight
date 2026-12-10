@@ -10,10 +10,12 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.annotation.LayoutRes
+import androidx.core.view.children
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.example.flashlight.R
+import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.ui.ads.NativeFullActivity
 import com.google.android.gms.ads.*
 import com.google.android.gms.ads.interstitial.InterstitialAd
@@ -31,9 +33,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 object AdsManager {
     private const val TAG = "Ads"
     private const val AD_EXPIRE_MS = 60 * 60 * 1000L
+    private const val LOADING_BEFORE_INTER_MS = 800L
+    private const val HIDE_LOADING_AFTER_NEXT_MS = 300L
 
     fun canRequest(context: Context, placement: AdPlacement): Boolean =
-        AdConfig.adsEnabled && AdConfig.isPlacementEnabled(placement)
+        AdConfig.adsEnabled &&
+                AdConfig.isPlacementEnabled(placement) &&
+                ConsentManager.canRequestAds(context)
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -82,6 +88,7 @@ object AdsManager {
 
 
     fun initOnce(context: Context, onReady: () -> Unit = {}) {
+        if (!ConsentManager.canRequestAds(context)) return
         if (initialized) { onReady(); return }
         synchronized(pendingReady) { pendingReady += onReady }
 
@@ -103,16 +110,24 @@ object AdsManager {
     }
 
 
-    fun loadBanner(activity: ComponentActivity, container: FrameLayout, placement: AdPlacement) {
-        if(!canRequest(activity, placement)){
+    fun loadBanner(
+        activity: ComponentActivity,
+        container: FrameLayout,
+        placement: AdPlacement,
+        onResult: (loaded: Boolean) -> Unit = {},
+    ) {
+        if (!canRequest(activity, placement)) {
+            container.removeAllViews()
             container.visibility = View.GONE
+            onResult(false)
             return
         }
 
         //đặt đoạn code vào cuối hàng đợi thread
         container.post {
             if (activity.isFinishing || activity.isDestroyed) return@post
-            if (container.width <= 0 || container.childCount > 0) return@post
+            if (container.width <= 0 || container.tag != null) return@post
+            container.tag = placement.key
 
             val density = activity.resources.displayMetrics.density
             val widthDp = (container.width / density).toInt()
@@ -123,11 +138,19 @@ object AdsManager {
 
             adView.adListener = object : AdListener() {
                 override fun onAdLoaded() {
+                    // Gỡ mọi view KHÁC AdView (tức khung loading) → banner lộ ra
+                    container.children
+                        .filter { it !== adView }
+                        .toList()
+                        .forEach { container.removeView(it) }
                     container.visibility = View.VISIBLE
+                    onResult(true)
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     Log.w(TAG, "${placement.key} lỗi: $error")
+                    container.removeAllViews()
                     container.visibility = View.GONE
+                    onResult(false)
                 }
                 override fun onAdClicked() {
                     AppOpenManager.skipNext()
@@ -135,7 +158,7 @@ object AdsManager {
             }
 
             adView.onPaidEventListener = AdRevenueTracker.listener(placement) { adView.responseInfo }
-            container.addView(adView)
+            container.addView(adView, 0)
 
             activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
                 override fun onResume(owner: LifecycleOwner) {
@@ -194,8 +217,10 @@ object AdsManager {
             ?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) ?: true
 
         val now = SystemClock.elapsedRealtime()
+        val networkMonitor = NetworkMonitor(activity.applicationContext)
         val skipReason = when {
             !canRequest(activity, placement) -> "placement ${placement.key} đang tắt"
+            !networkMonitor.isOnlineNow() -> "không có kết nối mạng"
             activity.isFinishing || activity.isDestroyed -> "activity đang đóng"
             !resumed -> "activity chưa RESUMED"
             !isInterFresh(placement) -> "chưa load hoặc hết hạn"
@@ -217,31 +242,57 @@ object AdsManager {
         }
 
         isFullscreenShowing = true
+        val loading = AdLoadingOverlay.show(activity)
 
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-
             override fun onAdDismissedFullScreenContent() {
                 isFullscreenShowing = false
                 lastInterClosedAt = SystemClock.elapsedRealtime()
+
                 next()
                 if (placement in NATIVE_AFTER_INTER) {
                     NativeFullActivity.startIfReady(activity, AdPlacement.NATIVE_FULL_AFTER_INTER)
                 }
+                @Suppress("DEPRECATION")
+                activity.overridePendingTransition(0, 0)
+
+                mainHandler.postDelayed(
+                    { AdLoadingOverlay.hide(loading) },
+                    HIDE_LOADING_AFTER_NEXT_MS,
+                )
                 preloadInter(activity.applicationContext, placement)
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
                 isFullscreenShowing = false
                 Log.w(TAG, "${placement.key} show lỗi: $error")
+                AdLoadingOverlay.hide(loading)
                 next()
                 preloadInter(activity.applicationContext, placement)
             }
+
             override fun onAdClicked() {
+                Log.d(TAG, "${placement.key} clicked")
                 AppOpenManager.skipNext()
             }
         }
 
-        ad.show(activity)
+        mainHandler.postDelayed({
+            val stillResumed = (activity as? LifecycleOwner)
+                ?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) ?: true
+            val activityAvailable = !activity.isFinishing && !activity.isDestroyed && stillResumed
+
+            if (!activityAvailable || !canRequest(activity, placement) || !networkMonitor.isOnlineNow()) {
+                isFullscreenShowing = false
+                AdLoadingOverlay.hide(loading)
+                ad.fullScreenContentCallback = null
+                interAds.putIfAbsent(placement, ad)
+                if (activityAvailable) next()
+                return@postDelayed
+            }
+
+            ad.show(activity)
+        }, LOADING_BEFORE_INTER_MS)
     }
 
     fun isRewardedReady(placement: AdPlacement): Boolean {
@@ -445,7 +496,7 @@ object AdsManager {
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     if (!isCurrent() || activity.isFinishing || activity.isDestroyed) return
                     Log.w(TAG, "${placement.key} lỗi: $error")
-                    if (fallback != null) {
+                    if (fallback != null && canRequest(activity, fallback)) {
                         requestNative(activity, container, fallback, layoutRes, null, onFailed, isCurrent, onLoaded)
                     } else {
                         container.removeAllViews()
@@ -496,7 +547,7 @@ object AdsManager {
         }
 
         val reloadTask = Runnable {
-            if (!activity.isFinishing && !activity.isDestroyed) {
+            if (!activity.isFinishing && !activity.isDestroyed && canRequest(activity, placement)) {
                 load(showPlaceholder = false)
             }
         }

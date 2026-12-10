@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.Log
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -16,20 +17,21 @@ import androidx.lifecycle.withStarted
 import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsManager
-import com.example.flashlight.core.network.NetworkMonitor
+import com.example.flashlight.core.ads.ConsentManager
 import com.example.flashlight.data.settings.OnboardingStep
 import com.example.flashlight.data.settings.SettingsRepository
 import com.example.flashlight.databinding.ActivitySplashBinding
 import com.example.flashlight.ui.ads.NativeFullActivity
 import com.example.flashlight.ui.home.HomeActivity
 import com.example.flashlight.ui.language.LanguageActivity
-import com.example.flashlight.ui.nointernet.NoInternetActivity
 import com.example.flashlight.ui.onboarding.OnboardingActivity
 import com.example.flashlight.ui.permission.PermissionActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -37,7 +39,7 @@ class SplashActivity : AppCompatActivity() {
 
     @Inject lateinit var settingsRepository: SettingsRepository
 
-    @Inject lateinit var networkMonitor: NetworkMonitor
+    private val bannerResult = CompletableDeferred<Boolean>()
 
     private lateinit var binding: ActivitySplashBinding
 
@@ -56,13 +58,6 @@ class SplashActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
 
-        // (1) Mất mạng → màn No Internet, KHÔNG làm gì với quảng cáo
-        if (!networkMonitor.isOnlineNow()) {
-            startActivity(Intent(this, NoInternetActivity::class.java))
-            finish()
-            return
-        }
-
         // (2) Tạo giao diện TRƯỚC khi đụng tới binding
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -70,19 +65,37 @@ class SplashActivity : AppCompatActivity() {
         applyBottomInsetToBanner()
         fadeInBackground()
 
-        // (3) Luồng quảng cáo DUY NHẤT → xong mới chuyển màn
-        AdsManager.initOnce(this) {
-            AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_SPLASH)
-            AdsManager.preloadNative(this, AdPlacement.NATIVE_FULL_SPLASH)
+        ConsentManager.gather(this) { canRequestAds ->
+            if (!canRequestAds) {
+                binding.bannerContainer.visibility = android.view.View.GONE
+                bannerResult.complete(false)        // không có banner (Phần 2)
+                navigateNext(interShown = false)    // vào app luôn, không quảng cáo
+                return@gather
+            }
+            // (3) Luồng quảng cáo DUY NHẤT → xong mới chuyển màn
+            AdsManager.initOnce(this) {
+                AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_SPLASH) { loaded ->
+                    bannerResult.complete(loaded)
+                }
+                AdsManager.preloadNative(this, AdPlacement.NATIVE_FULL_SPLASH)
 
-            AdsManager.showInterOnSplash(
-                activity = this,
-                placement = AdPlacement.INTER_SPLASH,
-                timeoutMs = AdConfig.splashTimeoutMs,
-            ) { shown ->
-                navigateNext(interShown = shown)
+                lifecycleScope.launch {
+                    // (1) Chờ banner hiện xong (hoặc lỗi / quá BANNER_WAIT_MS)
+                    val bannerShown = withTimeoutOrNull(BANNER_WAIT_MS) { bannerResult.await() } ?: false
+                    Log.d("Ads", "Splash: banner shown = $bannerShown → bắt đầu inter")
+
+                    // (2) Banner xong rồi mới tới inter
+                    AdsManager.showInterOnSplash(
+                        activity = this@SplashActivity,
+                        placement = AdPlacement.INTER_SPLASH,
+                        timeoutMs = AdConfig.splashTimeoutMs,
+                    ) { shown ->
+                        navigateNext(interShown = shown)     // (3) inter đóng → chuyển màn NGAY
+                    }
+                }
             }
         }
+
     }
 
     /** Đẩy banner lên trên thanh điều hướng (edge-to-edge) */
@@ -107,16 +120,17 @@ class SplashActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val step = preloadedStep ?: settingsRepository.onboardingStep.first()
 
-            // Đảm bảo Splash hiện tối thiểu MIN_DURATION_MS
             val elapsed = SystemClock.elapsedRealtime() - startedAt
             if (elapsed < MIN_DURATION_MS) delay(MIN_DURATION_MS - elapsed)
 
-            // Chỉ chuyển màn khi Activity đang hiển thị (người dùng ra nền thì đợi họ quay lại)
             withStarted {
-                val intents = mutableListOf(intentFor(step))
-                if (interShown) {
-                    NativeFullActivity.intentIfReady(this@SplashActivity, AdPlacement.NATIVE_FULL_SPLASH)
-                        ?.let { intents.add(it) }
+                val intents = buildList {
+                    add(intentFor(step))
+                    if (interShown) {
+                        NativeFullActivity.intentIfReady(
+                            this@SplashActivity, AdPlacement.NATIVE_FULL_SPLASH
+                        )?.let { add(it) }
+                    }
                 }
                 startActivities(intents.toTypedArray())
                 @Suppress("DEPRECATION")
@@ -139,5 +153,8 @@ class SplashActivity : AppCompatActivity() {
     private companion object {
         const val MIN_DURATION_MS = 1500L      // hỏi người hướng dẫn thời gian chuẩn của công ty
         const val BACKGROUND_FADE_MS = 300L
+
+        const val BANNER_WAIT_MS = 10_000L
+        const val BANNER_MIN_VISIBLE_MS = 1_000L
     }
 }

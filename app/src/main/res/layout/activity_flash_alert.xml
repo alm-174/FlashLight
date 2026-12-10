@@ -52,6 +52,8 @@
         android:id="@+id/bannerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="50dp" />
+        android:minHeight="50dp">
 
+        <include layout="@layout/view_banner_loading" />
+    </FrameLayout>
 </LinearLayout>

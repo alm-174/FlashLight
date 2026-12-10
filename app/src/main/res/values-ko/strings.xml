@@ -168,6 +168,7 @@
     <string name="settings_share">공유</string>
     <string name="settings_rate">앱 평가하기</string>
     <string name="settings_privacy">개인정보 보호정책</string>
+    <string name="settings_privacy_options">개인정보 보호 옵션</string>
     <string name="settings_policy">정책 설정</string>
 
     <!-- Rate dialog: 0-5 stars -->

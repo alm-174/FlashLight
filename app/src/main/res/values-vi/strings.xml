@@ -169,6 +169,7 @@
     <string name="settings_share">Chia sẻ</string>
     <string name="settings_rate">Đánh giá ứng dụng</string>
     <string name="settings_privacy">Chính sách bảo mật</string>
+    <string name="settings_privacy_options">Tùy chọn quyền riêng tư</string>
     <string name="settings_policy">Cài đặt chính sách</string>
 
     <!-- Hộp thoại đánh giá: 0-5 sao -->

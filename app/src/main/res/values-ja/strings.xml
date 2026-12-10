@@ -168,6 +168,7 @@
     <string name="settings_share">シェア</string>
     <string name="settings_rate">アプリを評価</string>
     <string name="settings_privacy">プライバシーポリシー</string>
+    <string name="settings_privacy_options">プライバシー オプション</string>
     <string name="settings_policy">ポリシー設定</string>
 
     <!-- Rate dialog: 0-5 stars -->
