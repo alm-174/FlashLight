@@ -358,6 +358,7 @@ object AdsManager {
         placement: AdPlacement,
         @LayoutRes layoutRes: Int,
         fallback: AdPlacement?,
+        onFailed: () -> Unit = {},
         onLoaded: (NativeAd) -> Unit,
     ) {
         val options = NativeAdOptions.Builder()
@@ -383,10 +384,11 @@ object AdsManager {
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     Log.w(TAG, "${placement.key} lỗi: $error")
                     if (fallback != null) {
-                        requestNative(activity, container, fallback, layoutRes, null, onLoaded)
+                        requestNative(activity, container, fallback, layoutRes, null, onFailed, onLoaded)
                     } else {
                         container.removeAllViews()
                         container.visibility = View.GONE
+                        onFailed()
                     }
                 }
                 override fun onAdClicked() {
@@ -414,22 +416,27 @@ object AdsManager {
         }
         var current: NativeAd? = null
 
-        fun load() {
+        fun load(showPlaceholder: Boolean) {
             slot.removeAllViews()
             activity.layoutInflater.inflate(loadingRes, slot, true)
             slot.visibility = View.VISIBLE
             closeButton.visibility = View.GONE
-            wrapper.visibility = View.VISIBLE
+            wrapper.visibility = if (showPlaceholder) View.VISIBLE else View.GONE
 
-            requestNative(activity, slot, placement, layoutRes, null) { ad ->
+            requestNative(activity, slot, placement, layoutRes, null, onFailed = {
+                wrapper.visibility = View.GONE
+            }) { ad ->
                 current?.destroy()
                 current = ad
+                wrapper.visibility = View.VISIBLE
                 closeButton.visibility = View.VISIBLE
             }
         }
 
         val reloadTask = Runnable {
-            if (!activity.isFinishing && !activity.isDestroyed) load()
+            if (!activity.isFinishing && !activity.isDestroyed) {
+                load(showPlaceholder = false)
+            }
         }
 
         closeButton.setOnClickListener {
@@ -449,7 +456,7 @@ object AdsManager {
             }
         })
 
-        load()
+        load(showPlaceholder = true)
     }
 
     fun preloadNative(context: Context, placement: AdPlacement) {
