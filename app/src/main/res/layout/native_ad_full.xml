@@ -54,7 +54,10 @@
                 android:gravity="center"
                 android:paddingHorizontal="4dp"
                 android:background="@drawable/bg_native_ad_label"
-                android:text="Ad"/>
+                android:text="Ad"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
             <ImageView
                 android:id="@+id/ad_icon"
