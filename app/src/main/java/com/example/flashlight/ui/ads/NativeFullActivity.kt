@@ -40,7 +40,7 @@ class NativeFullActivity : AppCompatActivity() {
             ?.let { name -> AdPlacement.entries.firstOrNull { it.name == name } }
 
         Log.d("Ads", "NativeFull show: ${placement?.key}")
-        val ad = placement?.let { AdsManager.takeNative(it) }
+        val ad = placement?.let { AdsManager.takeNative(this, it) }
         if (placement == null || ad == null) {
             finish()
             return
@@ -101,7 +101,7 @@ class NativeFullActivity : AppCompatActivity() {
 
         /** Mở nếu kho đã có quảng cáo. Không có thì không làm gì */
         fun startIfReady(activity: Activity, placement: AdPlacement) {
-            if (!AdsManager.hasNative(placement)) return
+            if (!AdsManager.hasNative(activity, placement)) return
             activity.startActivity(
                 Intent(activity, NativeFullActivity::class.java)
                     .putExtra(EXTRA_PLACEMENT, placement.name)
@@ -110,7 +110,7 @@ class NativeFullActivity : AppCompatActivity() {
 
         /** Trả Intent nếu kho đã có quảng cáo, null nếu chưa (để gộp vào startActivities) */
         fun intentIfReady(context: Context, placement: AdPlacement): Intent? {
-            if (!AdsManager.hasNative(placement)) return null
+            if (!AdsManager.hasNative(context, placement)) return null
             return Intent(context, NativeFullActivity::class.java)
                 .putExtra(EXTRA_PLACEMENT, placement.name)
         }

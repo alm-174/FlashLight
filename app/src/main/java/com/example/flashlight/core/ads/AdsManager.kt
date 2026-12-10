@@ -389,6 +389,13 @@ object AdsManager {
                     ad.destroy()
                     return@forNativeAd
                 }
+                if (!canRequest(activity, placement)) {
+                    ad.destroy()
+                    container.removeAllViews()
+                    container.visibility = View.GONE
+                    onFailed()
+                    return@forNativeAd
+                }
                 ad.setOnPaidEventListener(AdRevenueTracker.listener(placement) { ad.responseInfo })
                 onLoaded(ad)
 
@@ -508,10 +515,16 @@ object AdsManager {
             .loadAd(AdRequest.Builder().build())
     }
 
-    fun hasNative(placement: AdPlacement): Boolean = nativeCache[placement] != null
+    fun hasNative(context: Context, placement: AdPlacement): Boolean =
+        canRequest(context, placement) && nativeCache[placement] != null
 
     /** Lấy ra và XÓA khỏi kho: mỗi native chỉ hiển thị 1 lần */
-    fun takeNative(placement: AdPlacement): NativeAd? = nativeCache.remove(placement)
+    fun takeNative(context: Context, placement: AdPlacement): NativeAd? {
+        val ad = nativeCache.remove(placement) ?: return null
+        if (canRequest(context, placement)) return ad
+        ad.destroy()
+        return null
+    }
 
     fun showInterOnSplash(
         activity: ComponentActivity,
@@ -542,6 +555,10 @@ object AdsManager {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     mainHandler.removeCallbacks(timeout)
                     if (done) return    // đã hết giờ → KHÔNG show bất ngờ
+                    if (!canRequest(activity, placement)) {
+                        finish(false)
+                        return
+                    }
 
                     val resumed = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
                     if (!resumed || activity.isFinishing || !tryLockFullscreen()) {

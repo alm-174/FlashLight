@@ -81,7 +81,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     /** Lấy native full khỏi kho AdsManager và giữ lại. Không có thì trả về null (bỏ trang) */
     private fun takeFullAd(placement: AdPlacement): AdPlacement? {
-        val ad = AdsManager.takeNative(placement) ?: return null
+        val ad = AdsManager.takeNative(this, placement) ?: return null
         fullAds[placement] = ad
         return placement
     }
