@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">FlashLight</string>
+    <string name="app_name" translatable="false">FlassLight</string>
 
     <!-- Common -->
     <string name="common_back">Back</string>
@@ -31,17 +31,17 @@
     <!-- Language -->
     <string name="language_title">Language</string>
     <string name="language_choose_title">Choose Language</string>
-    <string name="language_vi" translatable="false">Việt Nam</string>
-    <string name="language_es" translatable="false">Español</string>
-    <string name="language_hi" translatable="false">हिन्दी</string>
-    <string name="language_en" translatable="false">English</string>
-    <string name="language_pt" translatable="false">Português</string>
-    <string name="language_ja" translatable="false">日本語</string>
-    <string name="language_de" translatable="false">Deutsch</string>
-    <string name="language_ko" translatable="false">한국어</string>
-    <string name="language_fr" translatable="false">Français</string>
-    <string name="language_it" translatable="false">Italiano</string>
-    <string name="language_in" translatable="false">Indonesia</string>
+    <string name="language_vi">Vietnamese</string>
+    <string name="language_es">Spanish</string>
+    <string name="language_hi">Hindi</string>
+    <string name="language_en">English</string>
+    <string name="language_pt">Portuguese</string>
+    <string name="language_ja">Japanese</string>
+    <string name="language_de">German</string>
+    <string name="language_ko">Korean</string>
+    <string name="language_fr">French</string>
+    <string name="language_it">Italian</string>
+    <string name="language_in">Indonesian</string>
 
     <!-- Onboarding -->
     <string name="onboarding_1_title">Bright Flashlight</string>
@@ -66,7 +66,7 @@
 
     <!-- Home -->
     <string name="home_speed_label">Speed:</string>
-    <string name="home_speed_value" translatable="false">5s</string>
+    <string name="home_speed_value">5s</string>
     <string name="home_tagline">Light up anytime, anywhere.</string>
     <string name="home_led_label">Hero Section</string>
     <string name="home_led_title">LED</string>
@@ -153,11 +153,11 @@
     <string name="edge_run_none">None</string>
     <string name="edge_run_rotation">Rotation</string>
     <string name="edge_run_run">Run</string>
-    <string name="edge_run_r_run">R Run</string>
+    <string name="edge_run_r_run">Reverse Run</string>
     <string name="edge_run_crawler">Crawler</string>
-    <string name="edge_run_r_crawler">R Crawler</string>
+    <string name="edge_run_r_crawler">Reverse Crawler</string>
     <string name="edge_run_snake">Snake</string>
-    <string name="edge_run_r_snake">R Snake</string>
+    <string name="edge_run_r_snake">Reverse Snake</string>
     <string name="edge_border">Border</string>
     <string name="edge_top_radius">Top Radius</string>
     <string name="edge_bottom_radius">Bottom Radius</string>
@@ -208,11 +208,11 @@
     <string name="ft_close">Close</string>
     <string name="ft_cancel">Cancel</string>
     <string name="ft_apply">Apply</string>
-    <string name="ft_ad" translatable="false">AD</string>
-    <string name="ad_not_ready" translatable="false">Chưa có quảng cáo, thử lại sau</string>
-    <string name="splash_ad_notice" translatable="false">This action may contain advertising</string>
-    <string name="ad_loading" translatable="false">Loading ad…</string>
-    <string name="app_open_welcome_back" translatable="false">Welcome back</string>
+    <string name="ft_ad">AD</string>
+    <string name="ad_not_ready">No ad available. Please try again later.</string>
+    <string name="splash_ad_notice">This action may contain advertising</string>
+    <string name="ad_loading">Loading ad…</string>
+    <string name="app_open_welcome_back">Welcome back</string>
     <string name="ft_choose">Choose</string>
     <string name="ft_done">Done</string>
     <string name="ft_on">ON</string>
@@ -245,7 +245,7 @@
     <string name="screenlight_play">Turn on screen light</string>
 
     <!-- LED -->
-    <string name="led_text_default" translatable="false">HELLO WORLD</string>
+    <string name="led_text_default">HELLO WORLD</string>
     <string name="led_effects">Visual Effects</string>
     <string name="led_background">Background</string>
     <string name="led_fullscreen">Full screen</string>

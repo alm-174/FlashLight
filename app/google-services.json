@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "63263704129",
+    "project_id": "flashlight-40a57",
+    "storage_bucket": "flashlight-40a57.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:63263704129:android:359b5bd26a648490a8b2c0",
+        "android_client_info": {
+          "package_name": "com.example.flashlight"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsHFzrteXkn7ljjUm2DDHGFpIrua_JaqQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

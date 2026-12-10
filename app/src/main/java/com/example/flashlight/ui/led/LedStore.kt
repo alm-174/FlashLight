@@ -1,4 +1,4 @@
-package com.example.flashlight.ui.led
+    package com.example.flashlight.ui.led
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
@@ -18,7 +18,7 @@ enum class LedDirection { RIGHT, LEFT, DOWN, UP }
 enum class LedEffect { GLOW, BLINK, NEON, FADE }
 
 data class LedConfig(
-    val text: String = DEFAULT_TEXT,
+    val text: String = "",
     /** Cỡ chữ khi phát toàn màn hình (sp). Figma ghi "64px". */
     val fontSize: Int = 64,
     /** Thời gian chữ chạy hết 1 lượt qua màn hình (giây). Nhỏ = nhanh. */
@@ -31,7 +31,6 @@ data class LedConfig(
     val customColors: List<Int> = emptyList()
 ) {
     companion object {
-        const val DEFAULT_TEXT = "HELLO WORLD"
         const val DEFAULT_COLOR = 0xFFFFD54F.toInt()
         const val MIN_FONT = 16
         const val MAX_FONT = 160
@@ -46,7 +45,7 @@ class LedStore @Inject constructor(
 ) : PrefsStore<LedConfig>(dataStore) {
 
     override fun read(prefs: Preferences) = LedConfig(
-        text = prefs[TEXT] ?: LedConfig.DEFAULT_TEXT,
+        text = prefs[TEXT].orEmpty(),
         fontSize = prefs[FONT] ?: 64,
         speedSec = prefs[SPEED] ?: 5,
         color = prefs[COLOR] ?: LedConfig.DEFAULT_COLOR,

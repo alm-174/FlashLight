@@ -342,12 +342,15 @@
                     <TextView
                         android:id="@+id/btnExploreModes"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/home_small_button_height"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/home_small_button_height"
                         android:layout_marginTop="@dimen/home_inner_gap"
                         android:background="@drawable/bg_home_button_flash"
                         android:foreground="?attr/selectableItemBackground"
                         app:fontFamily="@font/pathway_extreme_medium"
                         android:gravity="center"
+                        android:maxLines="2"
+                        android:ellipsize="end"
                         android:text="@string/home_flash_action"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/home_text_caption" />
@@ -403,12 +406,15 @@
                     <TextView
                         android:id="@+id/btnSetUpAlerts"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/home_small_button_height"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/home_small_button_height"
                         android:layout_marginTop="@dimen/home_inner_gap"
                         android:background="@drawable/bg_home_button_alert"
                         android:foreground="?attr/selectableItemBackground"
                         app:fontFamily="@font/pathway_extreme_medium"
                         android:gravity="center"
+                        android:maxLines="2"
+                        android:ellipsize="end"
                         android:text="@string/home_alert_action"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/home_text_caption" />
@@ -472,6 +478,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             app:fontFamily="@font/pathway_extreme_semibold"
+                            android:maxLines="1"
+                            android:ellipsize="end"
                             android:text="@string/home_screenlight_title"
                             android:textColor="@color/text_primary"
                             android:textSize="@dimen/home_text_card_title" />
@@ -675,6 +683,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             app:fontFamily="@font/pathway_extreme_medium"
+                            android:maxLines="1"
+                            android:ellipsize="end"
                             android:text="@string/home_edge_title"
                             android:textColor="@color/text_primary"
                             android:textSize="@dimen/home_text_card_title" />

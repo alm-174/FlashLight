@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FlashLight</string>
 
     <!-- Common -->
     <string name="common_back">वापस</string>
@@ -106,16 +105,16 @@
     <!-- LED -->
     <string name="led_title">LED</string>
     <string name="led_text">टेक्स्ट</string>
-    <string name="led_default_text">HELLO WORLD</string>
+    <string name="led_default_text">नमस्ते दुनिया</string>
     <string name="led_font_size">फॉन्ट साइज़</string>
     <string name="led_font_size_value">%1$dpx</string>
     <string name="led_scroll_speed">स्क्रॉल स्पीड</string>
     <string name="led_direction">दिशा</string>
     <string name="led_visual_effects">विज़ुअल इफेक्ट्स</string>
-    <string name="led_effect_glow">Glow</string>
-    <string name="led_effect_blink">Blink</string>
-    <string name="led_effect_neon">Neon</string>
-    <string name="led_effect_fade">Fade</string>
+    <string name="led_effect_glow">चमक</string>
+    <string name="led_effect_blink">टिमटिमाना</string>
+    <string name="led_effect_neon">नियॉन</string>
+    <string name="led_effect_fade">धीरे फीका</string>
     <string name="led_add_background_cd">बैकग्राउंड इमेज जोड़ें</string>
 
     <!-- Flash Alert -->
@@ -138,13 +137,13 @@
     <string name="edge_style_commerce">कॉमर्स</string>
     <string name="edge_run_style">रन स्टाइल</string>
     <string name="edge_run_none">कोई नहीं</string>
-    <string name="edge_run_rotation">रोटेशन</string>
-    <string name="edge_run_run">Run</string>
-    <string name="edge_run_r_run">R Run</string>
-    <string name="edge_run_crawler">Crawler</string>
-    <string name="edge_run_r_crawler">R Crawler</string>
-    <string name="edge_run_snake">Snake</string>
-    <string name="edge_run_r_snake">R Snake</string>
+    <string name="edge_run_rotation">घुमाव</string>
+    <string name="edge_run_run">चलना</string>
+    <string name="edge_run_r_run">उल्टा चलना</string>
+    <string name="edge_run_crawler">रेंगना</string>
+    <string name="edge_run_r_crawler">उल्टा रेंगना</string>
+    <string name="edge_run_snake">साँप</string>
+    <string name="edge_run_r_snake">उल्टा साँप</string>
     <string name="edge_border">बॉर्डर</string>
     <string name="edge_top_radius">टॉप रेडियस</string>
     <string name="edge_bottom_radius">बॉटम रेडियस</string>
@@ -184,4 +183,22 @@
     <string name="rate_4_message">हमें खुशी है कि आप ऐप का आनंद ले रहे हैं! पब्लिक रिव्यू हमें आगे बढ़ने में मदद करते हैं।</string>
     <string name="rate_5_title">बहुत बढ़िया! आपने हमारा दिन बना दिया!</string>
     <string name="rate_5_message">आपकी संतुष्टि हमारी सारी मेहनत को सार्थक बनाती है।</string>
+    <string name="ft_ad">विज्ञापन</string>
+    <string name="ad_not_ready">विज्ञापन उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
+    <string name="splash_ad_notice">इस कार्रवाई में विज्ञापन दिख सकता है</string>
+    <string name="ad_loading">विज्ञापन लोड हो रहा है…</string>
+    <string name="app_open_welcome_back">वापसी पर स्वागत है</string>
+    <string name="led_text_default">नमस्ते दुनिया</string>
+    <string name="home_speed_value">5 सेकंड</string>
+    <string name="language_vi">वियतनामी</string>
+    <string name="language_es">स्पेनिश</string>
+    <string name="language_hi">हिन्दी</string>
+    <string name="language_en">अंग्रेज़ी</string>
+    <string name="language_pt">पुर्तगाली</string>
+    <string name="language_ja">जापानी</string>
+    <string name="language_de">जर्मन</string>
+    <string name="language_ko">कोरियाई</string>
+    <string name="language_fr">फ़्रेंच</string>
+    <string name="language_it">इतालवी</string>
+    <string name="language_in">इंडोनेशियाई</string>
 </resources>

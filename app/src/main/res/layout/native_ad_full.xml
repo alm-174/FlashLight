@@ -25,7 +25,7 @@
                 android:layout_height="28dp"
                 android:background="@drawable/bg_native_skeleton"
                 android:gravity="center"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/black"
                 android:textSize="12sp" />
 
             <ImageView

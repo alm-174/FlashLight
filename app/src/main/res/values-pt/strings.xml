@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FlashLight</string>
 
     <!-- Common -->
     <string name="common_back">Voltar</string>
@@ -139,12 +138,12 @@
     <string name="edge_run_style">Estilo de Movimento</string>
     <string name="edge_run_none">Nenhum</string>
     <string name="edge_run_rotation">Rotação</string>
-    <string name="edge_run_run">Corrida</string>
-    <string name="edge_run_r_run">Corrida R</string>
-    <string name="edge_run_crawler">Rastreador</string>
-    <string name="edge_run_r_crawler">Rastreador R</string>
+    <string name="edge_run_run">Movimento</string>
+    <string name="edge_run_r_run">Movimento inverso</string>
+    <string name="edge_run_crawler">Rastejar</string>
+    <string name="edge_run_r_crawler">Rastejar inverso</string>
     <string name="edge_run_snake">Cobra</string>
-    <string name="edge_run_r_snake">Cobra R</string>
+    <string name="edge_run_r_snake">Cobra inversa</string>
     <string name="edge_border">Borda</string>
     <string name="edge_top_radius">Raio Superior</string>
     <string name="edge_bottom_radius">Raio Inferior</string>
@@ -184,4 +183,22 @@
     <string name="rate_4_message">Ficamos felizes que você esteja gostando do app! Avaliações públicas nos ajudam a crescer.</string>
     <string name="rate_5_title">Incrível! Você fez nosso dia!</string>
     <string name="rate_5_message">Sua satisfação torna todo o nosso trabalho duro gratificante.</string>
+    <string name="ft_ad">Anúncio</string>
+    <string name="ad_not_ready">Nenhum anúncio disponível. Tente novamente mais tarde.</string>
+    <string name="splash_ad_notice">Esta ação pode exibir publicidade</string>
+    <string name="ad_loading">Carregando anúncio…</string>
+    <string name="app_open_welcome_back">Boas-vindas de volta</string>
+    <string name="led_text_default">OLÁ MUNDO</string>
+    <string name="home_speed_value">5 s</string>
+    <string name="language_vi">Vietnamita</string>
+    <string name="language_es">Espanhol</string>
+    <string name="language_hi">Hindi</string>
+    <string name="language_en">Inglês</string>
+    <string name="language_pt">Português</string>
+    <string name="language_ja">Japonês</string>
+    <string name="language_de">Alemão</string>
+    <string name="language_ko">Coreano</string>
+    <string name="language_fr">Francês</string>
+    <string name="language_it">Italiano</string>
+    <string name="language_in">Indonésio</string>
 </resources>

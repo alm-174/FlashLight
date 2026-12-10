@@ -1,5 +1,6 @@
 package com.example.flashlight.core.ads
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
@@ -13,6 +14,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.example.flashlight.R
 import com.example.flashlight.ui.ads.NativeFullActivity
 import com.example.flashlight.ui.splash.SplashActivity
+import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -41,17 +43,34 @@ object AppOpenManager : Application.ActivityLifecycleCallbacks, DefaultLifecycle
 
 
 
+    @SuppressLint("MissingInflatedId")
     private fun showCover(activity: Activity) {
+        hideCover()
+
         val root = activity.window.decorView as? ViewGroup ?: return
-        val cover = activity.layoutInflater.inflate(R.layout.view_app_open_cover, root, false)
+        val cover = activity.layoutInflater.inflate(
+            R.layout.view_app_open_cover,
+            root,
+            false
+        )
+
         root.addView(cover)
         coverView = WeakReference(cover)
+
+        cover.findViewById<ShimmerFrameLayout>(R.id.appOpenShimmer)
+            .startShimmer()
     }
 
     private fun hideCover() {
-        val cover = coverView?.get() ?: return
-        (cover.parent as? ViewGroup)?.removeView(cover)
+        val cover = coverView?.get()
         coverView = null
+
+        if (cover != null) {
+            cover.findViewById<ShimmerFrameLayout>(R.id.appOpenShimmer)
+                .stopShimmer()
+
+            (cover.parent as? ViewGroup)?.removeView(cover)
+        }
     }
 
     private val excludedActivities: Set<Class<out Activity>> = setOf(
@@ -71,7 +90,7 @@ object AppOpenManager : Application.ActivityLifecycleCallbacks, DefaultLifecycle
 
     fun preload() {
         if (!::app.isInitialized) return
-        if (!AdsManager.canRequest(app)) return
+        if (!AdsManager.canRequest(app, placement)) return
         if (isLoading || isFresh()) return
         isLoading = true
 
@@ -116,7 +135,7 @@ object AppOpenManager : Application.ActivityLifecycleCallbacks, DefaultLifecycle
 
     private fun showIfAvailable(activity: Activity) {
         val skipReason = when {
-            !AdsManager.canRequest(activity) -> "ads đang tắt"
+            !AdsManager.canRequest(activity, placement) -> "placement ${placement.key} đang tắt"
             activity.isFinishing || activity.isDestroyed -> "activity đang đóng"
             activity::class.java in excludedActivities -> "màn ${activity::class.java.simpleName} bị loại trừ"
             AdsManager.isFullscreenShowing -> "đang có quảng cáo toàn màn khác"

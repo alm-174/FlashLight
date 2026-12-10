@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FlashLight</string>
 
     <!-- Common -->
     <string name="common_back">戻る</string>
@@ -106,14 +105,14 @@
     <!-- LED -->
     <string name="led_title">LED</string>
     <string name="led_text">テキスト</string>
-    <string name="led_default_text">HELLO WORLD</string>
+    <string name="led_default_text">こんにちは世界</string>
     <string name="led_font_size">フォントサイズ</string>
     <string name="led_font_size_value">%1$dpx</string>
     <string name="led_scroll_speed">スクロール速度</string>
     <string name="led_direction">方向</string>
     <string name="led_visual_effects">ビジュアルエフェクト</string>
-    <string name="led_effect_glow">グロー</string>
-    <string name="led_effect_blink">ブリンク</string>
+    <string name="led_effect_glow">発光</string>
+    <string name="led_effect_blink">点滅</string>
     <string name="led_effect_neon">ネオン</string>
     <string name="led_effect_fade">フェード</string>
     <string name="led_add_background_cd">背景画像を追加</string>
@@ -139,12 +138,12 @@
     <string name="edge_run_style">ランスタイル</string>
     <string name="edge_run_none">なし</string>
     <string name="edge_run_rotation">回転</string>
-    <string name="edge_run_run">ラン</string>
-    <string name="edge_run_r_run">Rラン</string>
-    <string name="edge_run_crawler">クローラー</string>
-    <string name="edge_run_r_crawler">Rクローラー</string>
-    <string name="edge_run_snake">スネーク</string>
-    <string name="edge_run_r_snake">Rスネーク</string>
+    <string name="edge_run_run">流れる</string>
+    <string name="edge_run_r_run">逆に流れる</string>
+    <string name="edge_run_crawler">這う</string>
+    <string name="edge_run_r_crawler">逆に這う</string>
+    <string name="edge_run_snake">蛇</string>
+    <string name="edge_run_r_snake">逆向きの蛇</string>
     <string name="edge_border">ボーダー</string>
     <string name="edge_top_radius">上の角の丸み</string>
     <string name="edge_bottom_radius">下の角の丸み</string>
@@ -184,4 +183,22 @@
     <string name="rate_4_message">アプリを楽しんでいただけて嬉しいです! 公開レビューは成長の助けになります。</string>
     <string name="rate_5_title">すごい! 最高の一日になりました!</string>
     <string name="rate_5_message">あなたの満足が私たちの努力すべての価値です。</string>
+    <string name="ft_ad">広告</string>
+    <string name="ad_not_ready">広告がありません。後でもう一度お試しください</string>
+    <string name="splash_ad_notice">この操作では広告が表示される場合があります</string>
+    <string name="ad_loading">広告を読み込み中…</string>
+    <string name="app_open_welcome_back">おかえりなさい</string>
+    <string name="led_text_default">こんにちは世界</string>
+    <string name="home_speed_value">5秒</string>
+    <string name="language_vi">ベトナム語</string>
+    <string name="language_es">スペイン語</string>
+    <string name="language_hi">ヒンディー語</string>
+    <string name="language_en">英語</string>
+    <string name="language_pt">ポルトガル語</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_de">ドイツ語</string>
+    <string name="language_ko">韓国語</string>
+    <string name="language_fr">フランス語</string>
+    <string name="language_it">イタリア語</string>
+    <string name="language_in">インドネシア語</string>
 </resources>

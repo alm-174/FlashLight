@@ -13,15 +13,22 @@ object AdConfig {
     const val KEY_NATIVE_FULL_CLOSE_SEC = "native_full_close_delay_sec"
 
     // ===== Giá trị mặc định = cột "Default Value" trong sheet =====
-    private val DEFAULTS: Map<String, Any> = mapOf(
-        KEY_CONFIG_ADS to true,
-        KEY_INTERVAL_INTER to 30_000L,
-        KEY_SPLASH_TIMEOUT_MS to 25_000L,
-        KEY_COLLAPSE_RELOAD_SEC to 15L,
-        KEY_NATIVE_FULL_CLOSE_SEC to 3L,
-    )
+
+    fun enabledKey(placement: AdPlacement): String = placement.key
+    private val DEFAULTS: Map<String, Any> = buildMap {
+        put(KEY_CONFIG_ADS, true)                 // TRUE = bật full ads
+        put(KEY_INTERVAL_INTER, 30_000L)          // 30s giữa 2 lần inter
+        put(KEY_SPLASH_TIMEOUT_MS, 25_000L)
+        put(KEY_COLLAPSE_RELOAD_SEC, 15L)
+        put(KEY_NATIVE_FULL_CLOSE_SEC, 3L)
+        // Mỗi placement 1 cờ bật/tắt, mặc định ON theo sheet
+        AdPlacement.entries.forEach { put(enabledKey(it), true) }
+    }
 
     private val values = DEFAULTS.toMutableMap()
+
+    fun isPlacementEnabled(placement: AdPlacement): Boolean =
+        values[enabledKey(placement)] as? Boolean ?: true
 
     // ===== Bên ngoài chỉ ĐỌC qua các thuộc tính này =====
     val adsEnabled: Boolean get() = values[KEY_CONFIG_ADS] as Boolean

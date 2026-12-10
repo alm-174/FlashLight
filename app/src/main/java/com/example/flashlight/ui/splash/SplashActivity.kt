@@ -44,6 +44,9 @@ class SplashActivity : AppCompatActivity() {
     /** Thời điểm mở Splash, để đảm bảo hiện tối thiểu MIN_DURATION_MS */
     private val startedAt = SystemClock.elapsedRealtime()
 
+    /** Đọc sẵn bước onboarding trong lúc quảng cáo chạy, để không phải chờ DataStore sau khi inter đóng */
+    private var preloadedStep: OnboardingStep? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -63,6 +66,7 @@ class SplashActivity : AppCompatActivity() {
         // (2) Tạo giao diện TRƯỚC khi đụng tới binding
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        lifecycleScope.launch { preloadedStep = settingsRepository.onboardingStep.first() }
         applyBottomInsetToBanner()
         fadeInBackground()
 
@@ -101,7 +105,7 @@ class SplashActivity : AppCompatActivity() {
     /** Chạy đúng 1 lần, sau khi quảng cáo Splash kết thúc (hiện xong / lỗi / timeout) */
     private fun navigateNext(interShown: Boolean) {
         lifecycleScope.launch {
-            val step = settingsRepository.onboardingStep.first()
+            val step = preloadedStep ?: settingsRepository.onboardingStep.first()
 
             // Đảm bảo Splash hiện tối thiểu MIN_DURATION_MS
             val elapsed = SystemClock.elapsedRealtime() - startedAt
@@ -109,10 +113,14 @@ class SplashActivity : AppCompatActivity() {
 
             // Chỉ chuyển màn khi Activity đang hiển thị (người dùng ra nền thì đợi họ quay lại)
             withStarted {
-                startActivity(intentFor(step))
+                val intents = mutableListOf(intentFor(step))
                 if (interShown) {
-                    NativeFullActivity.startIfReady(this@SplashActivity, AdPlacement.NATIVE_FULL_SPLASH)
+                    NativeFullActivity.intentIfReady(this@SplashActivity, AdPlacement.NATIVE_FULL_SPLASH)
+                        ?.let { intents.add(it) }
                 }
+                startActivities(intents.toTypedArray())
+                @Suppress("DEPRECATION")
+                overridePendingTransition(0, 0)
                 finish()
             }
         }

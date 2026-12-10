@@ -1,6 +1,7 @@
 package com.example.flashlight.ui.ads
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -105,6 +106,13 @@ class NativeFullActivity : AppCompatActivity() {
                 Intent(activity, NativeFullActivity::class.java)
                     .putExtra(EXTRA_PLACEMENT, placement.name)
             )
+        }
+
+        /** Trả Intent nếu kho đã có quảng cáo, null nếu chưa (để gộp vào startActivities) */
+        fun intentIfReady(context: Context, placement: AdPlacement): Intent? {
+            if (!AdsManager.hasNative(placement)) return null
+            return Intent(context, NativeFullActivity::class.java)
+                .putExtra(EXTRA_PLACEMENT, placement.name)
         }
     }
 }

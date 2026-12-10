@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FlashLight</string>
 
     <!-- Common -->
     <string name="common_back">Zurück</string>
@@ -106,7 +105,7 @@
     <!-- LED -->
     <string name="led_title">LED</string>
     <string name="led_text">Text</string>
-    <string name="led_default_text">HELLO WORLD</string>
+    <string name="led_default_text">HALLO WELT</string>
     <string name="led_font_size">Schriftgröße</string>
     <string name="led_font_size_value">%1$dpx</string>
     <string name="led_scroll_speed">Lauftext-Geschwindigkeit</string>
@@ -137,14 +136,14 @@
     <string name="edge_style_arrow">Pfeil</string>
     <string name="edge_style_commerce">Handel</string>
     <string name="edge_run_style">Laufstil</string>
-    <string name="edge_run_none">Kein</string>
-    <string name="edge_run_rotation">Rotation</string>
-    <string name="edge_run_run">Run</string>
-    <string name="edge_run_r_run">R Run</string>
-    <string name="edge_run_crawler">Crawler</string>
-    <string name="edge_run_r_crawler">R Crawler</string>
-    <string name="edge_run_snake">Snake</string>
-    <string name="edge_run_r_snake">R Snake</string>
+    <string name="edge_run_none">Keine</string>
+    <string name="edge_run_rotation">Drehung</string>
+    <string name="edge_run_run">Laufen</string>
+    <string name="edge_run_r_run">Rückwärts laufen</string>
+    <string name="edge_run_crawler">Kriechen</string>
+    <string name="edge_run_r_crawler">Rückwärts kriechen</string>
+    <string name="edge_run_snake">Schlange</string>
+    <string name="edge_run_r_snake">Schlange rückwärts</string>
     <string name="edge_border">Rand</string>
     <string name="edge_top_radius">Radius oben</string>
     <string name="edge_bottom_radius">Radius unten</string>
@@ -184,4 +183,22 @@
     <string name="rate_4_message">Schön, dass dir die App gefällt! Öffentliche Bewertungen helfen uns zu wachsen.</string>
     <string name="rate_5_title">Super! Du hast unseren Tag gerettet!</string>
     <string name="rate_5_message">Deine Zufriedenheit macht unsere ganze harte Arbeit wertvoll.</string>
+    <string name="ft_ad">Anzeige</string>
+    <string name="ad_not_ready">Keine Werbung verfügbar. Bitte später erneut versuchen.</string>
+    <string name="splash_ad_notice">Diese Aktion kann Werbung enthalten</string>
+    <string name="ad_loading">Werbung wird geladen…</string>
+    <string name="app_open_welcome_back">Willkommen zurück</string>
+    <string name="led_text_default">HALLO WELT</string>
+    <string name="home_speed_value">5 s</string>
+    <string name="language_vi">Vietnamesisch</string>
+    <string name="language_es">Spanisch</string>
+    <string name="language_hi">Hindi</string>
+    <string name="language_en">Englisch</string>
+    <string name="language_pt">Portugiesisch</string>
+    <string name="language_ja">Japanisch</string>
+    <string name="language_de">Deutsch</string>
+    <string name="language_ko">Koreanisch</string>
+    <string name="language_fr">Französisch</string>
+    <string name="language_it">Italienisch</string>
+    <string name="language_in">Indonesisch</string>
 </resources>

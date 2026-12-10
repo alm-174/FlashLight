@@ -50,15 +50,7 @@ class LanguageActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarsPadding()
 
-        // Activity tạo lại (xoay màn) sau khi đã chọn: dựng lại đúng quảng cáo của trạng thái "đã chọn"
-        if (viewModel.hasReloadedAd) {
-            AdsManager.loadNative(
-                this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE_SELECT_2F,
-                fallback = AdPlacement.NATIVE_LANGUAGE_SELECT
-            )
-        } else {
-            AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE)
-        }
+        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE)
 
         if (!fromSettings) {
             AdsManager.preloadNative(
@@ -117,14 +109,6 @@ class LanguageActivity : AppCompatActivity() {
         val adapter = LanguageAdapter(languages) { option ->
             viewModel.selectLanguage(option.code)
 
-            if (viewModel.consumeAdReload()) {
-                AdsManager.reloadNative(
-                    activity = this,
-                    container = binding.nativeContainer,
-                    placement = AdPlacement.NATIVE_LANGUAGE_SELECT_2F,
-                    fallback = AdPlacement.NATIVE_LANGUAGE_SELECT
-                )
-            }
         }
         binding.rvLanguages.layoutManager = LinearLayoutManager(this)
         if (binding.rvLanguages.itemDecorationCount == 0) {

@@ -277,17 +277,26 @@
 
                     <TextView
                         android:id="@+id/chipGlow"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="8dp"
                         style="@style/Ft.Chip"
                         android:text="@string/led_effect_glow" />
 
                     <TextView
                         android:id="@+id/chipBlink"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="8dp"
                         style="@style/Ft.Chip"
                         android:layout_marginStart="8dp"
                         android:text="@string/led_effect_blink" />
 
                     <TextView
                         android:id="@+id/chipNeon"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="8dp"
                         style="@style/Ft.Chip"
                         android:layout_marginStart="8dp"
                         android:text="@string/led_effect_neon" />

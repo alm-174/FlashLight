@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FlashLight</string>
 
     <!-- Common -->
     <string name="common_back">Indietro</string>
@@ -106,13 +105,13 @@
     <!-- LED -->
     <string name="led_title">LED</string>
     <string name="led_text">Testo</string>
-    <string name="led_default_text">HELLO WORLD</string>
+    <string name="led_default_text">CIAO MONDO</string>
     <string name="led_font_size">Dimensione carattere</string>
     <string name="led_font_size_value">%1$dpx</string>
     <string name="led_scroll_speed">Velocità di scorrimento</string>
     <string name="led_direction">Direzione</string>
     <string name="led_visual_effects">Effetti visivi</string>
-    <string name="led_effect_glow">Luminescenza</string>
+    <string name="led_effect_glow">Bagliore</string>
     <string name="led_effect_blink">Lampeggio</string>
     <string name="led_effect_neon">Neon</string>
     <string name="led_effect_fade">Dissolvenza</string>
@@ -140,11 +139,11 @@
     <string name="edge_run_none">Nessuno</string>
     <string name="edge_run_rotation">Rotazione</string>
     <string name="edge_run_run">Scorrimento</string>
-    <string name="edge_run_r_run">Scorrimento R</string>
-    <string name="edge_run_crawler">Crawler</string>
-    <string name="edge_run_r_crawler">R Crawler</string>
-    <string name="edge_run_snake">Snake</string>
-    <string name="edge_run_r_snake">R Snake</string>
+    <string name="edge_run_r_run">Scorrimento inverso</string>
+    <string name="edge_run_crawler">Strisciamento</string>
+    <string name="edge_run_r_crawler">Strisciamento inverso</string>
+    <string name="edge_run_snake">Serpente</string>
+    <string name="edge_run_r_snake">Serpente inverso</string>
     <string name="edge_border">Bordo</string>
     <string name="edge_top_radius">Raggio superiore</string>
     <string name="edge_bottom_radius">Raggio inferiore</string>
@@ -184,4 +183,22 @@
     <string name="rate_4_message">Siamo felici che tu stia apprezzando l\'app! Le recensioni pubbliche ci aiutano a crescere.</string>
     <string name="rate_5_title">Fantastico! Ci hai reso felici!</string>
     <string name="rate_5_message">La tua soddisfazione rende utile tutto il nostro lavoro.</string>
+    <string name="ft_ad">Annuncio</string>
+    <string name="ad_not_ready">Nessun annuncio disponibile. Riprova più tardi.</string>
+    <string name="splash_ad_notice">Questa azione può mostrare pubblicità</string>
+    <string name="ad_loading">Caricamento annuncio…</string>
+    <string name="app_open_welcome_back">Bentornato</string>
+    <string name="led_text_default">CIAO MONDO</string>
+    <string name="home_speed_value">5 s</string>
+    <string name="language_vi">Vietnamita</string>
+    <string name="language_es">Spagnolo</string>
+    <string name="language_hi">Hindi</string>
+    <string name="language_en">Inglese</string>
+    <string name="language_pt">Portoghese</string>
+    <string name="language_ja">Giapponese</string>
+    <string name="language_de">Tedesco</string>
+    <string name="language_ko">Coreano</string>
+    <string name="language_fr">Francese</string>
+    <string name="language_it">Italiano</string>
+    <string name="language_in">Indonesiano</string>
 </resources>

@@ -57,10 +57,10 @@ class OnboardingActivity : AppCompatActivity() {
 
         pages = buildPages()
 
+        updateForPage(0)
         setupViewPager()
         setupButtons()
         setupBackNavigation()
-        updateForPage(0)
 
         observeInternet(networkMonitor)
     }
@@ -142,8 +142,8 @@ class OnboardingActivity : AppCompatActivity() {
                 activity = this,
                 container = container,
                 placement = placement,
-                layoutRes = R.layout.native_ad_collapse,
-                loadingRes = R.layout.native_loading_collapse,
+                layoutRes = R.layout.native_ad_medium,
+                loadingRes = R.layout.native_loading_medium,
                 fallback = fallback,
             )
         }
@@ -195,25 +195,35 @@ class OnboardingActivity : AppCompatActivity() {
     // ---------- Chấm tròn: chỉ tính 4 trang nội dung ----------
 
     private fun setupDots(selectedIndex: Int) {
-        binding.layoutDots.removeAllViews()
         val heightPx = resources.getDimensionPixelSize(R.dimen.onboarding_dot_height)
         val marginPx = resources.getDimensionPixelSize(R.dimen.onboarding_dot_margin)
         val activeWidthPx = resources.getDimensionPixelSize(R.dimen.onboarding_dot_width_active)
         val inactiveWidthPx = resources.getDimensionPixelSize(R.dimen.onboarding_dot_width_inactive)
 
-        contentPages.indices.forEach { index ->
-            val isSelected = index == selectedIndex
-            val widthPx = if (isSelected) activeWidthPx else inactiveWidthPx
-            val dot = View(this).apply {
-                layoutParams = LinearLayout.LayoutParams(widthPx, heightPx).apply {
-                    marginEnd = marginPx
-                }
-                background = ContextCompat.getDrawable(
-                    context,
-                    if (isSelected) R.drawable.bg_dot_active else R.drawable.bg_dot_inactive
+        // Tạo các chấm một lần trước khi ViewPager bố trí trang đầu.
+        if (binding.layoutDots.childCount == 0) {
+            contentPages.indices.forEach { index ->
+                val widthPx = if (index == selectedIndex) activeWidthPx else inactiveWidthPx
+                binding.layoutDots.addView(
+                    View(this),
+                    LinearLayout.LayoutParams(widthPx, heightPx).apply {
+                        marginEnd = marginPx
+                    }
                 )
             }
-            binding.layoutDots.addView(dot)
+        }
+
+        contentPages.indices.forEach { index ->
+            val dot = binding.layoutDots.getChildAt(index)
+            val isSelected = index == selectedIndex
+            val widthPx = if (isSelected) activeWidthPx else inactiveWidthPx
+            if (dot.layoutParams.width != widthPx) {
+                dot.layoutParams = dot.layoutParams.apply { width = widthPx }
+            }
+            dot.background = ContextCompat.getDrawable(
+                this,
+                if (isSelected) R.drawable.bg_dot_active else R.drawable.bg_dot_inactive
+            )
         }
     }
 

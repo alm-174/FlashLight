@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
@@ -52,7 +53,7 @@ class LedPlayActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val config = store.current()
             binding.marquee.apply {
-                text = config.text.ifBlank { LedConfig.DEFAULT_TEXT }
+                text = config.text.ifBlank { getString(R.string.led_text_default) }
                 textColor = config.color
                 direction = config.direction
                 effect = config.effect

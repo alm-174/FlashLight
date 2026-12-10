@@ -32,7 +32,8 @@ object AdsManager {
     private const val TAG = "Ads"
     private const val AD_EXPIRE_MS = 60 * 60 * 1000L
 
-    fun canRequest(context: Context): Boolean = AdConfig.adsEnabled
+    fun canRequest(context: Context, placement: AdPlacement): Boolean =
+        AdConfig.adsEnabled && AdConfig.isPlacementEnabled(placement)
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -102,7 +103,7 @@ object AdsManager {
 
 
     fun loadBanner(activity: ComponentActivity, container: FrameLayout, placement: AdPlacement) {
-        if(!canRequest(activity)){
+        if(!canRequest(activity, placement)){
             container.visibility = View.GONE
             return
         }
@@ -156,7 +157,7 @@ object AdsManager {
 
 
     fun preloadInter(context: Context, placement: AdPlacement) {
-        if (!canRequest(context)) return
+        if (!canRequest(context, placement)) return
         if (placement in interLoading) return
         if (isInterFresh(placement)) return
 
@@ -193,7 +194,7 @@ object AdsManager {
 
         val now = SystemClock.elapsedRealtime()
         val skipReason = when {
-            !canRequest(activity) -> "ads đang tắt"
+            !canRequest(activity, placement) -> "placement ${placement.key} đang tắt"
             activity.isFinishing || activity.isDestroyed -> "activity đang đóng"
             !resumed -> "activity chưa RESUMED"
             !isInterFresh(placement) -> "chưa load hoặc hết hạn"
@@ -245,7 +246,7 @@ object AdsManager {
     fun isRewardedReady(placement: AdPlacement): Boolean = rewardAds[placement] != null
 
     fun preloadRewarded(context: Context, placement: AdPlacement) {
-        if (!canRequest(context)) return
+        if (!canRequest(context, placement)) return
         if (placement in rewardLoading) return
         if (rewardAds[placement] != null) return
         rewardLoading += placement
@@ -280,7 +281,7 @@ object AdsManager {
         if (isFullscreenShowing) return
 
         val ad = rewardAds[placement]
-        if (ad == null || !canRequest(activity) || activity.isFinishing || activity.isDestroyed) {
+        if (ad == null || !canRequest(activity, placement) || activity.isFinishing || activity.isDestroyed) {
             onUnavailable()
             preloadRewarded(activity, placement)
             return
@@ -320,7 +321,11 @@ object AdsManager {
         @LayoutRes loadingRes: Int = R.layout.native_loading_medium,
         fallback: AdPlacement? = null,
     ) {
-        if (!canRequest(activity)) {
+        if (fallback != null && !AdConfig.isPlacementEnabled(placement)) {
+            loadNative(activity, container, fallback, layoutRes, loadingRes, fallback = null)
+            return
+        }
+        if (!canRequest(activity, placement)) {
             container.removeAllViews()
             container.visibility = View.GONE
             return
@@ -402,7 +407,7 @@ object AdsManager {
         @LayoutRes layoutRes: Int = R.layout.native_ad_collapse,
         @LayoutRes loadingRes: Int = R.layout.native_loading_collapse,
     ) {
-        if (!canRequest(activity)) {
+        if (!canRequest(activity, placement)) {
             slot.removeAllViews()
             wrapper.visibility = View.GONE
             return
@@ -448,7 +453,7 @@ object AdsManager {
     }
 
     fun preloadNative(context: Context, placement: AdPlacement) {
-        if (!canRequest(context)) return
+        if (!canRequest(context, placement)) return
         if (placement in nativeLoading || nativeCache[placement] != null) return
         nativeLoading += placement
 
@@ -489,7 +494,7 @@ object AdsManager {
         timeoutMs: Long,
         next: (shown: Boolean) -> Unit,
     ) {
-        if (!canRequest(activity)) { next(false); return }
+        if (!canRequest(activity, placement)) { next(false); return }
 
         var done = false
         fun finish(shown: Boolean) {

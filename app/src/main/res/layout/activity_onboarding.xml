@@ -70,7 +70,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="top">
 
-            <include layout="@layout/native_loading_collapse" />
+            <include layout="@layout/native_loading_medium" />
         </FrameLayout>
 
         <FrameLayout
@@ -80,7 +80,7 @@
             android:layout_gravity="top"
             android:visibility="gone">
 
-            <include layout="@layout/native_loading_collapse" />
+            <include layout="@layout/native_loading_medium" />
         </FrameLayout>
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

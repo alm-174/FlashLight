@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FlashLight</string>
 
     <!-- Common -->
     <string name="common_back">Retour</string>
@@ -106,7 +105,7 @@
     <!-- LED -->
     <string name="led_title">LED</string>
     <string name="led_text">Texte</string>
-    <string name="led_default_text">HELLO WORLD</string>
+    <string name="led_default_text">BONJOUR LE MONDE</string>
     <string name="led_font_size">Taille de police</string>
     <string name="led_font_size_value">%1$dpx</string>
     <string name="led_scroll_speed">Vitesse de défilement</string>
@@ -139,12 +138,12 @@
     <string name="edge_run_style">Style de défilement</string>
     <string name="edge_run_none">Aucun</string>
     <string name="edge_run_rotation">Rotation</string>
-    <string name="edge_run_run">Run</string>
-    <string name="edge_run_r_run">R Run</string>
-    <string name="edge_run_crawler">Crawler</string>
-    <string name="edge_run_r_crawler">R Crawler</string>
-    <string name="edge_run_snake">Snake</string>
-    <string name="edge_run_r_snake">R Snake</string>
+    <string name="edge_run_run">Défilement</string>
+    <string name="edge_run_r_run">Défilement inverse</string>
+    <string name="edge_run_crawler">Rampement</string>
+    <string name="edge_run_r_crawler">Rampement inverse</string>
+    <string name="edge_run_snake">Serpent</string>
+    <string name="edge_run_r_snake">Serpent inversé</string>
     <string name="edge_border">Bordure</string>
     <string name="edge_top_radius">Rayon supérieur</string>
     <string name="edge_bottom_radius">Rayon inférieur</string>
@@ -184,4 +183,22 @@
     <string name="rate_4_message">Ravis que l\'app vous plaise ! Les avis publics nous aident à grandir.</string>
     <string name="rate_5_title">Génial ! Vous avez fait notre journée !</string>
     <string name="rate_5_message">Votre satisfaction rend tout notre travail utile.</string>
+    <string name="ft_ad">Pub</string>
+    <string name="ad_not_ready">Aucune publicité disponible. Réessayez plus tard.</string>
+    <string name="splash_ad_notice">Cette action peut afficher une publicité</string>
+    <string name="ad_loading">Chargement de la publicité…</string>
+    <string name="app_open_welcome_back">Bon retour</string>
+    <string name="led_text_default">BONJOUR LE MONDE</string>
+    <string name="home_speed_value">5 s</string>
+    <string name="language_vi">Vietnamien</string>
+    <string name="language_es">Espagnol</string>
+    <string name="language_hi">Hindi</string>
+    <string name="language_en">Anglais</string>
+    <string name="language_pt">Portugais</string>
+    <string name="language_ja">Japonais</string>
+    <string name="language_de">Allemand</string>
+    <string name="language_ko">Coréen</string>
+    <string name="language_fr">Français</string>
+    <string name="language_it">Italien</string>
+    <string name="language_in">Indonésien</string>
 </resources>

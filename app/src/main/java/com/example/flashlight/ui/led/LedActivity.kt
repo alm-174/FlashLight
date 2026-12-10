@@ -109,7 +109,7 @@ class LedActivity : AppCompatActivity() {
         // Chữ trong ô nhập chỉ gán 1 lần lúc mở màn (gán lại mỗi lần lưu sẽ làm nhảy con trỏ khi đang gõ)
         // (Xoay máy: EditText tự khôi phục chữ đang gõ nên chỉ gán khi mở màn lần đầu)
         if (savedInstanceState == null) {
-            lifecycleScope.launch { binding.etText.setText(viewModel.savedText()) }
+            lifecycleScope.launch { binding.etText.setText(viewModel.savedText().ifBlank { getString(R.string.led_text_default) }) }
         }
 
         lifecycleScope.launch {
@@ -125,7 +125,7 @@ class LedActivity : AppCompatActivity() {
     private fun setupInputs() {
         binding.etText.doAfterTextChanged { editable ->
             val text = editable?.toString().orEmpty()
-            binding.previewMarquee.text = text.ifBlank { LedConfig.DEFAULT_TEXT }
+            binding.previewMarquee.text = text.ifBlank { getString(R.string.led_text_default) }
             viewModel.onTextChanged(text)
         }
 
@@ -161,7 +161,9 @@ class LedActivity : AppCompatActivity() {
     private fun render(config: LedConfig, backgrounds: List<String>) {
         // Xem trước: cỡ chữ thu nhỏ một nửa cho vừa khung 192dp
         binding.previewMarquee.apply {
-            if (binding.etText.text.isNullOrBlank()) text = config.text
+            if (binding.etText.text.isNullOrBlank()) {
+                text = config.text.ifBlank { getString(R.string.led_text_default) }
+            }
             textColor = config.color
             direction = config.direction
             effect = config.effect

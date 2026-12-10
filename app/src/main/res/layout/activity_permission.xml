@@ -57,9 +57,11 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnContinue"
+        android:maxLines="2"
+        android:ellipsize="end"
         style="@style/Widget.App.Button.Filled"
         android:layout_width="0dp"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
         android:enabled="false"
         android:insetTop="0dp"
         android:insetBottom="0dp"

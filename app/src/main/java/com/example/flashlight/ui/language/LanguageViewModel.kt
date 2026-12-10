@@ -26,19 +26,8 @@ class LanguageViewModel @Inject constructor(
     private val _selectedCode = MutableStateFlow<String?>(null)
     val selectedCode: StateFlow<String?> = _selectedCode.asStateFlow()
 
-    /** Đã đổi sang native_language_select(_2f) chưa: nằm ở ViewModel để xoay màn không reload quảng cáo lần nữa. */
-    var hasReloadedAd = false
-        private set
-
     fun selectLanguage(code: String) {
         _selectedCode.value = code
-    }
-
-    /** Trả về true đúng 1 lần (lần chọn đầu tiên) để Activity biết cần reload quảng cáo. */
-    fun consumeAdReload(): Boolean {
-        if (hasReloadedAd) return false
-        hasReloadedAd = true
-        return true
     }
 
     fun completeLanguageStep(onDone: () -> Unit) {
