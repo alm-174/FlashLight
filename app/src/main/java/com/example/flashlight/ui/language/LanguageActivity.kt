@@ -50,7 +50,14 @@ class LanguageActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarsPadding()
 
-        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE)
+        if (viewModel.selectReloaded) {
+            AdsManager.loadNative(
+                this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE_SELECT_2F,
+                fallback = AdPlacement.NATIVE_LANGUAGE_SELECT,
+            )
+        } else {
+            AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE)
+        }
 
         if (!fromSettings) {
             AdsManager.preloadNative(
@@ -108,6 +115,12 @@ class LanguageActivity : AppCompatActivity() {
 
         val adapter = LanguageAdapter(languages) { option ->
             viewModel.selectLanguage(option.code)
+            if (viewModel.markSelectReloaded()) {
+                AdsManager.reloadNative(
+                    this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE_SELECT_2F,
+                    fallback = AdPlacement.NATIVE_LANGUAGE_SELECT,
+                )
+            }
 
         }
         binding.rvLanguages.layoutManager = LinearLayoutManager(this)

@@ -26,6 +26,15 @@ class LanguageViewModel @Inject constructor(
     private val _selectedCode = MutableStateFlow<String?>(null)
     val selectedCode: StateFlow<String?> = _selectedCode.asStateFlow()
 
+    var selectReloaded = false
+        private set
+
+    fun markSelectReloaded(): Boolean {
+        if (selectReloaded) return false
+        selectReloaded = true
+        return true
+    }
+
     fun selectLanguage(code: String) {
         _selectedCode.value = code
     }

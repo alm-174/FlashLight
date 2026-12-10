@@ -337,37 +337,72 @@ object AdsManager {
         fallback: AdPlacement? = null,
         onResult: (loaded: Boolean) -> Unit = {},
     ) {
-        if (fallback != null && !AdConfig.isPlacementEnabled(placement)) {
-            loadNative(activity, container, fallback, layoutRes, loadingRes, onResult = onResult)
-            return
+        if (container.getTag(R.id.ad_gen) != null) return
+        startNativeRequest(activity, container, placement, layoutRes, loadingRes, fallback, onResult)
+    }
+
+    private fun startNativeRequest(
+        activity: ComponentActivity,
+        container: FrameLayout,
+        placement: AdPlacement,
+        @LayoutRes layoutRes: Int,
+        @LayoutRes loadingRes: Int,
+        fallback: AdPlacement?,
+        onResult: (Boolean) -> Unit,
+    ) {
+        val previousGeneration = container.getTag(R.id.ad_gen) as? Int
+        val generation = (previousGeneration ?: 0) + 1
+        container.setTag(R.id.ad_gen, generation)
+
+        if (previousGeneration == null) {
+            activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+                override fun onDestroy(owner: LifecycleOwner) {
+                    container.setTag(R.id.ad_gen, null)
+                    destroyNativeIn(container)
+                }
+            })
         }
-        if (!canRequest(activity, placement)) {
+
+        fun isCurrent() = container.getTag(R.id.ad_gen) == generation
+        fun onFailed() {
+            destroyNativeIn(container)
+            onResult(false)
+        }
+
+        val primary = if (fallback != null && !AdConfig.isPlacementEnabled(placement)) {
+            fallback
+        } else {
+            placement
+        }
+        if (!canRequest(activity, primary)) {
             container.removeAllViews()
             container.visibility = View.GONE
-            onResult(false)
+            onFailed()
             return
         }
 
-        if (container.tag != null) return
-        container.tag = placement.key
-
-        if (container.childCount == 0) {
+        // Giữ ad đang hiển thị đến khi có kết quả thay thế.
+        if (container.getTag(R.id.ad_current) == null && container.childCount == 0) {
             activity.layoutInflater.inflate(loadingRes, container, true)
         }
         container.visibility = View.VISIBLE
 
-        var current: NativeAd? = null
-        activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onDestroy(owner: LifecycleOwner) {
-                current?.destroy()
-                current = null
-            }
-        })
-
-        requestNative(activity, container, placement, layoutRes, fallback, onFailed = { onResult(false) }) { ad ->
-            current = ad
+        requestNative(
+            activity, container, primary, layoutRes,
+            fallback = fallback?.takeUnless { it == primary },
+            onFailed = ::onFailed,
+            isCurrent = ::isCurrent,
+        ) { ad ->
+            destroyNativeIn(container)
+            container.setTag(R.id.ad_current, ad)
             onResult(true)
         }
+    }
+
+    private fun destroyNativeIn(container: FrameLayout) {
+        val ad = container.getTag(R.id.ad_current) as? NativeAd
+        container.setTag(R.id.ad_current, null)
+        ad?.destroy()
     }
 
     private fun requestNative(
@@ -377,6 +412,7 @@ object AdsManager {
         @LayoutRes layoutRes: Int,
         fallback: AdPlacement?,
         onFailed: () -> Unit = {},
+        isCurrent: () -> Boolean = { true },
         onLoaded: (NativeAd) -> Unit,
     ) {
         val options = NativeAdOptions.Builder()
@@ -385,7 +421,7 @@ object AdsManager {
 
         AdLoader.Builder(activity, placement.unitId)
             .forNativeAd { ad ->
-                if (activity.isFinishing || activity.isDestroyed) {
+                if (!isCurrent() || activity.isFinishing || activity.isDestroyed) {
                     ad.destroy()
                     return@forNativeAd
                 }
@@ -407,9 +443,10 @@ object AdsManager {
             }
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(error: LoadAdError) {
+                    if (!isCurrent() || activity.isFinishing || activity.isDestroyed) return
                     Log.w(TAG, "${placement.key} lỗi: $error")
                     if (fallback != null) {
-                        requestNative(activity, container, fallback, layoutRes, null, onFailed, onLoaded)
+                        requestNative(activity, container, fallback, layoutRes, null, onFailed, isCurrent, onLoaded)
                     } else {
                         container.removeAllViews()
                         container.visibility = View.GONE
@@ -601,9 +638,7 @@ object AdsManager {
         @LayoutRes loadingRes: Int = R.layout.native_loading_medium,
         fallback: AdPlacement? = null,
     ) {
-        container.tag = null
-        container.removeAllViews()
-        loadNative(activity, container, placement, layoutRes, loadingRes, fallback)
+        startNativeRequest(activity, container, placement, layoutRes, loadingRes, fallback) {}
     }
 
 }

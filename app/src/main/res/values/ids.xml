@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ad_gen" type="id" />
+    <item name="ad_current" type="id" />
+</resources>
