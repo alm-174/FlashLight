@@ -68,6 +68,7 @@ object AdsManager {
     private var lastInterClosedAt = 0L
 
     private val rewardAds = mutableMapOf<AdPlacement, RewardedAd>()
+    private val rewardLoadTime = mutableMapOf<AdPlacement, Long>()
     private val rewardLoading = mutableSetOf<AdPlacement>()
 
     private val NATIVE_AFTER_INTER = setOf(AdPlacement.INTER_HOME, AdPlacement.INTER_BACK)
@@ -243,12 +244,22 @@ object AdsManager {
         ad.show(activity)
     }
 
-    fun isRewardedReady(placement: AdPlacement): Boolean = rewardAds[placement] != null
+    fun isRewardedReady(placement: AdPlacement): Boolean {
+        val loadedAt = rewardLoadTime[placement] ?: return false
+        return rewardAds[placement] != null && SystemClock.elapsedRealtime() - loadedAt < AD_EXPIRE_MS
+    }
+
+    private fun discardExpiredReward(placement: AdPlacement) {
+        if (!isRewardedReady(placement)) {
+            rewardAds.remove(placement)
+            rewardLoadTime.remove(placement)
+        }
+    }
 
     fun preloadRewarded(context: Context, placement: AdPlacement) {
         if (!canRequest(context, placement)) return
-        if (placement in rewardLoading) return
-        if (rewardAds[placement] != null) return
+        if (placement in rewardLoading || isRewardedReady(placement)) return
+        discardExpiredReward(placement)
         rewardLoading += placement
 
         RewardedAd.load(
@@ -260,11 +271,13 @@ object AdsManager {
                     rewardLoading -= placement
                     ad.onPaidEventListener = AdRevenueTracker.listener(placement) { ad.responseInfo }
                     rewardAds[placement] = ad
+                    rewardLoadTime[placement] = SystemClock.elapsedRealtime()
                     Log.d(TAG, "${placement.key} loaded")
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     rewardLoading -= placement
                     rewardAds.remove(placement)
+                    rewardLoadTime.remove(placement)
                     Log.w(TAG, "${placement.key} lỗi: $error")
                 }
             }
@@ -280,6 +293,7 @@ object AdsManager {
     ) {
         if (isFullscreenShowing) return
 
+        discardExpiredReward(placement)
         val ad = rewardAds[placement]
         if (ad == null || !canRequest(activity, placement) || activity.isFinishing || activity.isDestroyed) {
             onUnavailable()
@@ -288,6 +302,7 @@ object AdsManager {
         }
 
         rewardAds.remove(placement)
+        rewardLoadTime.remove(placement)
         isFullscreenShowing = true
 
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
