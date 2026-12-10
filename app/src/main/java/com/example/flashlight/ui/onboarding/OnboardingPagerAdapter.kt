@@ -10,6 +10,8 @@ class OnboardingPagerAdapter(
     private val pages: List<ObdPage>
 ) : FragmentStateAdapter(activity) {
 
+    fun isNativeFullPage(position: Int): Boolean = pages.getOrNull(position) is ObdPage.AdFull
+
     override fun getItemCount(): Int = pages.size
 
     override fun createFragment(position: Int): Fragment {

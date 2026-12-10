@@ -38,6 +38,7 @@ object AppOpenManager : Application.ActivityLifecycleCallbacks, DefaultLifecycle
 
     private var isColdStart = true
     private var skipNext = false
+    var blockedByScreen = false
 
     private var coverView: WeakReference<View>? = null
 
@@ -138,6 +139,7 @@ object AppOpenManager : Application.ActivityLifecycleCallbacks, DefaultLifecycle
             !AdsManager.canRequest(activity, placement) -> "placement ${placement.key} đang tắt"
             activity.isFinishing || activity.isDestroyed -> "activity đang đóng"
             activity::class.java in excludedActivities -> "màn ${activity::class.java.simpleName} bị loại trừ"
+            blockedByScreen -> "màn hiện tại đang hiển thị Native Full"
             AdsManager.isFullscreenShowing -> "đang có quảng cáo toàn màn khác"
             !isFresh() -> "chưa load hoặc hết hạn"
             else -> null

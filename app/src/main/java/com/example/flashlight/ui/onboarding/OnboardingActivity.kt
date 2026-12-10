@@ -16,6 +16,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsManager
+import com.example.flashlight.core.ads.AppOpenManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.applyBottomSystemBarsPadding
 import com.example.flashlight.core.ui.observeInternet
@@ -93,10 +94,12 @@ class OnboardingActivity : AppCompatActivity() {
     // ---------- ViewPager ----------
 
     private fun setupViewPager() {
-        binding.viewPager.adapter = OnboardingPagerAdapter(this, pages)
+        val adapter = OnboardingPagerAdapter(this, pages)
+        binding.viewPager.adapter = adapter
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
 
             override fun onPageSelected(position: Int) {
+                AppOpenManager.blockedByScreen = adapter.isNativeFullPage(position)
                 updateForPage(position)
             }
 
@@ -228,6 +231,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        AppOpenManager.blockedByScreen = false
         fullAds.values.forEach { it.destroy() }
         fullAds.clear()
         super.onDestroy()
