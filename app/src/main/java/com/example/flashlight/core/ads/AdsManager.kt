@@ -320,14 +320,16 @@ object AdsManager {
         @LayoutRes layoutRes: Int = R.layout.native_ad_medium,
         @LayoutRes loadingRes: Int = R.layout.native_loading_medium,
         fallback: AdPlacement? = null,
+        onResult: (loaded: Boolean) -> Unit = {},
     ) {
         if (fallback != null && !AdConfig.isPlacementEnabled(placement)) {
-            loadNative(activity, container, fallback, layoutRes, loadingRes, fallback = null)
+            loadNative(activity, container, fallback, layoutRes, loadingRes, onResult = onResult)
             return
         }
         if (!canRequest(activity, placement)) {
             container.removeAllViews()
             container.visibility = View.GONE
+            onResult(false)
             return
         }
 
@@ -347,8 +349,9 @@ object AdsManager {
             }
         })
 
-        requestNative(activity, container, placement, layoutRes, fallback) { ad ->
+        requestNative(activity, container, placement, layoutRes, fallback, onFailed = { onResult(false) }) { ad ->
             current = ad
+            onResult(true)
         }
     }
 

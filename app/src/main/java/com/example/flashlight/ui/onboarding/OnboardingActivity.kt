@@ -47,7 +47,9 @@ class OnboardingActivity : AppCompatActivity() {
     // ===== Quảng cáo =====
     private val fullAds = mutableMapOf<AdPlacement, NativeAd>()   // native full Activity đang giữ
     private lateinit var pages: List<ObdPage>                       // tất cả trang (nội dung + quảng cáo)
-    private val loadedBottom = mutableSetOf<AdPlacement>()          // native dưới đã load
+    private enum class SlotState { NONE, LOADING, LOADED, FAILED }
+
+    private val bottomSlotStates = mutableMapOf<AdPlacement, SlotState>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -139,16 +141,22 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun showBottomNative(container: FrameLayout, placement: AdPlacement, fallback: AdPlacement?) {
-        container.isVisible = true
-        if (loadedBottom.add(placement)) {
-            AdsManager.loadNative(
-                activity = this,
-                container = container,
-                placement = placement,
-                layoutRes = R.layout.native_ad_medium,
-                loadingRes = R.layout.native_loading_medium,
-                fallback = fallback,
-            )
+        when (bottomSlotStates[placement] ?: SlotState.NONE) {
+            SlotState.LOADING, SlotState.LOADED -> container.isVisible = true
+            SlotState.FAILED -> container.isVisible = false
+            SlotState.NONE -> {
+                bottomSlotStates[placement] = SlotState.LOADING
+                AdsManager.loadNative(
+                    activity = this,
+                    container = container,
+                    placement = placement,
+                    layoutRes = R.layout.native_ad_medium,
+                    loadingRes = R.layout.native_loading_medium,
+                    fallback = fallback,
+                ) { loaded ->
+                    bottomSlotStates[placement] = if (loaded) SlotState.LOADED else SlotState.FAILED
+                }
+            }
         }
     }
 
