@@ -143,7 +143,10 @@ class EdgeLightingActivity : AppCompatActivity() {
 
 
         // gọi rewward ads
-        AdsManager.preloadRewarded(this, AdPlacement.REWARD_FUNCTION)
+        val rewardOn = AdsManager.canRequest(this, AdPlacement.REWARD_FUNCTION)
+        iconAdapter.rewardOn = rewardOn
+        binding.tvAdBadge.isVisible = rewardOn
+        if (rewardOn) AdsManager.preloadRewarded(this, AdPlacement.REWARD_FUNCTION)
         binding.rootEdge.fitSystemBars()
 
         AdsManager.loadNativeCollapse(
@@ -206,7 +209,7 @@ class EdgeLightingActivity : AppCompatActivity() {
         lockedRunOptions.forEach { option ->
             option.view.setOnClickListener {
                 val key = EdgeUnlock.runKey(option.name)
-                if (key in viewModel.unlockedKeys.value) {
+                if (!rewardOn || key in viewModel.unlockedKeys.value) {
                     selectRunStyle(option.view)
                 } else {
                     unlockWithReward(key) { selectRunStyle(option.view) }
@@ -224,6 +227,10 @@ class EdgeLightingActivity : AppCompatActivity() {
         binding.switchEnable.setOnCheckedChangeListener(enableListener)
 
         binding.btnApply.setOnClickListener {
+            if (!rewardOn) {
+                showDisplayModeDialog()
+                return@setOnClickListener
+            }
             var earned = false
 
             AdsManager.showRewarded(
@@ -414,7 +421,7 @@ class EdgeLightingActivity : AppCompatActivity() {
 
     private fun onBorderIconClick(iconRes: Int, position: Int) {
         val key = EdgeUnlock.borderKey(this, iconRes)
-        if (!EdgeUnlock.isLocked(position, key, viewModel.unlockedKeys.value)) {
+        if (!iconAdapter.rewardOn || !EdgeUnlock.isLocked(position, key, viewModel.unlockedKeys.value)) {
             selectBorderIcon(iconRes)
             return
         }
@@ -432,7 +439,7 @@ class EdgeLightingActivity : AppCompatActivity() {
 
     private fun updateRunStyleBadges(unlocked: Set<String>) {
         lockedRunOptions.forEach { option ->
-            option.badge.isVisible = EdgeUnlock.runKey(option.name) !in unlocked
+            option.badge.isVisible = iconAdapter.rewardOn && EdgeUnlock.runKey(option.name) !in unlocked
         }
     }
 

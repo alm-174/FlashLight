@@ -42,6 +42,8 @@ class EdgeIconAdapter(
     private val onClick: (iconId: Int, position: Int) -> Unit
 ) : ListAdapter<Pair<Int, Boolean>, EdgeIconAdapter.VH>(PairDiff()) {
 
+    var rewardOn: Boolean = false
+
     var unlockedKeys: Set<String> = emptySet()
         set(value) {
             if (field == value) return
@@ -61,7 +63,7 @@ class EdgeIconAdapter(
 
         // (1) Nhãn AD: hiện khi mục này bị khóa
         val key = EdgeUnlock.borderKey(b.root.context, iconId)
-        b.badge.root.isVisible = EdgeUnlock.isLocked(position, key, unlockedKeys)
+        b.badge.root.isVisible = rewardOn && EdgeUnlock.isLocked(position, key, unlockedKeys)
 
         // (2) Click: gửi cả icon lẫn vị trí lên Activity
         b.ivIcon.setOnClickListener {
