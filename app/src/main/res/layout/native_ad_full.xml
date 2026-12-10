@@ -101,6 +101,8 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="12dp"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:textAllCaps="false" />
     </LinearLayout>
 </com.google.android.gms.ads.nativead.NativeAdView>
