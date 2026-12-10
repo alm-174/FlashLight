@@ -54,9 +54,8 @@ class HomeActivity : AppCompatActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_CUSTOM)
-
         AdsManager.initOnce(this) {
+            AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_CUSTOM)
             AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
             AdsManager.preloadInter(this, AdPlacement.INTER_HOME)
             AppOpenManager.preload()
