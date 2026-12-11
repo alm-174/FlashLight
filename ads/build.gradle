@@ -1,8 +1,9 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
-apply plugin: 'maven-publish'
+plugins {
+    alias(libs.plugins.android.library)
+    id 'maven-publish'
+}
 
 android {
     namespace "com.ads.admob"
@@ -12,11 +13,11 @@ android {
         minSdkVersion 23
         targetSdkVersion 36
         multiDexEnabled true
+        consumerProguardFiles 'proguard-rules.pro'
     }
     buildTypes {
         release {
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            minifyEnabled false
         }
     }
 
@@ -62,12 +63,12 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0"
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10"
 
-    implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
+    implementation(platform(libs.firebase.bom))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-messaging")
 
     //admob
-    implementation 'com.google.android.gms:play-services-ads:24.9.0'
+    implementation(libs.play.services.ads)
     implementation 'com.google.android.gms:play-services-ads-identifier:18.2.0'
 
     //mediation admob

@@ -39,6 +39,8 @@ android {
 }
 
 dependencies {
+
+    implementation(project(":ads"))
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
@@ -66,7 +68,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 
-    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation(libs.play.services.ads)
     implementation("com.facebook.shimmer:shimmer:0.5.0")
 
     val cameraxVersion = "1.4.1"
@@ -75,7 +77,9 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
     implementation("androidx.camera:camera-view:$cameraxVersion")   // chứa PreviewView
 
-    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation(platform(libs.firebase.bom))
     implementation("com.google.firebase:firebase-config")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+
+    implementation("com.facebook.android:facebook-android-sdk:18.1.3")
 }
