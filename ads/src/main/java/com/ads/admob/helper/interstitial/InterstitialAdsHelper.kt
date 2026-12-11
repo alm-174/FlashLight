@@ -376,7 +376,7 @@ class InterstitialAdsHelper private constructor(private val adPlacement: String)
                     }
 
                     override fun onAdClicked() {
-
+                        callback.onAdClicked()
                     }
 
                     override fun onAdImpression() {

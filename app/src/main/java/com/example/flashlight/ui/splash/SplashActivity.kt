@@ -14,10 +14,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
-import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
-import com.example.flashlight.core.ads.ConsentManager
+import com.example.flashlight.core.data.PrivacyOptionsStore
 import com.example.flashlight.data.settings.OnboardingStep
 import com.example.flashlight.data.settings.SettingsRepository
 import com.example.flashlight.databinding.ActivitySplashBinding
@@ -31,13 +29,29 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
+import android.view.View
+import com.ads.admob.cmp.ConsentManager
+import com.ads.admob.cmp.interfaces.OnConsentResponse
+import com.example.flashlight.BuildConfig
+import com.example.flashlight.core.ads.AdConfig
+import com.example.flashlight.core.ads.AdsInitializer
+import com.example.flashlight.core.ads.AdsManager
+import com.example.flashlight.core.ads.RemoteConfigLoader
+import com.example.flashlight.core.data.AdsModeStore
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.UserMessagingPlatform
+import kotlinx.coroutines.withTimeoutOrNull
+
 
 @AndroidEntryPoint
 class SplashActivity : AppCompatActivity() {
 
     @Inject lateinit var settingsRepository: SettingsRepository
+
+    @Inject lateinit var privacyOptionsStore: PrivacyOptionsStore
+
+    @Inject lateinit var adsModeStore: AdsModeStore
 
     private val bannerResult = CompletableDeferred<Boolean>()
 
@@ -65,37 +79,25 @@ class SplashActivity : AppCompatActivity() {
         applyBottomInsetToBanner()
         fadeInBackground()
 
-        ConsentManager.gather(this) { canRequestAds ->
-            if (!canRequestAds) {
-                binding.bannerContainer.visibility = android.view.View.GONE
-                bannerResult.complete(false)        // không có banner (Phần 2)
-                navigateNext(interShown = false)    // vào app luôn, không quảng cáo
-                return@gather
+        lifecycleScope.launch {
+            if (BuildConfig.DEBUG) {
+                AdConfig.debugOverride = adsModeStore.current()
             }
-            // (3) Luồng quảng cáo DUY NHẤT → xong mới chuyển màn
-            AdsManager.initOnce(this) {
-                AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_SPLASH) { loaded ->
-                    bannerResult.complete(loaded)
-                }
-                AdsManager.preloadNative(this, AdPlacement.NATIVE_FULL_SPLASH)
 
-                lifecycleScope.launch {
-                    // (1) Chờ banner hiện xong (hoặc lỗi / quá BANNER_WAIT_MS)
-                    val bannerShown = withTimeoutOrNull(BANNER_WAIT_MS) { bannerResult.await() } ?: false
-                    Log.d("Ads", "Splash: banner shown = $bannerShown → bắt đầu inter")
-
-                    // (2) Banner xong rồi mới tới inter
-                    AdsManager.showInterOnSplash(
-                        activity = this@SplashActivity,
-                        placement = AdPlacement.INTER_SPLASH,
-                        timeoutMs = AdConfig.splashTimeoutMs,
-                    ) { shown ->
-                        navigateNext(interShown = shown)     // (3) inter đóng → chuyển màn NGAY
-                    }
-                }
+            withTimeoutOrNull(2_000L) {
+                RemoteConfigLoader.awaitInitialFetch()
             }
+
+            val mode = if (AdConfig.isFullAds) "FULL" else "NORMAL"
+            Log.d(
+                "Ads",
+                "ADS MODE = $mode (override=${AdConfig.debugOverride}), " +
+                    "inter_home=${AdConfig.isPlacementEnabled(AdPlacement.INTER_HOME)}, " +
+                    "intervalMs=${AdConfig.interIntervalMs}",
+            )
+
+            requestAdsConsent()
         }
-
     }
 
     /** Đẩy banner lên trên thanh điều hướng (edge-to-edge) */
@@ -115,7 +117,78 @@ class SplashActivity : AppCompatActivity() {
             .start()
     }
 
-    /** Chạy đúng 1 lần, sau khi quảng cáo Splash kết thúc (hiện xong / lỗi / timeout) */
+    private fun requestAdsConsent(){
+        val consentManager = ConsentManager.getInstance(this)
+        val consentInfo = UserMessagingPlatform.getConsentInformation(this)
+
+        val response = object : OnConsentResponse {
+            override fun onResponse(errorMessage: String?) {
+                lifecycleScope.launch {
+                    errorMessage?.let { Log.w("Ads", "UMP: $it") }
+
+                    when (consentInfo.privacyOptionsRequirementStatus) {
+                        ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED ->
+                            privacyOptionsStore.update { true }
+
+                        ConsentInformation.PrivacyOptionsRequirementStatus.NOT_REQUIRED ->
+                            privacyOptionsStore.update { false }
+
+                        else -> Unit
+                    }
+
+                    if (!consentInfo.canRequestAds()) {
+                        binding.bannerContainer.visibility = View.GONE
+                        bannerResult.complete(false)
+                        navigateNext(interShown = false)
+                        return@launch
+                    }
+
+                    AdsInitializer.init(application) {
+                        lifecycleScope.launch {
+                            startSplashAds()
+                        }
+                    }
+                }
+            }
+
+            override fun onPolicyRequired(isRequired: Boolean) {
+                lifecycleScope.launch {
+                    privacyOptionsStore.update { isRequired }
+                }
+            }
+        }
+
+        if (BuildConfig.DEBUG) {
+            consentManager.initReleaseConsent(response)//initDebugConsent(onConsentResponse = response)
+        } else {
+            consentManager.initReleaseConsent(response)
+        }
+    }
+
+    private fun startSplashAds() {
+        AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_SPLASH) { loaded ->
+            bannerResult.complete(loaded)
+        }
+        AdsManager.preloadNative(this, AdPlacement.NATIVE_FULL_SPLASH)
+
+        lifecycleScope.launch {
+            val bannerShown = withTimeoutOrNull(BANNER_WAIT_MS) {
+                bannerResult.await()
+            } ?: false
+
+            Log.d("Ads", "Splash: banner shown = $bannerShown → bắt đầu inter")
+
+            AdsManager.showInterOnSplash(
+                activity = this@SplashActivity,
+                placement = AdPlacement.INTER_SPLASH,
+                timeoutMs = AdConfig.splashTimeoutMs,
+            ) { shown ->
+                navigateNext(interShown = shown)
+            }
+        }
+
+    }
+
     private fun navigateNext(interShown: Boolean) {
         lifecycleScope.launch {
             val step = preloadedStep ?: settingsRepository.onboardingStep.first()

@@ -66,21 +66,24 @@ class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
     // (3) Chỉ trang ĐANG HIỂN THỊ mới ở trạng thái RESUMED (ViewPager2 tự làm vậy)
     override fun onResume() {
         super.onResume()
-        val delaySec = AdConfig.nativeFullCloseDelaySec
+        val delayMs = AdConfig.closeDelayFullMs
         when {
-            delaySec < 0 -> {                       // -1: không có X, vuốt để qua
+            delayMs < 0 -> {
                 tvCountdown?.isVisible = false
                 btnClose?.isVisible = false
                 host.setSwipeEnabled(true)
             }
-            canClose || delaySec == 0L -> showClose()
-            else -> {                               // N giây: khóa vuốt, đếm ngược
+            canClose || delayMs == 0L -> showClose()
+            else -> {
                 host.setSwipeEnabled(false)
                 countdownJob = viewLifecycleOwner.lifecycleScope.launch {
-                    for (second in delaySec downTo 1) {
+                    var remainingMs = delayMs
+                    while (remainingMs > 0) {
                         tvCountdown?.isVisible = true
-                        tvCountdown?.text = second.toString()
-                        delay(1000)
+                        tvCountdown?.text = ((remainingMs + 999) / 1000).toString()
+                        val tickMs = (remainingMs - 1) % 1000 + 1
+                        delay(tickMs)
+                        remainingMs -= tickMs
                     }
                     showClose()
                 }

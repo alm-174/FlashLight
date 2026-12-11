@@ -25,29 +25,21 @@ import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
 
 object AdsManager {
     private const val TAG = "Ads"
     private const val AD_EXPIRE_MS = 60 * 60 * 1000L
     private const val LOADING_BEFORE_INTER_MS = 800L
     private const val HIDE_LOADING_AFTER_NEXT_MS = 300L
+    private const val LEGACY_COLLAPSE_RELOAD_MS = 15_000L
 
     fun canRequest(context: Context, placement: AdPlacement): Boolean =
-        AdConfig.adsEnabled &&
-                AdConfig.isPlacementEnabled(placement) &&
-                ConsentManager.canRequestAds(context)
+        AdConfig.canRequest(context, placement)
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    private val initStarted = AtomicBoolean(false)
-
     private val nativeCache = mutableMapOf<AdPlacement, NativeAd>()
     private val nativeLoading = mutableSetOf<AdPlacement>()
-    @Volatile private var initialized = false
 
     //tránh bật 2 lần
     @Volatile var isFullscreenShowing = false
@@ -84,31 +76,6 @@ object AdsManager {
         val age = SystemClock.elapsedRealtime() - loadedAt
         return interAds[placement] != null && age < AD_EXPIRE_MS
     }
-    private val pendingReady = mutableListOf<() -> Unit>()
-
-
-    fun initOnce(context: Context, onReady: () -> Unit = {}) {
-        if (!ConsentManager.canRequestAds(context)) return
-        if (initialized) { onReady(); return }
-        synchronized(pendingReady) { pendingReady += onReady }
-
-        if (!initStarted.compareAndSet(false, true)) return   // đã có người gọi init rồi
-
-        val appContext = context.applicationContext
-        CoroutineScope(Dispatchers.IO).launch {
-            MobileAds.initialize(appContext) {
-                mainHandler.post {
-                    initialized = true
-                    Log.d(TAG, "SDK khởi động xong")
-                    val callbacks = synchronized(pendingReady) {
-                        pendingReady.toList().also { pendingReady.clear() }
-                    }
-                    callbacks.forEach { it() }
-                }
-            }
-        }
-    }
-
 
     fun loadBanner(
         activity: ComponentActivity,
@@ -558,7 +525,7 @@ object AdsManager {
             slot.removeAllViews()
             wrapper.visibility = View.GONE
             wrapper.removeCallbacks(reloadTask)
-            wrapper.postDelayed(reloadTask, AdConfig.collapseReloadSec * 1000)
+            wrapper.postDelayed(reloadTask, LEGACY_COLLAPSE_RELOAD_MS)
         }
 
         activity.lifecycle.addObserver(object : DefaultLifecycleObserver {

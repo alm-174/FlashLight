@@ -57,7 +57,12 @@ class NativeFullActivity : AppCompatActivity() {
         btnClose = adView.findViewById(R.id.btnClose)
 
         // (3) Nút X theo config
-        setupClose(AdConfig.nativeFullCloseDelaySec)
+        val closeDelayMs = if (placement == AdPlacement.NATIVE_FULL_AFTER_INTER) {
+            AdConfig.closeDelayAfterInterMs
+        } else {
+            AdConfig.closeDelayFullMs
+        }
+        setupClose(closeDelayMs)
         btnClose.setOnClickListener { finish() }
         onBackPressedDispatcher.addCallback(this) {
             if (canClose) finish()
@@ -67,17 +72,20 @@ class NativeFullActivity : AppCompatActivity() {
         AdsManager.preloadNative(this, placement)
     }
 
-    private fun setupClose(delaySec: Long) {
+    private fun setupClose(delayMs: Long) {
         when {
-            delaySec < 0 -> {                    // -1: không có nút X, chỉ Back
+            delayMs < 0 -> {
                 tvCountdown.isVisible = false
                 canClose = true
             }
-            delaySec == 0L -> showCloseButton()   // 0: hiện X ngay
-            else -> lifecycleScope.launch {       // N: đếm ngược N giây
-                for (second in delaySec downTo 1) {
-                    tvCountdown.text = second.toString()
-                    delay(1000)
+            delayMs == 0L -> showCloseButton()
+            else -> lifecycleScope.launch {
+                var remainingMs = delayMs
+                while (remainingMs > 0) {
+                    tvCountdown.text = ((remainingMs + 999) / 1000).toString()
+                    val tickMs = (remainingMs - 1) % 1000 + 1
+                    delay(tickMs)
+                    remainingMs -= tickMs
                 }
                 showCloseButton()
             }

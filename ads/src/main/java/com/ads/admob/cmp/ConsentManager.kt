@@ -14,6 +14,7 @@ import com.ads.admob.cmp.interfaces.OnConsentResponse
 import java.security.MessageDigest
 import java.security.NoSuchAlgorithmException
 
+
 class ConsentManager private constructor(private val activity: Activity) {
     companion object {
         @JvmStatic

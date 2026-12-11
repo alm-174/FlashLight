@@ -22,7 +22,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["fb_auto_log"] = "false"
+        }
         release {
+            manifestPlaceholders["fb_auto_log"] = "true"
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -184,6 +188,7 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation("com.google.firebase:firebase-config")
+    implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
 
     implementation("com.facebook.android:facebook-android-sdk:18.1.3")

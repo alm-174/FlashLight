@@ -8,6 +8,7 @@ import android.util.Log
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigFetchThrottledException
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import kotlinx.coroutines.CompletableDeferred
 
 object RemoteConfigLoader {
 
@@ -19,6 +20,10 @@ object RemoteConfigLoader {
     private const val MAX_ATTEMPTS = 3                 // tổng số lần fetch (1 lần đầu + 2 lần thử lại)
     private const val FIRST_RETRY_DELAY_MS = 2_000L    // lần thử lại đầu chờ 2 giây, sau đó gấp đôi
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    private val initialFetchFinished = CompletableDeferred<Unit>()
+
+    suspend fun awaitInitialFetch() = initialFetchFinished.await()
 
     /** Gọi 1 lần ở App.onCreate. Chạy nền, không chặn app */
     fun fetchOnce(context: Context) {
@@ -57,6 +62,7 @@ object RemoteConfigLoader {
             if (task.isSuccessful) {
                 Log.d(TAG, "RemoteConfig fetch OK (lần $attempt), có giá trị mới = ${task.result}")
                 applyToAdConfig(rc)
+                initialFetchFinished.complete(Unit)
                 return@addOnCompleteListener
             }
 
@@ -64,6 +70,7 @@ object RemoteConfigLoader {
             // (2) Bị Firebase giới hạn → không thử lại
             if (error is FirebaseRemoteConfigFetchThrottledException) {
                 Log.w(TAG, "RemoteConfig bị giới hạn, dùng giá trị đang có")
+                initialFetchFinished.complete(Unit)
                 return@addOnCompleteListener
             }
 
@@ -78,6 +85,7 @@ object RemoteConfigLoader {
             // (4) Hết lượt → dùng giá trị đang có (cache lần trước / mặc định)
             Log.w(TAG, "RemoteConfig fetch lỗi $MAX_ATTEMPTS lần, dùng mặc định", error)
             applyToAdConfig(rc)
+            initialFetchFinished.complete(Unit)
         }
     }
 }

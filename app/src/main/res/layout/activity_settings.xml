@@ -78,6 +78,12 @@
             android:layout_height="@dimen/settings_row_height"
             android:layout_marginTop="@dimen/settings_row_gap" />
 
-
+        <include
+            android:id="@+id/rowDebugAdsMode"
+            layout="@layout/view_settings_row"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/settings_row_height"
+            android:layout_marginTop="@dimen/settings_row_gap"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

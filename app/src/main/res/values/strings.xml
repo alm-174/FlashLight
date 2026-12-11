@@ -291,4 +291,9 @@
     <string name="edge_cat_weather">Weather &amp; Nature</string>
     <string name="edge_cat_arrow">Arrow</string>
     <string name="edge_cat_commerce">Light</string>
+    <string name="settings_debug_ads_mode" translatable="false">Ads mode (debug)</string>
+
+
+    <string name="facebook_app_id" translatable="false">1773229580975013</string>
+    <string name="facebook_client_token" translatable="false">9f1f315699dd3d88327e47ef5dfe3cab</string>
 </resources>

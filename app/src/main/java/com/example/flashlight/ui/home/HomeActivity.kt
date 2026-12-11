@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsInitializer
 import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.DotGridDrawable
@@ -32,6 +33,7 @@ import com.example.flashlight.ui.led.LedPlayActivity
 import com.example.flashlight.ui.screenlight.ScreenLightActivity
 import com.example.flashlight.ui.settings.SettingsActivity
 import com.example.flashlight.core.ads.AppOpenManager
+import com.example.flashlight.core.ads.utils.InterAdsUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -54,10 +56,10 @@ class HomeActivity : AppCompatActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        AdsManager.initOnce(this) {
+        if (AdsInitializer.isReady) {
             AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_CUSTOM)
             AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
-            AdsManager.preloadInter(this, AdPlacement.INTER_HOME)
+            InterAdsUtils.preload(this, AdPlacement.INTER_HOME)
             AppOpenManager.preload()
             AdsManager.preloadNative(this, AdPlacement.NATIVE_FULL_AFTER_INTER)
         }
@@ -111,16 +113,14 @@ class HomeActivity : AppCompatActivity() {
 
 
     private fun openWithInter(target: Class<out Activity>) {
-        AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
+        InterAdsUtils.show(this, AdPlacement.INTER_HOME, nativeFullAfter = true) {
             startActivity(Intent(this, target))
         }
     }
 
     private fun setupClicks() {
         binding.btnCamera.setOnClickListener {
-            AdsManager.showInterThen(this, AdPlacement.INTER_HOME) {
-                startActivity(Intent(this, CameraActivity::class.java))
-            }
+            openWithInter(CameraActivity::class.java)
         }
         binding.btnSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
