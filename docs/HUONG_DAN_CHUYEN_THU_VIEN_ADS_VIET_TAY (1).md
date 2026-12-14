@@ -547,7 +547,7 @@ object InterAdsUtils {
    ```kotlin
    val after = once {
        if (NativeFullAds.isReady(AdPlacement.NATIVE_FULL_AFTER_INTER))
-           NativeFullActivity.open(activity, AdPlacement.NATIVE_FULL_AFTER_INTER, then = go)
+           NativeFullDialog.show(activity, AdPlacement.NATIVE_FULL_AFTER_INTER, then = go)
        else go()
    }
    ```
@@ -595,7 +595,7 @@ nạp công tắc debug → chờ config → consent → AdsInitializer.init →
   ├─ preload native_language (Normal và Full đều ON)
   ├─ (Full) preload native_full_splash
   └─ inter_splash: timeOut = AdConfig.splashInterTimeout (25s)
-        → đóng / lỗi / hết giờ → (Full, native full đã sẵn sàng) NativeFullActivity → next
+        → đóng / lỗi / hết giờ → (Full, native full đã sẵn sàng) NativeFullDialog ngay trên Splash → next
                                  → còn lại → next
 ```
 
@@ -666,12 +666,27 @@ Cách làm: chép `layout_native_ad_view_type1.xml` của thư viện (hoặc `l
 
 **Bản Paid** đúng y thiết kế Figma: nền trùng màu nền màn, không border, CTA ở trên.
 
-**Bản Normal** chỉ cần cho kiểu được dùng bởi placement ON ở Normal, tức Language (`MEDIUM_180`), OBD và Permission (`MEDIUM_148`). Giữ **cùng bố cục** với bản Paid, chỉ đổi những gì checklist yêu cầu:
-- nền ad **khác** nền màn;
-- có **border**;
-- nhãn Ad rõ, title có `…`, AdChoices nằm trong khung.
+**Bản Normal** chỉ cần cho kiểu được dùng bởi placement ON ở Normal, tức Language (`MEDIUM_180`), OBD và Permission (`MEDIUM_148`). Bản Normal **không** theo bố cục Figma, mà theo **bố cục của `layout_native_ad_view_type1.xml` trong thư viện: CTA ở dưới**.
 
-Checklist không bắt CTA phải ở dưới, nên giữ CTA ở trên. Media 336 × 148 và 336 × 180 đều đạt luật MediaView ≥ 120dp.
+| | Bản Normal | Bản Paid |
+|---|---|---|
+| Gốc | Chép `layout_native_ad_view_type1.xml` gần như nguyên bản | Chép cùng file đó, rồi sắp xếp lại theo Figma |
+| Vị trí CTA | **Ở dưới cùng**, như layout mẫu | **Ở trên cùng**, như Figma |
+| Thứ tự từ trên xuống | Hàng icon + nhãn Ad + headline (+ AdChoices) → media → **CTA** | **CTA** → hàng icon + nhãn Ad + headline (+ AdChoices) → media |
+| Nền | **Khác** nền màn | Trùng nền màn |
+| Border | **Có** | Không |
+| Media | 336 × 180 (Language) hoặc 336 × 148 (OBD, Permission) | Như Normal |
+
+**Làm bản Normal:**
+1. Chép `layout_native_ad_view_type1.xml` của thư viện thành `native_medium_180_normal.xml` và `native_medium_148_normal.xml`.
+2. **Giữ nguyên thứ tự view và toàn bộ id.** Chỉ chỉnh:
+   - chiều cao MediaView: 180dp hoặc 148dp;
+   - chiều rộng nội dung: lề 12dp hai bên, giống bản Paid, để khung không nhảy chiều rộng khi đổi chế độ;
+   - nền và border theo checklist (nền khác màu màn, viền mảnh);
+   - nhãn Ad rõ, title có `maxLines` + `ellipsize="end"`, AdChoices nằm trong khung.
+3. Shimmer `shimmer_medium_180_normal.xml` / `shimmer_medium_148_normal.xml`: cũng **CTA ở dưới**, cùng chiều cao tổng với layout ad. Có thể chép `loading_native_ad_view_type1.xml` của thư viện rồi chỉnh chiều cao.
+
+Mở layout mẫu của thư viện xem trước: nếu nó đã có nền và border sẵn thì chỉ cần đổi màu cho hợp app. Media 336 × 148 và 336 × 180 đều đạt luật MediaView ≥ 120dp.
 
 | File | Dùng khi |
 |---|---|
@@ -751,14 +766,24 @@ object NativeAdsUtils {
 **Điểm kiểm tra (gắn thử ở Language):**
 - Mở Language: native hiện ngay, không có shimmer lâu, vì Splash đã tải sẵn.
 - Chọn ngôn ngữ: ad đổi **đúng 1 lần**. Chọn tiếp: ad không đổi nữa.
-- Normal: layout normal. `FORCE_FULL`: layout paid (nền trùng màu, CTA ở trên).
+- Normal: layout normal (CTA ở dưới, nền khác màu, có border). `FORCE_FULL`: layout paid (CTA ở trên, nền trùng màu, không border).
 - Cả 2 tầng lỗi (đổi cả 2 ID thành ID sai): khung biến mất, không để trống.
 
 **Commit:** `ads: NativeAdsUtils + normal/paid layouts, migrate Language`
 
 ### 5.5. Native full – Splash, sau inter, OBD
 
-Thư viện **không có** host cho native full. Bạn giữ `NativeFullActivity` và `NativeFullPageFragment` của mình, chỉ đổi phần lấy ad sang thư viện.
+Thư viện **không có** host cho native full. Làm theo cách của Project Base: **không dùng Activity riêng**. Native full luôn hiện **ngay trong màn đang mở**:
+
+| Nơi | Host | Cách làm |
+|---|---|---|
+| OBD (`native_obd12_full`, `obd23`, `obd34`) | **Một trang trong ViewPager** của OBD (`NativeFullPageFragment`) | Giống hệt Project Base: chèn trang khi ad đã Loaded (5.5.3) |
+| `native_full_splash` (sau `inter_splash`) | **`NativeFullDialog`** hiện ngay trên Splash | Mới (5.5.4) |
+| `native_full_after_inter` (sau `inter_home` / `inter_back`) | **`NativeFullDialog`** hiện ngay trên màn đang mở | Mới (5.5.4) |
+
+**Vì sao vẫn cần `NativeFullDialog`?** Project Base chỉ có native full ở OBD, không có native full sau inter Splash hay sau inter Home. Sheet Flashlight thì có cả hai. Thay vì một Activity riêng, dùng một **DialogFragment toàn màn**, gọi được từ bất kỳ màn nào, cùng cách gắn ad với trang OBD.
+
+**Xóa** `NativeFullActivity` (cả khai báo trong `AndroidManifest.xml`) sau khi `NativeFullDialog` chạy được.
 
 #### 5.5.1. `NativeFullAds` (kho native full)
 
@@ -780,7 +805,7 @@ object NativeFullAds {
 | `native_full_splash`, Language, OBD | `AdConfig.closeDelayFull` (3000 ms) |
 | `native_full_after_inter` | `AdConfig.closeDelayAfterInter` (5000 ms) |
 
-Truyền giá trị qua `Intent` extra hoặc argument của Fragment, đơn vị **ms**. Giữ `coerceAtMost(15000)`. Cách hiểu `-1` và `0` giữ nguyên như hiện tại.
+Truyền giá trị qua argument của Fragment (trang OBD hoặc `NativeFullDialog`), đơn vị **ms**. Giữ `coerceAtMost(15000)`. Cách hiểu `-1` và `0` giữ nguyên như hiện tại.
 
 #### 5.5.3. OBD: 4 trang + 3 trang full + auto skip
 
@@ -834,6 +859,59 @@ override fun onPause() { skipJob?.cancel(); super.onPause() }
 
 **Commit:** `ads: native full via library, OBD 4 pages + 3 full + auto skip, inter_start`
 
+#### 5.5.4. `NativeFullDialog` – native full trên màn đang mở
+
+**Dùng cho:** `native_full_splash` (trên Splash, sau `inter_splash`) và `native_full_after_inter` (sau `inter_home` / `inter_back`).
+
+**Cấu trúc:**
+- `DialogFragment` với theme **toàn màn**: không có khung dialog, nền đặc, phủ cả status bar và navigation bar. Nền phải đặc để không lộ màn bên dưới.
+- Layout `dialog_native_full.xml`: một `FrameLayout` làm khung ad phủ toàn màn, cộng nút X ở góc trên. Nút X để `gone`, hiện sau thời gian chờ theo 5.5.2.
+- Argument: `placement` (key) và `closeDelayMs`.
+
+**API:**
+
+```kotlin
+object NativeFullDialog {
+    fun show(activity: FragmentActivity, p: AdPlacement, then: () -> Unit) {
+        if (!NativeFullAds.isReady(p) || activity.isFinishing) { then(); return }
+        /* tạo dialog, gắn argument, đăng ký kết quả "closed" rồi show(supportFragmentManager, TAG) */
+    }
+}
+```
+
+**Trong dialog:**
+1. `onViewCreated`: `NativeFullAds.bind(requireActivity(), p, binding.adContainer)`. Hẹn giờ hiện nút X theo `closeDelayMs`, đúng cách hiểu -1 / 0 / N như cũ. Nếu dùng coroutine thì hủy trong `onDestroyView`.
+2. Bấm X → `dismiss()` → báo kết quả về màn đã mở dialog → màn đó gọi `then()`. Ví dụ: Splash thì `navigateNext()`; Home thì mở màn tính năng; màn tính năng (`inter_back`) thì `finish()`.
+3. **Nút Back:** đặt `isCancelable = false`. Back chỉ được xử lý giống X, và **chỉ khi nút X đã hiện**. Như vậy người dùng không thoát sớm hơn thời gian chờ.
+
+**Báo kết quả về màn bằng Fragment Result API**, không truyền thẳng lambda `then` vào dialog. Lý do: khi xoay màn, dialog được Android tạo lại, còn lambda thì mất, dẫn tới bấm X mà không đi tiếp.
+
+Ở màn mở dialog:
+
+```kotlin
+supportFragmentManager.setFragmentResultListener(NativeFullDialog.RESULT_KEY, this) { _, _ -> then() }
+```
+
+Trong dialog, khi đóng:
+
+```kotlin
+parentFragmentManager.setFragmentResult(RESULT_KEY, bundleOf())
+```
+
+Nếu app khóa màn hình dọc thì đơn giản hơn, nhưng vẫn nên làm theo cách này cho chắc.
+
+**App Open:** dialog không phải Activity, nên `listClassInValid` không chặn được. Khi dialog hiện thì gọi `setDisableAppResumeOnScreen()`, khi đóng thì gọi `setEnableAppResumeOnScreen()`, giống trang full ở OBD (5.6).
+
+**Điểm kiểm tra:**
+- Full: Splash → inter → đóng → native full ngay trên Splash, X sau 3s → bấm X → Language.
+- Full: Home → Flashlight → inter → đóng → native full trên Home, X sau 5s → bấm X → vào Flashlight.
+- Bấm Back trước khi X hiện: không có tác dụng. Sau khi X hiện: giống bấm X.
+- Đang hiện native full, ra nền rồi quay lại: không có App Open.
+- Xoay màn khi dialog đang hiện: dialog vẫn còn, bấm X vẫn đi tiếp đúng.
+- Native full chưa tải được: đóng inter là đi tiếp luôn, không có màn trống.
+
+**Commit:** `ads: NativeFullDialog for splash/after-inter, remove NativeFullActivity`
+
 ### 5.6. App Open resume
 
 **Đọc trước:**
@@ -844,7 +922,7 @@ override fun onPause() { skipJob?.cancel(); super.onPause() }
 1. Trong `App.onCreate`, tạo **một** `AppResumeAdHelper(application, ProcessLifecycleOwner.get(), AppResumeAdConfig(...))`. Các tham số chính:
    - ID = `APP_OPEN_RESUME.unitId`;
    - `canShowAds = AdConfig.isPlacementEnabled(APP_OPEN_RESUME)`. **Không** ghi cứng `true` như Project Base;
-   - danh sách màn loại trừ (`listClassInValid`): `SplashActivity`, `NativeFullActivity`, `AdActivity` của Google.
+   - danh sách màn loại trừ (`listClassInValid`): `SplashActivity`, `AdActivity` của Google. Native full không còn là Activity: trang OBD và `NativeFullDialog` tự tắt/bật App Open (xem 5.5.4).
 2. Gọi `requestAppOpenResume()` **sau khi** init xong và đã qua Splash, tức ở Home, giống `MainActivity` của Project Base.
 3. **Nối 3 cơ chế đã có của bạn vào API của thư viện:**
 
@@ -1047,6 +1125,7 @@ Xóa từng file. Sau mỗi file thì Rebuild. Lỗi biên dịch nào hiện ra
 | `native_ad_medium.xml`, `native_loading_medium.xml` cũ, `native_ad_full.xml` cũ | Layout normal/paid mới |
 | Khóa `isFullscreenShowing`, `tryLockFullscreen`, `releaseFullscreenLock` | Khóa của thư viện |
 | `AdUnlockRepository`, `EdgeUnlock` | Bỏ hẳn (5.8) |
+| `NativeFullActivity` + khai báo trong manifest | `NativeFullDialog` (5.5.4) |
 | `view_banner_loading.xml`, khung banner trong layout | Không còn banner thường |
 | `SampleActivity.kt` trong module `ads` (nếu không dùng) | Không đăng ký trong manifest, có thể để nguyên |
 

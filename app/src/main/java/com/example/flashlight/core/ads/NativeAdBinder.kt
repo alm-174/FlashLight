@@ -38,6 +38,16 @@ object NativeAdBinder {
             visibility = if (ad.callToAction == null) View.GONE else View.VISIBLE
         }
 
+        adView.formatNativeCallToAction()
         adView.setNativeAd(ad)
+    }
+}
+
+internal fun NativeAdView.formatNativeCallToAction() {
+    val button = callToActionView as? TextView ?: return
+    button.setAllCaps(false)
+    val label = button.text.toString()
+    if (label == "INSTALL") {
+        button.text = label.lowercase().replaceFirstChar(Char::uppercaseChar)
     }
 }

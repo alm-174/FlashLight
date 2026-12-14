@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsManager
+import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.VerticalSpaceItemDecoration
 import com.example.flashlight.core.ui.applySystemBarsPadding
@@ -50,14 +51,13 @@ class LanguageActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarsPadding()
 
-        if (viewModel.selectReloaded) {
-            AdsManager.loadNative(
-                this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE_SELECT_2F,
-                fallback = AdPlacement.NATIVE_LANGUAGE_SELECT,
-            )
+        val placement = if (viewModel.selectReloaded) {
+            AdPlacement.NATIVE_LANGUAGE_SELECT
         } else {
-            AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE)
+            AdPlacement.NATIVE_LANGUAGE
         }
+
+        NativeAdsUtils.bind(this, placement, binding.nativeContainer)
 
         if (!fromSettings) {
             AdsManager.preloadNative(
@@ -116,9 +116,11 @@ class LanguageActivity : AppCompatActivity() {
         val adapter = LanguageAdapter(languages) { option ->
             viewModel.selectLanguage(option.code)
             if (viewModel.markSelectReloaded()) {
-                AdsManager.reloadNative(
-                    this, binding.nativeContainer, AdPlacement.NATIVE_LANGUAGE_SELECT_2F,
-                    fallback = AdPlacement.NATIVE_LANGUAGE_SELECT,
+                NativeAdsUtils.replace(
+                    activity = this,
+                    from = AdPlacement.NATIVE_LANGUAGE,
+                    to = AdPlacement.NATIVE_LANGUAGE_SELECT,
+                    container = binding.nativeContainer,
                 )
             }
 

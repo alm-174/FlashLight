@@ -27,6 +27,7 @@
 
     <!-- Splash -->
     <string name="splash_title">Flashlight</string>
+    <string name="percent_format" translatable="false">%d%%</string>
 
     <!-- Language -->
     <string name="language_title">Language</string>

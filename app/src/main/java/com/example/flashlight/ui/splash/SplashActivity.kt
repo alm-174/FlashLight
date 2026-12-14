@@ -11,9 +11,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.withStarted
+import androidx.lifecycle.withResumed
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.data.PrivacyOptionsStore
 import com.example.flashlight.data.settings.OnboardingStep
@@ -25,7 +26,6 @@ import com.example.flashlight.ui.language.LanguageActivity
 import com.example.flashlight.ui.onboarding.OnboardingActivity
 import com.example.flashlight.ui.permission.PermissionActivity
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -34,13 +34,16 @@ import android.view.View
 import com.ads.admob.cmp.ConsentManager
 import com.ads.admob.cmp.interfaces.OnConsentResponse
 import com.example.flashlight.BuildConfig
+import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdsInitializer
-import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.ads.RemoteConfigLoader
+import com.example.flashlight.core.ads.utils.NativeAdsUtils
+import com.example.flashlight.core.ads.utils.SplashAdsFlow
 import com.example.flashlight.core.data.AdsModeStore
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.UserMessagingPlatform
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.withTimeoutOrNull
 
 
@@ -53,7 +56,8 @@ class SplashActivity : AppCompatActivity() {
 
     @Inject lateinit var adsModeStore: AdsModeStore
 
-    private val bannerResult = CompletableDeferred<Boolean>()
+    private var progressJob: Job? = null
+
 
     private lateinit var binding: ActivitySplashBinding
 
@@ -62,6 +66,7 @@ class SplashActivity : AppCompatActivity() {
 
     /** Đọc sẵn bước onboarding trong lúc quảng cáo chạy, để không phải chờ DataStore sau khi inter đóng */
     private var preloadedStep: OnboardingStep? = null
+    private lateinit var nextIntent: Intent
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -76,8 +81,10 @@ class SplashActivity : AppCompatActivity() {
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
         lifecycleScope.launch { preloadedStep = settingsRepository.onboardingStep.first() }
-        applyBottomInsetToBanner()
+        applyBottomInsetToNative()
         fadeInBackground()
+
+        startFakeProgress()
 
         lifecycleScope.launch {
             if (BuildConfig.DEBUG) {
@@ -100,9 +107,8 @@ class SplashActivity : AppCompatActivity() {
         }
     }
 
-    /** Đẩy banner lên trên thanh điều hướng (edge-to-edge) */
-    private fun applyBottomInsetToBanner() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.bannerContainer) { view, insets ->
+    private fun applyBottomInsetToNative() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.nativeSplashSlot) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.updatePadding(bottom = bars.bottom)
             insets
@@ -137,9 +143,8 @@ class SplashActivity : AppCompatActivity() {
                     }
 
                     if (!consentInfo.canRequestAds()) {
-                        binding.bannerContainer.visibility = View.GONE
-                        bannerResult.complete(false)
-                        navigateNext(interShown = false)
+                        prepareExit()
+                        navigateNext(allowNativeFull = false)
                         return@launch
                     }
 
@@ -166,51 +171,57 @@ class SplashActivity : AppCompatActivity() {
     }
 
     private fun startSplashAds() {
-        AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_SPLASH) { loaded ->
-            bannerResult.complete(loaded)
-        }
-        AdsManager.preloadNative(this, AdPlacement.NATIVE_FULL_SPLASH)
 
-        lifecycleScope.launch {
-            val bannerShown = withTimeoutOrNull(BANNER_WAIT_MS) {
-                bannerResult.await()
-            } ?: false
-
-            Log.d("Ads", "Splash: banner shown = $bannerShown → bắt đầu inter")
-
-            AdsManager.showInterOnSplash(
-                activity = this@SplashActivity,
-                placement = AdPlacement.INTER_SPLASH,
-                timeoutMs = AdConfig.splashTimeoutMs,
-            ) { shown ->
-                navigateNext(interShown = shown)
-            }
-        }
-
-    }
-
-    private fun navigateNext(interShown: Boolean) {
         lifecycleScope.launch {
             val step = preloadedStep ?: settingsRepository.onboardingStep.first()
-
-            val elapsed = SystemClock.elapsedRealtime() - startedAt
-            if (elapsed < MIN_DURATION_MS) delay(MIN_DURATION_MS - elapsed)
-
-            withStarted {
-                val intents = buildList {
-                    add(intentFor(step))
-                    if (interShown) {
-                        NativeFullActivity.intentIfReady(
-                            this@SplashActivity, AdPlacement.NATIVE_FULL_SPLASH
-                        )?.let { add(it) }
-                    }
-                }
-                startActivities(intents.toTypedArray())
-                @Suppress("DEPRECATION")
-                overridePendingTransition(0, 0)
-                finish()
+            if (step == OnboardingStep.LANGUAGE) {
+                NativeAdsUtils.preload(
+                    this@SplashActivity,
+                    AdPlacement.NATIVE_LANGUAGE,
+                )
             }
         }
+
+        binding.nativeSplashSlot.doOnLayout {
+            SplashAdsFlow.start(
+                activity = this,
+                nativeSlot = binding.nativeSplashSlot,
+                availableNativeHeight = binding.tvProgress.top - binding.tvAppName.bottom,
+                nativeContainer = binding.nativeSplashContainer,
+                prepareExit = ::prepareExit,
+                onInterShown = { binding.root.visibility = View.INVISIBLE },
+                onDone = { navigateNext(allowNativeFull = true) },
+            )
+        }
+    }
+
+    private suspend fun prepareExit() {
+        val step = preloadedStep ?: settingsRepository.onboardingStep.first()
+        nextIntent = intentFor(step)
+
+        val elapsed = SystemClock.elapsedRealtime() - startedAt
+        if (elapsed < MIN_DURATION_MS) delay(MIN_DURATION_MS - elapsed)
+
+        withResumed { finishProgress() }
+        delay(PROGRESS_COMPLETE_VISIBLE_MS)
+        withResumed { Unit }
+    }
+
+    private fun navigateNext(allowNativeFull: Boolean) {
+        if (isFinishing || isDestroyed) return
+
+        val intents = buildList {
+            add(nextIntent)
+            if (allowNativeFull) {
+                NativeFullActivity.intentIfReady(
+                    this@SplashActivity, AdPlacement.NATIVE_FULL_SPLASH
+                )?.let { add(it) }
+            }
+        }
+        startActivities(intents.toTypedArray())
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+        finish()
     }
 
     private fun intentFor(step: OnboardingStep): Intent {
@@ -223,11 +234,32 @@ class SplashActivity : AppCompatActivity() {
         return Intent(this, target)
     }
 
+    private fun startFakeProgress() {
+        progressJob = lifecycleScope.launch {
+            var p = 0
+            while (p < 90) {
+                p += maxOf(1, (90 - p) / 10)          // càng gần 90 càng chậm
+                updateSplashProgress(p)
+                delay(150)
+            }
+        }
+    }
+
+    private fun finishProgress() {
+        progressJob?.cancel()
+        updateSplashProgress(100, animated = false)
+        Log.d("Ads", "Splash progress = 100%")
+    }
+
+    private fun updateSplashProgress(p: Int, animated: Boolean = true) {
+        binding.progressSplash.setProgressCompat(p, animated)
+        binding.tvProgress.text = getString(R.string.percent_format, p)
+    }
+
     private companion object {
-        const val MIN_DURATION_MS = 1500L      // hỏi người hướng dẫn thời gian chuẩn của công ty
+        const val MIN_DURATION_MS = 1500L
+        const val PROGRESS_COMPLETE_VISIBLE_MS = 200L
         const val BACKGROUND_FADE_MS = 300L
 
-        const val BANNER_WAIT_MS = 10_000L
-        const val BANNER_MIN_VISIBLE_MS = 1_000L
     }
 }
