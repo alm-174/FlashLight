@@ -26,6 +26,12 @@ object NativeAdsUtils {
 
     private val handler = Handler(Looper.getMainLooper())
     private val preloads = mutableMapOf<AdPlacement, Request>()
+
+    fun hasPreloaded(p: AdPlacement): Boolean = preloads[p]?.hasAd() == true
+
+    fun unbind(container: FrameLayout) {
+        destroySlot(container)
+    }
     private val slots = mutableMapOf<FrameLayout, Slot>()
 
     private class Slot(
@@ -71,6 +77,8 @@ object NativeAdsUtils {
         }
 
         fun isDiscarded(): Boolean = discarded
+
+        fun hasAd(): Boolean = !discarded && result != null
     }
 
     fun preload(activity: Activity, p: AdPlacement) {
