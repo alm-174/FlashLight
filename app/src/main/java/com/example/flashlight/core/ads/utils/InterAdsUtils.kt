@@ -1,11 +1,16 @@
 package com.example.flashlight.core.ads.utils
 
 import android.app.Activity
+import android.content.Intent
 import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
+import com.ads.admob.AdmobManager
 import com.ads.admob.data.ContentAd
 import com.ads.admob.helper.interstitial.InterstitialAdConfig
 import com.ads.admob.helper.interstitial.InterstitialAdsHelper
@@ -14,11 +19,11 @@ import com.ads.admob.listener.InterstitialAdShowCallBack
 import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsInitializer
-import com.example.flashlight.core.ads.AdsManager
-import com.example.flashlight.core.ads.AppOpenManager
-import com.example.flashlight.ui.ads.NativeFullActivity
+import com.example.flashlight.core.ads.AppOpenResume
+import com.example.flashlight.ui.ads.NativeFullDialog
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
+import kotlinx.coroutines.launch
 
 object InterAdsUtils {
     private fun helperFor(placement: AdPlacement): InterstitialAdsHelper =
@@ -60,7 +65,8 @@ object InterAdsUtils {
     fun show(
         activity: ComponentActivity,
         placement: AdPlacement,
-        nativeFullAfter: Boolean = false,
+        nativeFullDestination: Intent? = null,
+        nativeFullOnBack: Boolean = false,
         next: () -> Unit,
     ) {
         val go = once(next)
@@ -72,7 +78,7 @@ object InterAdsUtils {
             return
         }
 
-        if (AdsManager.isFullscreenShowing) {
+        if (AdmobManager.isShowAdsFullScreen) {
             Log.d("Ads", "skip ${placement.key}: đang có quảng cáo toàn màn")
             return
         }
@@ -83,9 +89,14 @@ object InterAdsUtils {
             return
         }
 
-        if (!AdsManager.tryLockFullscreen()) return
+        if (!tryReserveFullscreenAd()) return
 
-        val unlock = once { AdsManager.releaseFullscreenLock() }
+        val showNativeFull = nativeFullDestination != null || nativeFullOnBack
+        if (showNativeFull) {
+            NativeFullAds.preload(activity, AdPlacement.NATIVE_FULL_AFTER_INTER)
+        }
+
+        val unlock = once { releaseFullscreenAd() }
         val observer = object : DefaultLifecycleObserver {
                 override fun onDestroy(owner: LifecycleOwner) {
                     unlock()
@@ -93,44 +104,72 @@ object InterAdsUtils {
         }
         activity.lifecycle.addObserver(observer)
 
+        // Lớp che đen: chỉ khi native full đã load sẵn, để không lộ màn hiện tại giữa inter và native full.
+        val coverShown = showNativeFull && activity is AppCompatActivity &&
+            NativeFullAds.isReady(activity, AdPlacement.NATIVE_FULL_AFTER_INTER)
+        if (coverShown) ScreenCover.show(activity)
+
         var interClosed = false
         val finishShow = once {
+            adFlow("finishShow ${placement.key} interClosed=$interClosed")
             activity.lifecycle.removeObserver(observer)
             unlock()
 
-            if (!activity.isFinishing && !activity.isDestroyed) {
-                if (interClosed) preload(activity, placement)
-                go()
-                if (interClosed && nativeFullAfter) {
-                    NativeFullActivity.startIfReady(
-                        activity,
-                        AdPlacement.NATIVE_FULL_AFTER_INTER,
-                    )
+            val alive = !activity.isFinishing && !activity.isDestroyed
+            if (alive && interClosed) preload(activity, placement)
+
+            // Mở native full NGAY ở callback đóng inter (không đợi RESUMED).
+            // showIfReady tự bỏ qua nếu FragmentManager đã lưu state / native chưa load.
+            val openedFull = alive && interClosed && showNativeFull &&
+                activity is AppCompatActivity && NativeFullDialog.showIfReady(
+                    activity = activity,
+                    placement = AdPlacement.NATIVE_FULL_AFTER_INTER,
+                    destination = nativeFullDestination,
+                    finishHost = nativeFullOnBack,
+                )
+            adFlow("openedFull=$openedFull")
+            if (openedFull) return@once
+
+            // Mọi nhánh không mở dialog: gỡ lớp che rồi đi tiếp, không để kẹt màn đen.
+            if (coverShown) ScreenCover.hide(activity)
+            if (!alive) return@once
+            activity.lifecycleScope.launch {
+                activity.lifecycle.withResumed {
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        adFlow("go() trực tiếp")
+                        go()
+                    }
                 }
             }
         }
 
+        adFlow("forceShowInterstitial ${placement.key}, nativeFullReady=${NativeFullAds.isReady(activity, AdPlacement.NATIVE_FULL_AFTER_INTER)}")
         helperFor(placement).forceShowInterstitial(
             activity = activity,
             lifecycleOwner = activity,
             interstitialAdShowCallBack = object : InterstitialAdShowCallBack {
-                override fun onNextAction() = finishShow()
+                override fun onNextAction() {
+                    adFlow("inter.onNextAction")
+                    finishShow()
+                }
 
                 override fun onAdClose() {
+                    adFlow("inter.onAdClose")
                     interClosed = true
                     finishShow()
                 }
 
                 override fun onAdFailedToShow(adError: AdError) {
+                    adFlow("inter.onAdFailedToShow $adError")
                     Log.w("Ads", "${placement.key} show lỗi hoặc bị bỏ qua: $adError")
                     finishShow()
                 }
 
                 override fun onAdClicked() {
-                    AppOpenManager.skipNext()
+                    AppOpenResume.skipNext()
                 }
 
-                override fun onInterstitialShow() = Unit
+                override fun onInterstitialShow() = adFlow("inter.onInterstitialShow")
                 override fun onAdImpression() = Unit
             },
         )

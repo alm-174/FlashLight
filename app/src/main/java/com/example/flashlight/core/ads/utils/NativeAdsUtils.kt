@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -12,13 +13,15 @@ import androidx.lifecycle.LifecycleOwner
 import com.ads.admob.admob.AdmobFactory
 import com.ads.admob.data.ContentAd
 import com.ads.admob.listener.NativeAdCallback
+import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsInitializer
-import com.example.flashlight.core.ads.AppOpenManager
+import com.example.flashlight.core.ads.AppOpenResume
 import com.example.flashlight.core.ads.formatNativeCallToAction
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.nativead.AdChoicesView
 import com.google.android.gms.ads.nativead.NativeAdView
 
 object NativeAdsUtils {
@@ -28,6 +31,46 @@ object NativeAdsUtils {
     private val preloads = mutableMapOf<AdPlacement, Request>()
 
     fun hasPreloaded(p: AdPlacement): Boolean = preloads[p]?.hasAd() == true
+
+    internal fun takePreloaded(p: AdPlacement): ContentAd? {
+        if (!hasPreloaded(p)) return null
+        var ad: ContentAd? = null
+        preloads.remove(p)?.consume { ad = it }
+        return ad
+    }
+
+    internal fun render(
+        activity: Activity,
+        ad: ContentAd,
+        layout: NativeLayout,
+        container: FrameLayout,
+    ): Boolean {
+        if (layout == NativeLayout.FULL && !AdConfig.isFullAds) return false
+
+        val host = FrameLayout(activity)
+        AdmobFactory.INSTANCE.populateNativeAdView(
+            activity, ad, layout.layout(), host, null, NativeCallback(),
+        )
+        val nativeView = host.getChildAt(0) as? NativeAdView ?: return false
+        nativeView.formatNativeCallToAction()
+        if (layout == NativeLayout.FULL) {
+            nativeView.adChoicesView = nativeView.findViewById<AdChoicesView>(R.id.ad_choices)
+            nativeView.mediaView?.setImageScaleType(ImageView.ScaleType.CENTER_CROP)
+            nativeView.findViewById<ImageView>(R.id.ad_app_icon)?.clipToOutline = true
+        }
+
+        container.removeAllViews()
+        container.addView(
+            host,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                if (layout == NativeLayout.FULL) FrameLayout.LayoutParams.MATCH_PARENT
+                else FrameLayout.LayoutParams.WRAP_CONTENT,
+            ),
+        )
+        container.isVisible = true
+        return true
+    }
 
     fun unbind(container: FrameLayout) {
         destroySlot(container)
@@ -39,6 +82,7 @@ object NativeAdsUtils {
         val layout: NativeLayout,
         var shownAd: ContentAd? = null,
         var request: Request? = null,
+        var removeObserver: (() -> Unit)? = null,
     )
 
     private class Request {
@@ -79,13 +123,19 @@ object NativeAdsUtils {
         fun isDiscarded(): Boolean = discarded
 
         fun hasAd(): Boolean = !discarded && result != null
+
+        fun failedToLoad(): Boolean = completed && result == null
     }
 
     fun preload(activity: Activity, p: AdPlacement) {
-        if (p.layout == null || !canRequest(activity, p) || p in preloads) return
+        if (p.layout == null || !canRequest(activity, p)) return
+        val previous = preloads[p]
+        if (previous != null && !previous.failedToLoad()) return
+        previous?.discard()
 
         val request = Request()
         preloads[p] = request
+        adFlow("preload bắt đầu ${p.key}")
         requestAd(activity.applicationContext, p, request)
 
         handler.postDelayed({
@@ -111,11 +161,13 @@ object NativeAdsUtils {
         val slot = Slot(p, layout)
         slots[container] = slot
 
-        activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+        val observer = object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) {
                 destroySlot(container)
             }
-        })
+        }
+        activity.lifecycle.addObserver(observer)
+        slot.removeObserver = { activity.lifecycle.removeObserver(observer) }
 
         loadIntoSlot(activity, p, container, slot)
     }
@@ -179,35 +231,13 @@ object NativeAdsUtils {
                 return@consume
             }
 
-            val newHost = FrameLayout(activity)
-            AdmobFactory.INSTANCE.populateNativeAdView(
-                activity,
-                ad,
-                slot.layout.layout(),
-                newHost,
-                null,
-                NativeCallback(),
-            )
-
-            val nativeView = newHost.getChildAt(0) as? NativeAdView
-            if (nativeView == null) {
+            if (!render(activity, ad, slot.layout, container)) {
                 release(ad)
                 hideIfEmpty(container, slot)
                 return@consume
             }
 
-            nativeView.formatNativeCallToAction()
-
             val oldAd = slot.shownAd
-            container.removeAllViews()
-            container.addView(
-                newHost,
-                FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                ),
-            )
-            container.isVisible = true
             slot.shownAd = ad
             slot.placement = placement
             release(oldAd)
@@ -228,8 +258,12 @@ object NativeAdsUtils {
                 placement.key,
                 false,
                 NativeCallback(
-                    loaded = { request.complete(it) },
+                    loaded = {
+                        adFlow("native load xong ${placement.key}")
+                        request.complete(it)
+                    },
                     failed = {
+                        adFlow("native load lỗi ${placement.key}")
                         if (fallbackId != null && !request.isDiscarded() &&
                             canRequest(context, placement)
                         ) {
@@ -256,13 +290,14 @@ object NativeAdsUtils {
 
     private fun destroySlot(container: FrameLayout) {
         val slot = slots.remove(container) ?: return
+        slot.removeObserver?.invoke()
         slot.request?.discard()
         container.removeAllViews()
         container.isVisible = false
         release(slot.shownAd)
     }
 
-    private fun release(ad: ContentAd?) {
+    internal fun release(ad: ContentAd?) {
         (ad as? ContentAd.AdmobAd.ApNativeAd)?.nativeAd?.destroy()
     }
 
@@ -272,7 +307,7 @@ object NativeAdsUtils {
     ) : NativeAdCallback {
         override fun onAdLoaded(data: ContentAd) = loaded(data)
         override fun onAdFailedToLoad(loadAdError: LoadAdError) = failed()
-        override fun onAdClicked() = AppOpenManager.skipNext()
+        override fun onAdClicked() = AppOpenResume.skipNext()
         override fun onAdImpression() = Unit
         override fun onAdFailedToShow(adError: AdError) = Unit
         override fun populateNativeAd() = Unit
