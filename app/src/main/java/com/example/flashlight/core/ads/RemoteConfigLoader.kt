@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.example.flashlight.BuildConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigFetchThrottledException
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
@@ -58,10 +59,12 @@ object RemoteConfigLoader {
 
     private fun fetchWithRetry(rc: FirebaseRemoteConfig, attempt: Int) {
         rc.fetchAndActivate().addOnCompleteListener { task ->
+            applyToAdConfig(rc)
+            logFetchResult(rc, attempt, task.isSuccessful, task.isSuccessful && task.result == true)
+
             // (1) Thành công
             if (task.isSuccessful) {
                 Log.d(TAG, "RemoteConfig fetch OK (lần $attempt), có giá trị mới = ${task.result}")
-                applyToAdConfig(rc)
                 initialFetchFinished.complete(Unit)
                 return@addOnCompleteListener
             }
@@ -84,8 +87,35 @@ object RemoteConfigLoader {
 
             // (4) Hết lượt → dùng giá trị đang có (cache lần trước / mặc định)
             Log.w(TAG, "RemoteConfig fetch lỗi $MAX_ATTEMPTS lần, dùng mặc định", error)
-            applyToAdConfig(rc)
             initialFetchFinished.complete(Unit)
         }
+    }
+
+    private fun logFetchResult(
+        rc: FirebaseRemoteConfig,
+        attempt: Int,
+        success: Boolean,
+        activated: Boolean,
+    ) {
+        if (!BuildConfig.DEBUG) return
+
+        val value = rc.getValue(KEY_ADS_CONFIG)
+        val source = when (value.source) {
+            FirebaseRemoteConfig.VALUE_SOURCE_STATIC -> "STATIC"
+            FirebaseRemoteConfig.VALUE_SOURCE_DEFAULT -> "DEFAULT"
+            FirebaseRemoteConfig.VALUE_SOURCE_REMOTE -> "REMOTE"
+            else -> "UNKNOWN(${value.source})"
+        }
+        Log.d(
+            "AdsConfig",
+            "fetchSuccess=$success activated=$activated attempt=$attempt " +
+                "source=$source DEBUG_USER_TYPE=${AdsModeOverride.DEBUG_USER_TYPE}",
+        )
+        Log.d("AdsConfig", "raw ads_config=${value.asString()}")
+        Log.d(
+            "AdsConfig",
+            "config_ads=${AdConfig.remoteFullAds} isFullAds=${AdConfig.isFullAds} " +
+                "interval_between_interstitial=${AdConfig.interIntervalMs} MODE=${AdConfig.debugOverride}",
+        )
     }
 }

@@ -10,5 +10,8 @@ package com.example.flashlight.core.ads
  * Bản release (BuildConfig.DEBUG = false) LUÔN bỏ qua giá trị này và dùng Remote Config.
  */
 object AdsModeOverride {
-    val MODE: AdsMode = AdsMode.FORCE_NORMAL
+    val MODE: AdsMode = AdsMode.AUTO
+
+    // Giả lập attribution trong debug: "paid" / "organic" / null (null: giữ giá trị cũ).
+    val DEBUG_USER_TYPE: String? = "paid"
 }

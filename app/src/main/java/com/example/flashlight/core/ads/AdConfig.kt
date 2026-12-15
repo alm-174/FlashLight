@@ -44,7 +44,7 @@ object AdConfig {
     /** Chỉ có tác dụng ở bản debug; đổi trong [AdsModeOverride.MODE]. */
     val debugOverride: AdsMode get() = if (BuildConfig.DEBUG) AdsModeOverride.MODE else AdsMode.AUTO
 
-    private val remoteFullAds: Boolean
+    internal val remoteFullAds: Boolean
         get() = values[KEY_CONFIG_ADS] as Boolean
 
     val isFullAds: Boolean
