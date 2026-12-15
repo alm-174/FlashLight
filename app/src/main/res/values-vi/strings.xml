@@ -203,4 +203,8 @@
     <string name="language_fr">Tiếng Pháp</string>
     <string name="language_it">Tiếng Ý</string>
     <string name="language_in">Tiếng Indonesia</string>
+    <string name="edge_set_wallpaper">Đặt hình nền</string>
+    <string name="edge_wallpaper_preview">Xem trước</string>
+    <string name="edge_wallpaper_exit_preview">Hiện nút điều khiển hình nền</string>
+    <string name="edge_wallpaper_save_failed">Không lưu được cài đặt viền sáng</string>
 </resources>

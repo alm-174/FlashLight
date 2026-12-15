@@ -14,8 +14,8 @@ import androidx.core.content.ContextCompat
 import com.example.flashlight.MainActivity
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.ads.startOutsideApp
+import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.applySystemBarsPadding
 import com.example.flashlight.core.ui.observeInternet
@@ -34,6 +34,9 @@ class PermissionActivity : AppCompatActivity() {
 
     @Inject
     lateinit var networkMonitor: NetworkMonitor
+
+    private var cameraWasGranted = false
+    private var permissionAdReplaced = false
     private val cameraLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -53,12 +56,28 @@ class PermissionActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarsPadding()
 
-        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_PERMISSION)
+        cameraWasGranted = savedInstanceState?.getBoolean("camera_was_granted")
+            ?: isCameraGranted()
+        permissionAdReplaced =
+            savedInstanceState?.getBoolean("permission_ad_replaced") == true
+
+        val placement = if (permissionAdReplaced) {
+            AdPlacement.NATIVE_PERMISSION_SELECT
+        } else {
+            AdPlacement.NATIVE_PERMISSION
+        }
+        NativeAdsUtils.bind(this, placement, binding.nativeContainer)
 
         setupViews()
         setupListeners()
 
         observeInternet(networkMonitor)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("camera_was_granted", cameraWasGranted)
+        outState.putBoolean("permission_ad_replaced", permissionAdReplaced)
     }
 
     override fun onResume() {
@@ -110,6 +129,18 @@ class PermissionActivity : AppCompatActivity() {
     /** Nơi DUY NHẤT gán trạng thái công tắc và nút Continue. */
     private fun render() {
         val granted = isCameraGranted()
+
+        if (granted && !cameraWasGranted && !permissionAdReplaced) {
+            permissionAdReplaced = true
+            NativeAdsUtils.replace(
+                activity = this,
+                from = AdPlacement.NATIVE_PERMISSION,
+                to = AdPlacement.NATIVE_PERMISSION_SELECT,
+                container = binding.nativeContainer,
+            )
+        }
+        cameraWasGranted = granted
+
         binding.rowCamera.switchStatus.setOnCheckedChangeListener(null)
         binding.rowCamera.switchStatus.isChecked = granted
         binding.rowCamera.switchStatus.setOnCheckedChangeListener { _, isChecked ->

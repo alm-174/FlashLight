@@ -7,6 +7,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnAttach
+import androidx.core.view.updatePadding
 
 /**
  * Edge-to-edge for screens with a LIGHT background: transparent bars with dark icons.
@@ -61,6 +63,23 @@ fun View.applyBottomSystemBarsPadding() {
         windowInsets
     }
     ViewCompat.requestApplyInsets(this)
+}
+
+/**
+ * Cộng chiều cao nav bar (+ cutout) vào padding DƯỚI của view, dùng cho view nằm trong nội dung tràn viền
+ * (vd thẻ thông tin của native full). Tự yêu cầu insets khi view được gắn vào cửa sổ, vì view này
+ * thường được add SAU khi insets đã dispatch xong.
+ */
+fun View.applyBottomSystemBarsInset() {
+    val startBottom = paddingBottom
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, windowInsets ->
+        val bars = windowInsets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        view.updatePadding(bottom = startBottom + bars.bottom)
+        windowInsets
+    }
+    doOnAttach { ViewCompat.requestApplyInsets(it) }
 }
 
 fun View.applySystemBarsAndImePadding() {

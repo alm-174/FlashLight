@@ -12,7 +12,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.ads.admob.R as AdsR
 import com.ads.admob.data.ContentAd
 import com.ads.admob.helper.adnative.NativeAdConfig
 import com.ads.admob.helper.adnative.NativeAdHelper
@@ -25,8 +24,7 @@ import com.ads.admob.listener.InterstitialAdCallback
 import com.ads.admob.listener.NativeAdCallback
 import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
-import com.example.flashlight.core.ads.AppOpenManager
+import com.example.flashlight.core.ads.AppOpenResume
 import com.example.flashlight.core.ads.formatNativeCallToAction
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.gms.ads.AdError
@@ -44,8 +42,6 @@ object SplashAdsFlow {
     private const val NATIVE_VISIBLE_MS = 2_000L
     private const val INTER_READY_CHECK_MS = 50L
 
-    private val nativeLayout = AdsR.layout.layout_native_ad_view_type1
-
     fun start(
         activity: ComponentActivity,
         nativeSlot: FrameLayout,
@@ -53,14 +49,16 @@ object SplashAdsFlow {
         nativeContainer: FrameLayout,
         prepareExit: suspend () -> Unit,
         onInterShown: () -> Unit,
-        onDone: () -> Unit,
+        onDone: (interClosed: Boolean) -> Unit,
     ) {
         val inter = AdPlacement.INTER_SPLASH
         val native = AdPlacement.NATIVE_SPLASH
+        val nativeSize = native.layout ?: NativeLayout.MEDIUM_148
+        val nativeLayout = nativeSize.layout()
         val showInter = AdConfig.canRequest(activity, inter)
         val shimmer = if (AdConfig.canRequest(activity, native)) {
             activity.layoutInflater.inflate(
-                AdsR.layout.loading_native_ad_view_type1,
+                nativeSize.shimmer(),
                 nativeContainer,
                 false,
             ) as ShimmerFrameLayout
@@ -69,7 +67,7 @@ object SplashAdsFlow {
         }
 
         if (AdConfig.canRequest(activity, AdPlacement.NATIVE_FULL_SPLASH)) {
-            AdsManager.preloadNative(activity, AdPlacement.NATIVE_FULL_SPLASH)
+            NativeFullAds.preload(activity, AdPlacement.NATIVE_FULL_SPLASH)
         }
 
         val interHelper = InterstitialAdSplashHelper(
@@ -86,7 +84,9 @@ object SplashAdsFlow {
             ),
         )
 
-        val nativeHelper = if (shimmer != null && nativeFits(activity, nativeSlot, shimmer, availableNativeHeight)) {
+        val nativeHelper = if (
+            shimmer != null && nativeFits(activity, nativeSlot, shimmer, availableNativeHeight, nativeLayout)
+        ) {
             nativeContainer.addView(shimmer)
             nativeContainer.isVisible = true
 
@@ -114,10 +114,11 @@ object SplashAdsFlow {
             nativeContainer.isVisible = false
             nativeContainer.removeAllViews()
         }
+        var interClosed = false
         val done = once {
             stopNative()
             interHelper.cancel()
-            if (!activity.isFinishing && !activity.isDestroyed) onDone()
+            if (!activity.isFinishing && !activity.isDestroyed) onDone(interClosed)
         }
 
         var exitPrepared = false
@@ -138,10 +139,13 @@ object SplashAdsFlow {
 
         interHelper.registerAdListener(object : InterstitialAdCallback {
             override fun onNextAction() = finishInter()
-            override fun onAdClose() = finishInter()
+            override fun onAdClose() {
+                interClosed = true
+                finishInter()
+            }
             override fun onAdFailedToLoad(loadAdError: LoadAdError) = finishInter()
             override fun onAdFailedToShow(adError: AdError) = finishInter()
-            override fun onAdClicked() = AppOpenManager.skipNext()
+            override fun onAdClicked() = AppOpenResume.skipNext()
             override fun onAdLoaded(data: ContentAd) = Unit
 
             override fun onAdImpression() = Unit
@@ -262,6 +266,7 @@ object SplashAdsFlow {
         slot: FrameLayout,
         shimmer: View,
         availableHeight: Int,
+        nativeLayout: Int,
     ): Boolean {
         val width = slot.width
         if (width <= 0 || availableHeight <= 0) return false

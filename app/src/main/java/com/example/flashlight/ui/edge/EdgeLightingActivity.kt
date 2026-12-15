@@ -6,12 +6,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.MotionEvent
-import android.view.View
 import android.widget.CompoundButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -24,8 +22,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.ads.startOutsideApp
+import com.example.flashlight.core.ads.utils.BannerAdsUtils
+import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.utils.setupInterBackToHome
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
 import com.example.flashlight.core.ui.applyGlowThumb
@@ -50,11 +50,7 @@ class EdgeLightingActivity : AppCompatActivity() {
     @Inject
     lateinit var previewState: EdgePreviewState
 
-    @Inject
-    lateinit var placeDetector: EdgePlaceDetector
-
     private var pendingOverlayStart = false
-    private var pendingUsageAccess = false
 
     private val paletteAdapter = ColorPaletteAdapter(
         addIcon = R.drawable.ic_add,
@@ -64,7 +60,7 @@ class EdgeLightingActivity : AppCompatActivity() {
     )
 
     private val categoryAdapter = EdgeCategoryAdapter { viewModel.selectCategory(it) }
-    private val iconAdapter = EdgeIconAdapter { iconId, position -> onBorderIconClick(iconId, position) }
+    private val iconAdapter = EdgeIconAdapter(::selectBorderIcon)
 
     private var draggingSlider = false
     private var currentCategory: EdgeIconCategory? = null
@@ -91,20 +87,6 @@ class EdgeLightingActivity : AppCompatActivity() {
             binding.runRCrawler to RunStyle.R_CRAWLER,
             binding.runSnake to RunStyle.SNAKE,
             binding.runRSnake to RunStyle.R_SNAKE
-        )
-    }
-
-    private data class RunOption(val name: String, val view: TextView, val badge: View)
-
-    // Run style khóa từ mục thứ 3 (None, Rotation miễn phí); mỗi mục khóa có 1 badge riêng trong XML.
-    private val lockedRunOptions by lazy {
-        listOf(
-            RunOption("run", binding.runRun, binding.badgeRunRun.root),
-            RunOption("r_run", binding.runRRun, binding.badgeRunRRun.root),
-            RunOption("crawler", binding.runCrawler, binding.badgeRunCrawler.root),
-            RunOption("r_crawler", binding.runRCrawler, binding.badgeRunRCrawler.root),
-            RunOption("snake", binding.runSnake, binding.badgeRunSnake.root),
-            RunOption("r_snake", binding.runRSnake, binding.badgeRunRSnake.root),
         )
     }
 
@@ -141,27 +123,14 @@ class EdgeLightingActivity : AppCompatActivity() {
         binding = ActivityEdgeLightingBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-
-        // gọi rewward ads
-        val rewardOn = AdsManager.canRequest(this, AdPlacement.REWARD_FUNCTION)
-        iconAdapter.rewardOn = rewardOn
-        binding.tvAdBadge.isVisible = rewardOn
-        if (rewardOn) AdsManager.preloadRewarded(this, AdPlacement.REWARD_FUNCTION)
         binding.rootEdge.fitSystemBars()
 
-        AdsManager.loadNativeCollapse(
-            activity = this,
-            wrapper = binding.collapseWrapper,
-            slot = binding.collapseSlot,
-            closeButton = binding.btnCloseCollapse,
-            placement = AdPlacement.NATIVE_COLLAPSE,
-        )
+        BannerAdsUtils.load(this, AdPlacement.BANNER_COLLAP_EDIT, binding.bannerContainer)
 
         binding.header.tvTitle.setText(R.string.edge_title)
-        binding.header.btnBack.setOnClickListener { finish() }
+        setupInterBackToHome(binding.header.btnBack)
 
         pendingOverlayStart = savedInstanceState?.getBoolean(KEY_PENDING_OVERLAY, false) ?: false
-        pendingUsageAccess = savedInstanceState?.getBoolean(KEY_PENDING_USAGE, false) ?: false
 
         binding.rvColors.setupPalette(paletteAdapter)
         binding.btnEditColors.setOnClickListener { EditColorsDialog.show(supportFragmentManager) }
@@ -170,20 +139,19 @@ class EdgeLightingActivity : AppCompatActivity() {
             viewModel.addColor(ColorPickerDialog.colorFrom(result))
         }
 
-        supportFragmentManager.setFragmentResultListener(DisplayModeDialog.REQUEST_KEY, this) { _, result ->
+        supportFragmentManager.setFragmentResultListener(
+            DisplayModeDialog.REQUEST_KEY,
+            this,
+        ) { _, result ->
             val modes = DisplayModeDialog.modesFrom(result)
-            lifecycleScope.launch {
-                viewModel.applyDisplayModes(modes).join()
-                if (modes.isNotEmpty()) {
-                    startOverlayIfAllowed()
-                    // Chỉ cần phân biệt màn hình chính với app khác khi bật đúng 1 trong 2 chế độ HOME / OVERLAY.
-                    val needsUsageAccess = (DisplayMode.HOME in modes) xor (DisplayMode.OVERLAY in modes)
-                    if (needsUsageAccess && !placeDetector.hasUsageAccess()) {
-                        askUsageAccess()
-                    }
-                } else {
-                    EdgeOverlayService.stop(this@EdgeLightingActivity)
-                }
+            if (modes.isNotEmpty()) {
+                startActivity(
+                    Intent(this, EdgeSetWallpaperActivity::class.java)
+                        .putStringArrayListExtra(
+                            EdgeSetWallpaperActivity.EXTRA_MODES,
+                            ArrayList(modes.map { it.name }),
+                        ),
+                )
             }
         }
 
@@ -206,16 +174,6 @@ class EdgeLightingActivity : AppCompatActivity() {
         })
 
         runButtons.forEach { (view, style) -> view.setOnClickListener { viewModel.setRunStyle(style) } }
-        lockedRunOptions.forEach { option ->
-            option.view.setOnClickListener {
-                val key = EdgeUnlock.runKey(option.name)
-                if (!rewardOn || key in viewModel.unlockedKeys.value) {
-                    selectRunStyle(option.view)
-                } else {
-                    unlockWithReward(key) { selectRunStyle(option.view) }
-                }
-            }
-        }
         notchOptions.forEach { (style, option) ->
             val (optionBinding, iconRes, stringRes) = option
             optionBinding.ivNotch.setImageResource(iconRes)
@@ -226,24 +184,12 @@ class EdgeLightingActivity : AppCompatActivity() {
         setupSliders()
         binding.switchEnable.setOnCheckedChangeListener(enableListener)
 
-        binding.btnApply.setOnClickListener {
-            if (!rewardOn) {
-                showDisplayModeDialog()
-                return@setOnClickListener
-            }
-            var earned = false
+        InterAdsUtils.preload(this, AdPlacement.INTER_APPLY)
 
-            AdsManager.showRewarded(
-                activity = this,
-                placement = AdPlacement.REWARD_FUNCTION,
-                onRewarded = { earned = true },            // 1) chỉ ghi nhận
-                onClosed = {                               // 2) ad đóng xong mới mở UI
-                    if (earned) showDisplayModeDialog()
-                },
-                onUnavailable = {
-                    Toast.makeText(this, R.string.ad_not_ready, Toast.LENGTH_SHORT).show()
-                },
-            )
+        binding.btnApply.setOnClickListener {
+            InterAdsUtils.show(this, AdPlacement.INTER_APPLY) {
+                showDisplayModeDialog()
+            }
         }
 
         lifecycleScope.launch {
@@ -252,33 +198,22 @@ class EdgeLightingActivity : AppCompatActivity() {
                     .collect { (config, category) -> render(config, category) }
             }
         }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.unlockedKeys.collect { unlocked ->
-                    iconAdapter.unlockedKeys = unlocked
-                    updateRunStyleBadges(unlocked)
-                }
-            }
-        }
-
     }
 
     override fun onStart() {
         super.onStart()
         // Báo cho Service tạm ẩn lớp overlay trong lúc người dùng đang xem trước ngay tại màn này.
-        previewState.set(true)
+        previewState.onPreviewStarted()
     }
 
     override fun onStop() {
-        previewState.set(false)
+        previewState.onPreviewStopped()
         super.onStop()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_PENDING_OVERLAY, pendingOverlayStart)
-        outState.putBoolean(KEY_PENDING_USAGE, pendingUsageAccess)
     }
 
     override fun onResume() {
@@ -287,18 +222,6 @@ class EdgeLightingActivity : AppCompatActivity() {
             EdgeOverlayService.start(this)
         }
         pendingOverlayStart = false
-
-        if (pendingUsageAccess) {
-            pendingUsageAccess = false
-            // Nếu người dùng không cấp Usage access, Service vẫn chạy bình thường (nhưng foreground null → xem là APPS, không tách được HOME và APPS).
-            if (placeDetector.hasUsageAccess() &&
-                viewModel.config.value.enabled &&
-                viewModel.config.value.displayModes.isNotEmpty() &&
-                Settings.canDrawOverlays(this)
-            ) {
-                EdgeOverlayService.start(this)
-            }
-        }
     }
 
     private fun setupSliders() {
@@ -378,19 +301,6 @@ class EdgeLightingActivity : AppCompatActivity() {
         }
     }
 
-    private fun askUsageAccess() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.edge_usage_access_title)
-            .setMessage(getString(R.string.edge_usage_access_message, getString(R.string.app_name)))
-            .setPositiveButton(R.string.edge_usage_access_open) { _, _ ->
-                pendingUsageAccess = true
-                startOutsideApp(placeDetector.usageAccessIntent())
-            }
-            // Nếu người dùng chọn Cancel không cấp quyền, viền vẫn chạy (nhưng foreground trả null → HOME và APPS cùng bị coi là APPS).
-            .setNegativeButton(R.string.ft_cancel, null)
-            .show()
-    }
-
     private fun openAddColor() {
         ColorPickerDialog.show(
             supportFragmentManager,
@@ -414,18 +324,10 @@ class EdgeLightingActivity : AppCompatActivity() {
     }
 
     private fun showDisplayModeDialog() {
-        if (supportFragmentManager.findFragmentByTag(DisplayModeDialog.TAG) != null) return
+        val manager = supportFragmentManager
+        if (manager.isStateSaved || manager.findFragmentByTag(DisplayModeDialog.TAG) != null) return
         DisplayModeDialog.newInstance(viewModel.config.value.displayModes)
-            .show(supportFragmentManager, DisplayModeDialog.TAG)
-    }
-
-    private fun onBorderIconClick(iconRes: Int, position: Int) {
-        val key = EdgeUnlock.borderKey(this, iconRes)
-        if (!iconAdapter.rewardOn || !EdgeUnlock.isLocked(position, key, viewModel.unlockedKeys.value)) {
-            selectBorderIcon(iconRes)
-            return
-        }
-        unlockWithReward(key) { selectBorderIcon(iconRes) }
+            .showNow(manager, DisplayModeDialog.TAG)
     }
 
     private fun selectBorderIcon(iconRes: Int) {
@@ -433,38 +335,9 @@ class EdgeLightingActivity : AppCompatActivity() {
         viewModel.toggleIcon(EdgeIconRes.nameOf(this, iconRes))
     }
 
-    private fun selectRunStyle(view: TextView) {
-        runButtons[view]?.let { viewModel.setRunStyle(it) }
-    }
-
-    private fun updateRunStyleBadges(unlocked: Set<String>) {
-        lockedRunOptions.forEach { option ->
-            option.badge.isVisible = iconAdapter.rewardOn && EdgeUnlock.runKey(option.name) !in unlocked
-        }
-    }
-
-    private fun unlockWithReward(key: String, afterUnlocked: () -> Unit) {
-        var earned = false
-        AdsManager.showRewarded(
-            activity = this,
-            placement = AdPlacement.REWARD_FUNCTION,
-            onRewarded = {
-                earned = true
-                viewModel.unlock(key)          // (1) LƯU ngay khi SDK xác nhận
-            },
-            onClosed = {
-                if (earned) afterUnlocked()    // (2) cập nhật GIAO DIỆN khi quảng cáo đã đóng
-            },
-            onUnavailable = {
-                Toast.makeText(this, R.string.ad_not_ready, Toast.LENGTH_SHORT).show()
-            },
-        )
-    }
-
     companion object {
         const val KEY_ADD_COLOR = "edge_add_color"
         private const val KEY_PENDING_OVERLAY = "pending_overlay_start"
-        private const val KEY_PENDING_USAGE = "pending_usage_access"
         private const val ICON_SPAN_COUNT = 6
         private const val MAX_ICON_ROWS = 6
     }

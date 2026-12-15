@@ -202,4 +202,8 @@
     <string name="language_fr">फ़्रेंच</string>
     <string name="language_it">इतालवी</string>
     <string name="language_in">इंडोनेशियाई</string>
+    <string name="edge_set_wallpaper">वॉलपेपर सेट करें</string>
+    <string name="edge_wallpaper_preview">पूर्वावलोकन</string>
+    <string name="edge_wallpaper_exit_preview">वॉलपेपर के नियंत्रण दिखाएँ</string>
+    <string name="edge_wallpaper_save_failed">किनारे की रोशनी की सेटिंग सेव नहीं हो सकी</string>
 </resources>

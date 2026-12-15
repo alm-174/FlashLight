@@ -11,7 +11,6 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -138,8 +137,12 @@ class DisplayModeDialog : DarkDialog() {
         render()
 
         binding.btnApply.setOnClickListener {
-            setFragmentResult(REQUEST_KEY, bundleOf(RESULT_MODES to ArrayList(selected.map { it.name })))
-            dismiss()
+            val manager = parentFragmentManager
+            if (selected.isEmpty() || manager.isStateSaved) return@setOnClickListener
+
+            val result = bundleOf(RESULT_MODES to ArrayList(selected.map { it.name }))
+            dismissNow()
+            manager.setFragmentResult(REQUEST_KEY, result)
         }
         binding.btnCancel.setOnClickListener { dismiss() }
     }

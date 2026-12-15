@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shimmer của native_small_paid: ô nút 48dp ở trên; dưới là cột chữ (bên trái) + ô media 170x120 (bên phải). -->
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/shimmerContainerNative"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:shimmer_auto_start="true"
+    app:shimmer_base_alpha="0.5"
+    app:shimmer_duration="1200">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_native_skeleton"
+            android:backgroundTint="@color/white_20" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:minHeight="120dp"
+                android:orientation="vertical">
+
+                <!-- Ô tròn AdChoices -->
+                <View
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/bg_native_skeleton_circle"
+                    android:backgroundTint="@color/white_20" />
+
+                <!-- Nhãn Ad -->
+                <View
+                    android:layout_width="80dp"
+                    android:layout_height="12dp"
+                    android:background="@drawable/bg_native_skeleton"
+                    android:backgroundTint="@color/white_20" />
+
+                <View
+                    android:layout_width="108dp"
+                    android:layout_height="14dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_native_skeleton"
+                    android:backgroundTint="@color/white_20" />
+
+                <View
+                    android:layout_width="65dp"
+                    android:layout_height="10dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_native_skeleton"
+                    android:backgroundTint="@color/white_20" />
+
+                <View
+                    android:layout_width="95dp"
+                    android:layout_height="10dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_native_skeleton"
+                    android:backgroundTint="@color/white_20" />
+
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="170dp"
+                android:layout_height="120dp"
+                app:cardBackgroundColor="@color/white_20"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:cardPreventCornerOverlap="false"
+                app:strokeWidth="0dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.facebook.shimmer.ShimmerFrameLayout>

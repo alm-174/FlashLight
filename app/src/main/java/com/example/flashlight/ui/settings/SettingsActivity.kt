@@ -15,9 +15,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.ads.admob.cmp.ConsentManager
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
@@ -25,14 +22,12 @@ import com.example.flashlight.core.ads.startOutsideApp
 import com.example.flashlight.core.ads.utils.InterAdsUtils
 import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.ads.utils.setupInterBackToHome
-import com.example.flashlight.core.data.PrivacyOptionsStore
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivitySettingsBinding
 import com.example.flashlight.databinding.ViewSettingsRowBinding
 import com.example.flashlight.ui.language.LanguageActivity
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
 
@@ -40,8 +35,6 @@ import javax.inject.Inject
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
-
-    @Inject lateinit var privacyOptionsStore: PrivacyOptionsStore
 
     @Inject
     lateinit var networkMonitor: NetworkMonitor
@@ -60,16 +53,6 @@ class SettingsActivity : AppCompatActivity() {
         applyInsets()
         setupRows()
         setupClicks()
-
-        binding.rowPrivacy.root.isVisible = false
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                privacyOptionsStore.flow.collect { required ->
-                    binding.rowPrivacy.root.isVisible = required
-                }
-            }
-        }
 
         observeInternet(networkMonitor)
     }
@@ -94,7 +77,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowLanguage.tvValue.isVisible = true
         binding.rowShare.bind(R.drawable.ic_share, R.string.settings_share)
         binding.rowRate.bind(R.drawable.ic_rate, R.string.settings_rate)
-        binding.rowPrivacy.bind(R.drawable.ic_privacy, R.string.settings_privacy_options)
+        binding.rowPrivacy.bind(R.drawable.ic_privacy, R.string.settings_privacy)
         binding.rowPolicy.bind(R.drawable.ic_policy, R.string.settings_policy)
     }
 
@@ -121,6 +104,9 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
         binding.rowPrivacy.root.setOnClickListener {
+            openUrl(getString(R.string.privacy_policy_url))
+        }
+        binding.rowPolicy.root.setOnClickListener {
             ConsentManager.getInstance(this).launchPrivacyForm { error ->
                 error?.let { Log.w("Ads", "Privacy options: ${it.message}") }
             }
@@ -129,7 +115,6 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun currentLanguageName(): String {
         val locale = AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()
-        // Tên ngôn ngữ viết bằng chính ngôn ngữ đó: "Deutsch", "Tiếng Việt"...
         return locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
     }
 

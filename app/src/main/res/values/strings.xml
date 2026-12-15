@@ -27,7 +27,7 @@
     <string name="common_status_off">Status: Off</string>
 
     <!-- Splash -->
-    <string name="splash_title">Flashlight</string>
+    <string name="splash_title">FlashLight</string>
     <string name="percent_format" translatable="false">%d%%</string>
 
     <!-- Language -->

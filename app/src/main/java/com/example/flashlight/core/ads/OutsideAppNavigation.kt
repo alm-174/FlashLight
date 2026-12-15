@@ -10,11 +10,11 @@ import android.util.Log
  * Tự báo AppOpenManager bỏ qua lần quay lại tới.
  */
 fun Activity.startOutsideApp(intent: Intent) {
-    AppOpenManager.skipNext()
+    AppOpenResume.skipNext()
     try {
         startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        AppOpenManager.cancelSkip()        // không mở được → người dùng không rời app
+        AppOpenResume.cancelSkip()        // không mở được → người dùng không rời app
         Log.w("Ads", "Không mở được: $intent", e)
     }
 }

@@ -202,4 +202,8 @@
     <string name="language_fr">Français</string>
     <string name="language_it">Italien</string>
     <string name="language_in">Indonésien</string>
+    <string name="edge_set_wallpaper">Définir le fond d’écran</string>
+    <string name="edge_wallpaper_preview">Aperçu</string>
+    <string name="edge_wallpaper_exit_preview">Afficher les commandes du fond d’écran</string>
+    <string name="edge_wallpaper_save_failed">Impossible d’enregistrer les paramètres d’éclairage des bords</string>
 </resources>

@@ -21,7 +21,7 @@
             android:maxLines="1"
             android:textAllCaps="false"
             android:textColor="@color/on_primary"
-            app:fontFamily="@font/plus_jakarta_sans_semibold"
+            app:fontFamily="@font/lexend_medium"
             android:textSize="16sp"
             app:backgroundTint="@color/primary" />
 
@@ -40,6 +40,13 @@
                 android:layout_marginEnd="8dp"
                 android:gravity="center_vertical"
                 android:minHeight="120dp">
+
+                <!-- AdChoices: ngay trên nhãn Ad (theo thiết kế) -->
+                <com.google.android.gms.ads.nativead.AdChoicesView
+                    android:id="@+id/ad_choices"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginBottom="4dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

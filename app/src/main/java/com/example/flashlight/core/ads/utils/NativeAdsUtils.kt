@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +20,7 @@ import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsInitializer
 import com.example.flashlight.core.ads.AppOpenResume
 import com.example.flashlight.core.ads.formatNativeCallToAction
+import com.example.flashlight.core.ui.applyBottomSystemBarsInset
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.AdChoicesView
@@ -57,6 +59,9 @@ object NativeAdsUtils {
             nativeView.adChoicesView = nativeView.findViewById<AdChoicesView>(R.id.ad_choices)
             nativeView.mediaView?.setImageScaleType(ImageView.ScaleType.CENTER_CROP)
             nativeView.findViewById<ImageView>(R.id.ad_app_icon)?.clipToOutline = true
+            // Native full tràn viền: thẻ thông tin ở đáy phải tự cộng chiều cao nav bar
+            // (các màn chứa nó không padding, vì media cần tràn xuống tận đáy).
+            nativeView.findViewById<View>(R.id.ad_bottom_card)?.applyBottomSystemBarsInset()
         }
 
         container.removeAllViews()

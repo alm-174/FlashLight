@@ -1,50 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Root là FrameLayout không clip để bàn tay (ivHand) chờm ra ngoài card được:
+     MaterialCardView luôn cắt nội dung con theo khung của nó.
+     Click / pressed / selected nằm ở root (itemView): card chỉ để vẽ nền và nhận lại trạng thái từ root
+     nhờ duplicateParentState, nên adapter vẫn dùng holder.itemView / binding.root như cũ. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="@style/Widget.App.Card"
     android:layout_width="match_parent"
     android:layout_height="@dimen/language_item_height"
     android:clickable="true"
-    android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    app:cardCornerRadius="@dimen/radius_language_item">
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:focusable="true">
 
-    <LinearLayout
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.App.Card"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/space_12"
-        android:paddingTop="@dimen/space_8"
-        android:paddingEnd="@dimen/space_8"
-        android:paddingBottom="@dimen/space_8">
+        android:layout_height="@dimen/language_item_height"
+        android:duplicateParentState="true"
+        android:foreground="?attr/selectableItemBackground"
+        app:cardCornerRadius="@dimen/radius_language_item">
 
-        <ImageView
-            android:id="@+id/ivIcon"
-            android:layout_width="@dimen/icon_large"
-            android:layout_height="@dimen/icon_large"
-            android:contentDescription="@null"
-            tools:src="@drawable/ic_back" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_12"
+            android:paddingTop="@dimen/space_8"
+            android:paddingEnd="@dimen/space_8"
+            android:paddingBottom="@dimen/space_8">
 
-        <TextView
-            android:id="@+id/tvName"
-        android:maxLines="1"
-            android:ellipsize="end"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_12"
-            android:layout_weight="1"
-            android:textAppearance="@style/TextAppearance.App.Subhead"
-            android:textColor="@color/text_primary"
-            tools:text="English" />
+            <ImageView
+                android:id="@+id/ivIcon"
+                android:layout_width="@dimen/icon_large"
+                android:layout_height="@dimen/icon_large"
+                android:contentDescription="@null"
+                tools:src="@drawable/ic_back" />
 
-        <ImageView
-            android:id="@+id/ivCheck"
-            android:layout_width="@dimen/icon_small"
-            android:layout_height="@dimen/icon_small"
-            android:contentDescription="@null"
-            android:duplicateParentState="true"
-            android:src="@drawable/selector_check_icon" />
-    </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:id="@+id/tvName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_12"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.App.Subhead"
+                android:textColor="@color/text_primary"
+                tools:text="English" />
+
+            <ImageView
+                android:id="@+id/ivCheck"
+                android:layout_width="@dimen/icon_small"
+                android:layout_height="@dimen/icon_small"
+                android:contentDescription="@null"
+                android:duplicateParentState="true"
+                android:src="@drawable/selector_check_icon" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Bàn tay trỏ: vẽ SAU card nên nằm trên card. Kích thước gốc của vector 25x29dp.
+         Đầu ngón (góc trên trái) ở ngay dưới tâm nút tròn, thân tay chờm xuống dưới đáy card (~11dp,
+         nhỏ hơn khoảng cách giữa 2 hàng list_item_gap = 12dp nên không đè lên hàng kế). -->
+    <ImageView
+        android:id="@+id/ivHand"
+        android:layout_width="25dp"
+        android:layout_height="29dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="42dp"
+        android:layout_marginEnd="-2dp"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_hand_pointer"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+</FrameLayout>

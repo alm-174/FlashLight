@@ -2,11 +2,8 @@ package com.example.flashlight.ui.screenlight
 
 import android.os.Bundle
 import android.view.WindowManager
-import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.enterImmersiveMode
 import com.example.flashlight.core.ui.observeInternet
@@ -32,21 +29,11 @@ class ScreenLightPlayActivity : AppCompatActivity() {
         setContentView(binding.root)
         enterImmersiveMode()
 
-        AdsManager.preloadInter(this, AdPlacement.INTER_BACK)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        binding.btnClose.setOnClickListener { exitWithAd() }
+        binding.btnClose.setOnClickListener { finish() }
 
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : OnBackPressedCallback(true) {
-
-                override fun handleOnBackPressed() {
-                    exitWithAd()
-                }
-            }
-        )
 
         binding.rootPlay.setOnClickListener {
             binding.btnClose.animate().alpha(if (binding.btnClose.alpha > 0f) 0f else 1f).start()
@@ -63,7 +50,4 @@ class ScreenLightPlayActivity : AppCompatActivity() {
         observeInternet(networkMonitor)
     }
 
-    private fun exitWithAd() {
-        AdsManager.showInterThen(this, AdPlacement.INTER_BACK) { finish() }
-    }
 }

@@ -11,7 +11,8 @@ import androidx.core.view.isInvisible
 import androidx.fragment.app.commit
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
+import com.example.flashlight.core.ads.utils.setupInterBackToHome
+import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivityFlashBinding
@@ -43,10 +44,11 @@ class FlashActivity : AppCompatActivity(){
         binding = ActivityFlashBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.topBar.fitSystemBars(bottom = false)
-        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_CUSTOM)
+        binding.flashContentScroll.fitSystemBars(top = false)
+        NativeAdsUtils.bind(this, AdPlacement.NATIVE_FEATURE, binding.nativeContainer)
 
         binding.header.tvTitle.setText(R.string.flash_title)
-        binding.header.btnBack.setOnClickListener { finish() }
+        setupInterBackToHome(binding.header.btnBack)
 
         tabs.forEach { (mode, tab) ->
             tab.ivIcon.setImageResource(mode.iconRes)

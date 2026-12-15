@@ -202,4 +202,8 @@
     <string name="language_fr">Francese</string>
     <string name="language_it">Italiano</string>
     <string name="language_in">Indonesiano</string>
+    <string name="edge_set_wallpaper">Imposta sfondo</string>
+    <string name="edge_wallpaper_preview">Anteprima</string>
+    <string name="edge_wallpaper_exit_preview">Mostra i controlli dello sfondo</string>
+    <string name="edge_wallpaper_save_failed">Impossibile salvare le impostazioni di illuminazione dei bordi</string>
 </resources>

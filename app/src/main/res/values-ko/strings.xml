@@ -202,4 +202,8 @@
     <string name="language_fr">프랑스어</string>
     <string name="language_it">이탈리아어</string>
     <string name="language_in">인도네시아어</string>
+    <string name="edge_set_wallpaper">배경화면 설정</string>
+    <string name="edge_wallpaper_preview">미리보기</string>
+    <string name="edge_wallpaper_exit_preview">배경화면 조작 버튼 표시</string>
+    <string name="edge_wallpaper_save_failed">테두리 조명 설정을 저장할 수 없습니다</string>
 </resources>

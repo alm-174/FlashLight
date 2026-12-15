@@ -7,6 +7,7 @@ import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -15,11 +16,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.flashlight.R
+import com.example.flashlight.core.ads.AdConfig
+import com.example.flashlight.core.ads.AdPlacement
+import com.example.flashlight.core.ads.AdsInitializer
+import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.ui.VerticalSpaceItemDecoration
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
 import com.example.flashlight.core.ui.fitSystemBars
@@ -88,7 +94,9 @@ class SelectAppViewModel @Inject constructor(
 class SelectAppActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySelectAppBinding
     private val viewModel: SelectAppViewModel by viewModels()
-    private val adapter = AppAdapter { viewModel.toggle(it) }
+    private val firstApps = AppAdapter { viewModel.toggle(it) }
+    private val remainingApps = AppAdapter { viewModel.toggle(it) }
+    private val adRow = SelectAppAdRowAdapter(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -109,7 +117,7 @@ class SelectAppActivity : AppCompatActivity() {
             val spacePx = resources.getDimensionPixelSize(R.dimen.list_item_gap)
             binding.rvApps.addItemDecoration(VerticalSpaceItemDecoration(spacePx))
         }
-        binding.rvApps.adapter = adapter
+        binding.rvApps.adapter = ConcatAdapter(firstApps, adRow, remainingApps)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -117,13 +125,59 @@ class SelectAppActivity : AppCompatActivity() {
                     .collect { (apps, selected) ->
                         binding.progress.isVisible = apps == null
                         binding.btnDone.isVisible = apps != null && selected.isNotEmpty()
-                        adapter.submitList(apps.orEmpty().map { it to (it.packageName in selected) })
+                        val rows = apps.orEmpty().map { it to (it.packageName in selected) }
+                        val showAd = rows.size >= 4 && AdsInitializer.isReady &&
+                            AdConfig.canRequest(
+                                this@SelectAppActivity, AdPlacement.NATIVE_CARD_SELECT_APP,
+                            )
+
+                        if (!showAd) adRow.setVisible(false)
+                        firstApps.submitList(rows.take(4)) {
+                            adRow.setVisible(showAd)
+                        }
+                        remainingApps.submitList(rows.drop(4))
                     }
             }
         }
     }
 }
 
+
+private class SelectAppAdRowAdapter(
+    private val activity: AppCompatActivity,
+) : RecyclerView.Adapter<SelectAppAdRowAdapter.Holder>() {
+
+    private var visible = false
+
+    fun setVisible(value: Boolean) {
+        if (visible == value) return
+        visible = value
+        if (value) notifyItemInserted(0) else notifyItemRemoved(0)
+    }
+
+    override fun getItemCount(): Int = if (visible) 1 else 0
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+        val container = FrameLayout(parent.context).apply {
+            layoutParams = RecyclerView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+        }
+        return Holder(container)
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int) {
+        NativeAdsUtils.bind(activity, AdPlacement.NATIVE_CARD_SELECT_APP, holder.container)
+    }
+
+    override fun onViewRecycled(holder: Holder) {
+        NativeAdsUtils.unbind(holder.container)
+        super.onViewRecycled(holder)
+    }
+
+    class Holder(val container: FrameLayout) : RecyclerView.ViewHolder(container)
+}
 
 private class AppAdapter(
     private val onToggle: (String) -> Unit

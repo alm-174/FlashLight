@@ -4,22 +4,15 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
-import android.view.ViewGroup
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsInitializer
-import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.DotGridDrawable
 import com.example.flashlight.core.ui.observeInternet
@@ -32,10 +25,11 @@ import com.example.flashlight.ui.led.LedActivity
 import com.example.flashlight.ui.led.LedPlayActivity
 import com.example.flashlight.ui.screenlight.ScreenLightActivity
 import com.example.flashlight.ui.settings.SettingsActivity
-import com.example.flashlight.core.ads.AppOpenManager
+import com.example.flashlight.core.ads.AppOpenResume
 import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.utils.NativeAdsUtils
+import com.example.flashlight.core.ads.utils.NativeFullAds
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -57,11 +51,10 @@ class HomeActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         if (AdsInitializer.isReady) {
-            AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_CUSTOM)
-            AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
+            // Native SMALL giữa hàng Flash/Alert và card ScreenLight. NativeAdsUtils tự ẩn container
+            // khi placement tắt và tự hủy quảng cáo ở onDestroy.
+            NativeAdsUtils.bind(this, AdPlacement.NATIVE_CUSTOM, binding.nativeContainer)
             InterAdsUtils.preload(this, AdPlacement.INTER_HOME)
-            AppOpenManager.preload()
-            AdsManager.preloadNative(this, AdPlacement.NATIVE_FULL_AFTER_INTER)
         }
 
         applyInsets()
@@ -72,6 +65,12 @@ class HomeActivity : AppCompatActivity() {
 
 
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppOpenResume.start(this)
+        NativeFullAds.preload(this, AdPlacement.NATIVE_FULL_AFTER_INTER)
     }
 
     /** Cộng chiều cao thanh trạng thái / thanh điều hướng vào padding SẴN CÓ của nội dung. */
@@ -113,8 +112,9 @@ class HomeActivity : AppCompatActivity() {
 
 
     private fun openWithInter(target: Class<out Activity>) {
-        InterAdsUtils.show(this, AdPlacement.INTER_HOME, nativeFullAfter = true) {
-            startActivity(Intent(this, target))
+        val destination = Intent(this, target)
+        InterAdsUtils.show(this, AdPlacement.INTER_HOME, nativeFullDestination = destination) {
+            startActivity(destination)
         }
     }
 

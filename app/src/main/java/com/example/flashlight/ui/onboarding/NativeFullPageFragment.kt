@@ -3,29 +3,28 @@ package com.example.flashlight.ui.onboarding
 import android.os.Bundle
 import android.view.View
 import androidx.core.os.bundleOf
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.NativeAdBinder
-import com.example.flashlight.databinding.ActivityNativeFullBinding
-import com.google.android.gms.ads.nativead.NativeAdView
+import com.example.flashlight.core.ads.utils.NativeFullAds
+import com.example.flashlight.databinding.DialogNativeFullBinding
+import com.example.flashlight.ui.ads.applyCloseStatusBarInset
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
+class NativeFullPageFragment : Fragment(R.layout.dialog_native_full) {
 
-    private var _binding: ActivityNativeFullBinding? = null
+    private var _binding: DialogNativeFullBinding? = null
     private val binding get() = _binding!!
 
     private var canClose = false
     private var countdownJob: Job? = null
+    private var skipJob: Job? = null
+    private var adBound = false
     private var tvCountdown: android.widget.TextView? = null
     private var btnClose: android.widget.ImageView? = null
 
@@ -39,33 +38,30 @@ class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        _binding = ActivityNativeFullBinding.bind(view)
+        _binding = DialogNativeFullBinding.bind(view)
+        binding.applyCloseStatusBarInset()
 
-        // (1) Tránh status bar / navigation bar (Onboarding bật edge-to-edge)
-        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(top = bars.top, bottom = bars.bottom)
-            insets
-        }
-        ViewCompat.requestApplyInsets(view)
-
-        // (2) Mượn quảng cáo từ Activity và hiển thị
-        val ad = host.fullAdFor(placement)
-        if (ad != null) {
-            val adView = layoutInflater.inflate(R.layout.native_ad_full, binding.adSlot, false) as NativeAdView
-            NativeAdBinder.bind(ad, adView)
-            binding.adSlot.addView(adView)
-            tvCountdown = adView.findViewById(R.id.tvCountdown)
-            btnClose = adView.findViewById(R.id.btnClose)
-            btnClose?.setOnClickListener { host.goNext() }
-        } else {
-            canClose = true     // không có ad (hiếm) → cho qua luôn
+        adBound = NativeFullAds.bind(host, placement, binding.adContainer)
+        if (adBound) {
+            tvCountdown = binding.tvCountdown
+            btnClose = binding.btnClose
+            btnClose?.setOnClickListener { host.goNextFromFull(placement) }
         }
     }
 
-    // (3) Chỉ trang ĐANG HIỂN THỊ mới ở trạng thái RESUMED (ViewPager2 tự làm vậy)
     override fun onResume() {
         super.onResume()
+        if (!adBound) {
+            view?.post {
+                if (isResumed) host.goNextFromFull(placement)
+            }
+            return
+        }
+        skipJob = viewLifecycleOwner.lifecycleScope.launch {
+            delay(AdConfig.obdAutoSkipMs)
+            host.goNextFromFull(placement)
+        }
+
         val delayMs = AdConfig.closeDelayFullMs
         when {
             delayMs < 0 -> {
@@ -93,6 +89,7 @@ class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
 
     override fun onPause() {
         countdownJob?.cancel()
+        skipJob?.cancel()
         host.setSwipeEnabled(true)
         super.onPause()
     }
@@ -105,7 +102,11 @@ class NativeFullPageFragment : Fragment(R.layout.activity_native_full) {
     }
 
     override fun onDestroyView() {
-        binding.adSlot.removeAllViews()
+        NativeFullAds.unbind(binding.adContainer)
+        tvCountdown = null
+        btnClose = null
+        canClose = false
+        adBound = false
         _binding = null
         super.onDestroyView()
     }

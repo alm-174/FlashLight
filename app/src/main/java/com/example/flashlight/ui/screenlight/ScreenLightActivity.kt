@@ -10,7 +10,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
+import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.utils.NativeAdsUtils
+import com.example.flashlight.core.ads.utils.setupInterBackToHome
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
@@ -54,17 +56,19 @@ class ScreenLightActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.rootScreenLight.fitSystemBars()
 
-        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_CUSTOM)
+        NativeAdsUtils.bind(this, AdPlacement.NATIVE_FEATURE, binding.nativeContainer)
 
-        AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
+        InterAdsUtils.preload(this, AdPlacement.INTER_PLAY)
 
         binding.header.tvTitle.setText(R.string.screenlight_title)
-        binding.header.btnBack.setOnClickListener { finish() }
+        setupInterBackToHome(binding.header.btnBack)
 
         previewBackground.cornerRadius = dpToPx(20f)
         binding.preview.background = previewBackground
         binding.btnPlay.setOnClickListener {
-            startActivity(Intent(this, ScreenLightPlayActivity::class.java))
+            InterAdsUtils.show(this, AdPlacement.INTER_PLAY) {
+                startActivity(Intent(this, ScreenLightPlayActivity::class.java))
+            }
         }
 
         binding.rvColors.setupPalette(paletteAdapter)

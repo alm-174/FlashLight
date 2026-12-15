@@ -425,10 +425,8 @@
                 android:id="@+id/nativeContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/ft_card_gap">
-
-                <include layout="@layout/native_loading_medium" />
-            </FrameLayout>
+                android:layout_marginTop="@dimen/ft_card_gap"
+                android:visibility="gone" />
 
             <!-- ========== THẺ SCREENLIGHT ========== -->
             <LinearLayout
@@ -744,13 +742,4 @@
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <FrameLayout
-        android:id="@+id/bannerContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="50dp">
-
-        <include layout="@layout/view_banner_loading" />
-    </FrameLayout>
 </LinearLayout>

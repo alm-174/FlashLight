@@ -17,8 +17,7 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import com.example.flashlight.R
-import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
+import com.example.flashlight.core.ads.utils.setupInterBackToHome
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.torch.TorchController
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
@@ -60,7 +59,6 @@ class CameraActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.rootCamera.fitSystemBars()
 
-        AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
 
         setupControls()
 
@@ -74,7 +72,7 @@ class CameraActivity : AppCompatActivity() {
     }
 
     private fun setupControls() {
-        binding.btnClose.setOnClickListener { finish() }
+        setupInterBackToHome(binding.btnClose)
         binding.btnCapture.setOnClickListener { takePhoto() }
         binding.btnTorch.setOnClickListener { toggleTorch() }
 

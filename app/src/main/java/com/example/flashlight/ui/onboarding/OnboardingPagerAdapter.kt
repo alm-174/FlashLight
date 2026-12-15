@@ -26,4 +26,13 @@ class OnboardingPagerAdapter(
             }
         }
     }
+
+    override fun getItemId(position: Int): Long =
+        when (val page = pages[position]) {
+            is ObdPage.Content -> page.index.toLong()
+            is ObdPage.AdFull -> 100L + page.placement.ordinal
+        }
+
+    override fun containsItem(itemId: Long): Boolean =
+        pages.indices.any { getItemId(it) == itemId }
 }

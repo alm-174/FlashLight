@@ -5,7 +5,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
+import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.utils.NativeAdsUtils
+import com.example.flashlight.core.ads.utils.setupInterBackToHome
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.enableDarkEdgeToEdge
 import com.example.flashlight.core.ui.observeInternet
@@ -30,10 +32,11 @@ class FlashAlertActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.rootAlert.fitSystemBars()
 
-        AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
+        NativeAdsUtils.bind(this, AdPlacement.NATIVE_ALL, binding.nativeContainer)
+        InterAdsUtils.preload(this, AdPlacement.INTER_CLICK)
 
         binding.header.tvTitle.setText(R.string.alert_title)
-        binding.header.btnBack.setOnClickListener { finish() }
+        setupInterBackToHome(binding.header.btnBack)
 
         bindItem(binding.itemCalls, AlertType.CALL)
         bindItem(binding.itemSms, AlertType.SMS)
@@ -48,7 +51,9 @@ class FlashAlertActivity : AppCompatActivity() {
         item.tvTitle.setText(type.titleRes)
         item.tvSubtitle.setText(type.subtitleRes)
         item.root.setOnClickListener {
-            startActivity(AlertDetailActivity.newIntent(this, type))
+            InterAdsUtils.show(this, AdPlacement.INTER_CLICK) {
+                startActivity(AlertDetailActivity.newIntent(this, type))
+            }
         }
     }
 }

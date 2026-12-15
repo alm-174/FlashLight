@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.CompoundButton
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -19,8 +18,6 @@ import com.example.flashlight.databinding.ActivityAlertDetailBinding
 import kotlinx.coroutines.launch
 import androidx.core.view.isVisible
 import com.example.flashlight.R
-import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.ui.applyGlowThumb
 import com.example.flashlight.core.ui.fitSystemBars
 import com.google.android.material.slider.Slider
@@ -47,13 +44,11 @@ class AlertDetailActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.rootDetail.fitSystemBars()
 
-        AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
-        AdsManager.preloadInter(this, AdPlacement.INTER_BACK)
 
 
         val type = viewModel.type
         binding.header.tvTitle.setText(type.titleRes)
-        binding.header.btnBack.setOnClickListener { exitWithAd() }
+        binding.header.btnBack.setOnClickListener { finish() }
         binding.circle.backgroundTintList = ContextCompat.getColorStateList(this, type.colorRes)
         binding.ivIcon.setImageResource(type.detailIconRes)
         binding.rowSelectApp.isVisible = type.hasAppSelection
@@ -67,15 +62,6 @@ class AlertDetailActivity : AppCompatActivity() {
             startActivity(AlertTestActivity.newIntent(this, type, c.onMs, c.offMs))
         }
 
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : OnBackPressedCallback(true) {
-
-                override fun handleOnBackPressed() {
-                    exitWithAd()
-                }
-            }
-        )
 
         setupSliders()
 
@@ -154,9 +140,6 @@ class AlertDetailActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun exitWithAd() {
-        AdsManager.showInterThen(this, AdPlacement.INTER_BACK) { finish() }
-    }
     private fun snap(ms: Int): Float =
         ((ms / 100) * 100).coerceIn(AlertConfig.MIN_MS, AlertConfig.MAX_MS).toFloat()
 

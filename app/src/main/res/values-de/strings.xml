@@ -202,4 +202,8 @@
     <string name="language_fr">Französisch</string>
     <string name="language_it">Italienisch</string>
     <string name="language_in">Indonesisch</string>
+    <string name="edge_set_wallpaper">Hintergrund festlegen</string>
+    <string name="edge_wallpaper_preview">Vorschau</string>
+    <string name="edge_wallpaper_exit_preview">Steuerung für das Hintergrundbild anzeigen</string>
+    <string name="edge_wallpaper_save_failed">Einstellungen der Randbeleuchtung konnten nicht gespeichert werden</string>
 </resources>

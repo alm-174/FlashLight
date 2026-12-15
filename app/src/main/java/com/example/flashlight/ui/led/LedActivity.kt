@@ -13,8 +13,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
-import com.example.flashlight.core.ads.AppOpenManager
+import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.utils.setupInterBackToHome
+import com.example.flashlight.core.ads.AppOpenResume
+import com.example.flashlight.core.ads.utils.BannerAdsUtils
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
@@ -78,22 +80,23 @@ class LedActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.rootLed.fitSystemBars()
 
-        AdsManager.loadNative(this, binding.nativeContainer, AdPlacement.NATIVE_CUSTOM)
-        AdsManager.preloadInter(this, AdPlacement.INTER_BACK)
-        AdsManager.loadBanner(this, binding.bannerContainer, AdPlacement.BANNER_ALL)
+        InterAdsUtils.preload(this, AdPlacement.INTER_PLAY)
+        BannerAdsUtils.load(this, AdPlacement.BANNER_COLLAP_EDIT, binding.bannerContainer)
 
         binding.header.tvTitle.setText(R.string.led_title)
-        binding.header.btnBack.setOnClickListener { finish() }
+        setupInterBackToHome(binding.header.btnBack)
         binding.preview.clipToOutline = true
         binding.btnFullscreen.setOnClickListener {
-            startActivity(Intent(this, LedPlayActivity::class.java))
+            InterAdsUtils.show(this, AdPlacement.INTER_PLAY) {
+                startActivity(Intent(this, LedPlayActivity::class.java))
+            }
         }
 
         binding.rvColors.setupPalette(paletteAdapter)
         backgroundAdapter = LedBackgroundAdapter(
             scope = lifecycleScope,
             onAddClick = {
-                AppOpenManager.skipNext()
+                AppOpenResume.skipNext()
                 pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
             onSelect = { viewModel.toggleBackground(it) }

@@ -7,15 +7,22 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Giữ trạng thái màn xem trước EdgeLightingActivity đang hiển thị hay không,
- * để EdgeOverlayService tạm ẩn viền overlay và tránh vẽ 2 lớp chồng nhau.
+ * Tạm ẩn viền overlay khi màn Edge hoặc màn Set Wallpaper đang hiển thị.
+ * Hai màn có thể cùng ở trạng thái STARTED trong lúc chuyển Activity.
  */
 @Singleton
 class EdgePreviewState @Inject constructor() {
+    private var visiblePreviews = 0
     private val _visible = MutableStateFlow(false)
     val visible: StateFlow<Boolean> = _visible.asStateFlow()
 
-    fun set(v: Boolean) {
-        _visible.value = v
+    fun onPreviewStarted() {
+        visiblePreviews++
+        _visible.value = true
+    }
+
+    fun onPreviewStopped() {
+        visiblePreviews--
+        _visible.value = visiblePreviews > 0
     }
 }

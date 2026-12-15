@@ -4,15 +4,22 @@ Dec 10, 2026 · @Lam
 
 ## Phạm vi và nguồn
 
-Đây là bộ luật đặt quảng cáo cho app Flashlight: mỗi loại quảng cáo đặt ở đâu, thiết kế thế nào, và những lỗi bị coi là sai. Khi các nguồn khác nhau, ưu tiên theo thứ tự: checklist công ty, rồi kịch bản, rồi tài liệu kỹ thuật.
+Bộ luật này đối chiếu checklist công ty ở chế độ Normal và kịch bản placement ở chế độ Paid. Cả hai chế độ áp dụng nguyên tắc an toàn hiển thị và chính sách của mạng quảng cáo.
 
 | Nguồn | Nội dung chính |
 | --- | --- |
-| Checklist đặt quảng cáo (slide Canva) | Luật hiển thị, thiết kế và các case sai cho từng loại quảng cáo |
-| Tutorial\_AdMob\_Android\_Kotlin (Google Doc) | Cách code chuẩn: SDK Legacy, consent, init, load/show, Remote Config, debug |
-| Sheet "Kb ads" | Màn nào đặt placement nào, cấu hình Remote Config mặc định |
+| Checklist đặt quảng cáo (slide Canva) | Luật hiển thị và thiết kế của Normal |
+| Sheet "Kb ads" và Phụ lục A trong hướng dẫn chuyển thư viện | Placement, thứ tự, layout và thời gian trong chế độ Paid |
+| Tutorial\_AdMob\_Android\_Kotlin | SDK Legacy, consent, tải và hiển thị, Remote Config, debug |
 
-Giai đoạn hiện tại: chỉ dùng test ID của Google cho mọi Ad Unit. Không trộn API của Next-Gen SDK.
+Dùng ID test của Google trong giai đoạn phát triển. Dự án dùng Google Mobile Ads SDK Legacy.
+
+## Normal và Paid
+
+- **Normal** chỉ dùng placement có `normalOn = true` và cờ placement đang bật. Layout Normal theo checklist của công ty.
+- **Paid (Full)** dùng placement đang bật trong cấu hình theo kịch bản. Giao diện Paid có thể dùng màu nền trùng app, bỏ border và đưa CTA lên trên khi thiết kế của placement yêu cầu. Nhãn Ad, AdChoices và yêu cầu tránh nhầm lẫn vẫn áp dụng.
+- `config_ads` chọn mode Full khi `true` và Normal khi `false`. Tắt một placement bằng cờ riêng của placement.
+- `FORCE_NORMAL` và `FORCE_FULL` là chế độ kiểm thử debug. `AUTO` lấy mode từ Remote Config.
 
 ## Nguyên tắc chung
 
@@ -31,109 +38,51 @@ Mọi quảng cáo phải đặt ở điểm người dùng đang chờ hoặc �
 
 ## Kiến trúc và cấu hình
 
-Màn hình chỉ quyết định khi nào hiện quảng cáo; mọi việc load, show, chặn và log nằm trong thư mục `core/ads/`.
+Màn hình chọn placement và thời điểm hiển thị. Utility trong `:app` điều phối UI, lifecycle và fallback. Factory trong `:ads` thực hiện request, bind và tracking.
 
-| File | Trách nhiệm |
+| File hoặc thành phần | Trách nhiệm |
 | --- | --- |
-| `AdIds.kt` | Enum `AdPlacement`: mỗi dòng sheet là một placement, `key` đúng tên trong sheet, `unitId` trả test ID |
-| `AdConfig.kt` | Giá trị mặc định + cờ bật/tắt từng placement, nhận giá trị từ Remote Config |
-| `RemoteConfigLoader.kt` | Fetch 1 lần khi mở app, lỗi thì thử lại tối đa 3 lần (chờ 2s, 4s) rồi dùng mặc định |
-| `ConsentManager.kt` | UMP: hỏi consent trước khi init SDK; nút Privacy options ở Setting |
-| `AdsManager.kt` | Init 1 lần, load/show Banner, Inter, Reward, Native; fullscreen lock chung |
-| `AppOpenManager.kt` | App Open khi app quay lại từ nền |
-| `NativeAdBinder.kt` | Đổ dữ liệu NativeAd vào layout |
-| `AdRevenueTracker.kt` | Log doanh thu từng lượt hiển thị (OnPaidEventListener) |
+| `AdIds.kt`, `NativeLayout.kt` | Placement, ID theo flavor, ID ưu tiên, layout và shimmer |
+| `AdConfig.kt`, `RemoteConfigLoader.kt` | Mode, cờ placement, ngưỡng chờ, Remote Config |
+| `ConsentManager` của `:ads`, `AdsInitializer.kt` | UMP trước khi khởi tạo SDK, Privacy options trong Settings |
+| `SplashAdsFlow.kt`, `InterAdsUtils.kt`, `RewardAdsUtils.kt` | Trình tự màn, cache, kích hoạt fullscreen và kết quả callback |
+| `NativeAdsUtils.kt`, `BannerAdsUtils.kt` | Gắn quảng cáo vào khung, shimmer và cleanup |
+| `AppOpenResume.kt`, `AppResumeAdHelper` | App Open khi quay lại từ nền |
+| `AdmobManager` | Trạng thái chung cho quảng cáo fullscreen |
+| `AdmobFactoryImpl`, các tracking manager của `:ads` | Mỗi lượt trả doanh thu dùng listener của thư viện |
 
-Luật cấu hình:
+- SDK Legacy `play-services-ads:25.5.0`, manifest khai báo `INTERNET` và AdMob App ID.
+- Khởi tạo SDK một lần sau khi UMP cho phép request. Khi lỗi consent hoặc mạng, luồng app vẫn tiếp tục.
+- Yêu cầu quảng cáo khi SDK sẵn sàng, placement bật trong mode hiện tại và UMP cho phép.
+- Remote Config tải một lần khi khởi động, tối đa 3 lần thử. Fetch interval của bản release là 12 giờ, debug là 0 giây.
+- Cohort Normal dùng interval inter **20.000 ms**. Cohort Paid dùng **15.000 ms**. Tham số `interval_between_interstitial` trong Remote Config áp dụng trước khi khởi tạo SDK. Giá trị dự phòng trong app hiện là 20.000 ms, nên cấu hình Paid trên server phải gửi 15.000 ms.
+- Log lý do skip và lỗi load/show. Giữ ID, token và dữ liệu người dùng ra khỏi báo cáo chia sẻ.
 
-- SDK: `play-services-ads:25.5.0` (Legacy), ghi phiên bản cố định, không dùng `+`. Manifest có `INTERNET` và `APPLICATION_ID`.
-- Thứ tự khởi động: consent (UMP) xong → `MobileAds.initialize` đúng 1 lần, ở background thread → mới load quảng cáo.
-- `canRequest(placement)` = `config_ads` bật **và** cờ của placement bật **và** đã được phép theo consent. Mọi lệnh load/show đều hỏi hàm này.
-- Remote Config: không fetch ở mỗi màn hay `onResume`; cache 12 giờ ở bản thật, 0 giây ở bản debug. Mặc định an toàn nằm sẵn trong code, mất mạng app vẫn chạy.
-- Fullscreen lock: một cờ chung cho Inter, Reward, App Open; mở khóa ở cả callback dismissed và failed-to-show.
-- Log lý do bỏ qua (skip) của mỗi lần không hiện; log `LoadAdError` đầy đủ domain, code, message, responseInfo. Không log dữ liệu nhạy cảm của người dùng.
-- Interval giữa 2 lần inter: 30 000 ms (`interval_between_interstitial`), tính từ lúc **đóng** inter trước, áp dụng chung cho mọi inter.
-- Inter/Reward hết hạn sau 1 giờ, App Open sau 4 giờ kể từ lúc load.
+## Banner collapsible
 
-## Banner
-
-Banner nằm cố định ở đáy màn, ngoài vùng cuộn, và không được nằm sát các nút bấm của app.
-
-**Cách đặt**
-
-- Khung `bannerContainer` ở đáy màn: root `LinearLayout` dọc, vùng nội dung `0dp` + `weight 1`, banner là con cuối. Không để khung `gone` (không đo được chiều rộng).
-- Có `banner_all` ở mọi màn, **trừ**: màn Setting, màn có native ở dưới, màn có native collapse.
-- Kích thước: anchored adaptive theo tài liệu công ty (`getCurrentOrientationAnchoredAdaptiveBannerAdSize`), chiều rộng lấy từ `container.width` đổi ra dp, load trong `container.post { }`.
-- Edge-to-edge: đệm `paddingBottom` bằng chiều cao thanh điều hướng để banner không bị che.
-- Vòng đời: pause/resume/destroy theo Activity (tự gắn qua LifecycleObserver). Không load lại ở mỗi `onResume`.
-- Load lỗi: ẩn khung, không để khoảng trống.
-
-**Splash**
-
-- `banner_splash` có khung loading shimmer từ khung hình đầu tiên, kích thước gần bằng banner thật.
-- Banner phải hiện xong (hoặc lỗi / quá thời gian chờ) rồi mới tới inter splash.
-
-**Case sai**
-
-- Banner đặt sát hoặc đè lên thanh nút của app (nút điều hướng, toolbar): người dùng dễ bấm nhầm.
-- Banner bị thanh điều hướng hệ thống hoặc nội dung khác che một phần.
-- Banner cùng màn với native phía dưới (2 quảng cáo sát nhau).
-- Chiều cao banner vượt quy định công ty.
+- `banner_collap_edit` chỉ đặt ở đáy màn chỉnh LED và Edge trong Paid, ngoài vùng cuộn và trên thanh điều hướng.
+- Dùng anchored adaptive banner với `BannerCollapsibleGravity.BOTTOM`. Khả năng bung rộng và nút thu gọn phụ thuộc mẫu quảng cáo của SDK.
+- Bỏ khung khi placement tắt, không fill hoặc load lỗi. Hủy banner theo lifecycle.
+- Giữ đủ khoảng cách với nút thao tác, kiểm tra navigation bar, RTL và các chiều rộng màn hình.
 
 ## Interstitial
 
-Inter chỉ được hiện khi người dùng chủ động làm một hành động chuyển màn. Không bao giờ tự bật lên khi người dùng đang đứng yên ở một màn.
-
-**Thứ tự đúng**
-
-Màn A → bấm nút sang B → hiện loading ads → hiện inter → đóng inter → vào thẳng màn B.
-
-- Loading là layout shimmer full màn, nền đặc, không chữ (`AdLoadingOverlay`, khoảng 800ms). Chỉ hiện loading khi ad đã sẵn sàng; ad phải hiện ngay sau loading để tránh lỗi "ads bật lên bất ngờ".
-- Hiện inter sau một progress bar có sẵn của app (ví dụ Splash) cũng được chấp nhận.
-- Khi đóng: gọi `next()` ngay, chuyển màn không animation (`overridePendingTransition(0,0)`), rồi mới ẩn overlay (khoảng 300ms) để không lộ lại màn A.
-
-**Case sai**
-
-- Đóng inter xong chỉ hiện một popup trên màn A.
-- Đóng inter xong vẫn thấy màn A một lúc rồi mới sang B.
-- Không có loading, ad bật lên đột ngột.
-- Không xử lý khi người dùng bấm vào ad (bấm ad xong quay về phải vẫn đi tiếp được sang B).
-- Nút đóng xuất hiện sau quá 15 giây.
-
-**Kỹ thuật**
-
-- Preload trước; đặt `inter = null` trước khi `show()`, load cái mới sau khi đóng.
-- Chống bấm 2 lần: khóa `isFullscreenShowing` (`tryLockFullscreen` / `releaseFullscreenLock`). Đang khóa thì bỏ qua lần bấm, không gọi `next()` hai lần.
-- Interval mặc định 30000 ms, tính từ lúc đóng ad gần nhất. Chưa đủ interval thì đi thẳng `next()`.
-- Chỉ show khi Activity đang RESUMED. Không show trong `onAdLoaded`, không bắt người dùng chờ ad load (trừ inter\_splash có timeout).
-- Ad hết hạn sau 1 giờ: bỏ và load lại.
-- Mọi nhánh lỗi (chưa load, load fail, show fail, config tắt) đều phải gọi `next()`.
-- `inter_splash`: loading kèm dòng "This action may contain advertising", timeout 25s.
+- Hiện bởi hành động chuyển màn, theo placement trong bảng. Preload trước và kiểm tra lifecycle, consent, mode, interval và trạng thái fullscreen.
+- Helper thư viện điều khiển loading khi ad sẵn sàng. Splash dùng progress, dòng “This action may contain advertising” và timeout 25 giây.
+- Khi ad không sẵn, đang trong interval, placement tắt hoặc show lỗi, chuyển sang bước tiếp theo đúng một lần. Bấm liên tục trong lúc fullscreen đang chạy không tạo lượt thứ hai.
+- Chỉ `inter_home` và `inter_back` có thể tiếp nối bằng `native_full_after_inter` trong Paid khi native đã sẵn sàng. `inter_apply` kết thúc ở popup chọn chế độ Edge theo thiết kế.
+- `inter_back` dùng khi Back về Home. Back từ màn con hoặc màn Play về đích của nó là điều hướng trực tiếp.
+- Sau khi người dùng bấm vào quảng cáo và quay lại, tiếp tục luồng cũ và tránh App Open chen vào.
+- Kiểm tra ad không bật bất ngờ sau khi Activity xuống nền, không lộ lại màn trước lúc chuyển màn và nút đóng xuất hiện đúng thời gian cho phép.
 
 ## Rewarded
 
-Người dùng phải biết trước rằng bấm vào sẽ xem quảng cáo và nhận được gì.
-
-**Dấu hiệu nhận biết (bắt buộc một trong hai)**
-
-- Cách 1: icon "AD" (badge `view_ad_badge.xml`) hoặc chữ "Watch an ad" ngay trên nút.
-- Cách 2: popup mô tả phần thưởng trước khi xem.
-
-**Cách đặt trong app (Edge – `reward_function`)**
-
-- Nút Apply: xem 1 ad = dùng 1 lần.
-- Style thứ 3 trở đi của mỗi nhóm và run style thứ 3 trở đi: xem ad = mở khóa vĩnh viễn (`FREE_COUNT = 2`).
-- Lưu trạng thái mở khóa trong `onUserEarnedReward`; đổi giao diện trong `onAdDismissed` (sau khi ad đóng).
-- Cấp thưởng chỉ trong callback reward, và cấp một lần (idempotent). Đóng ad sớm thì không cấp.
-
-**Case sai**
-
-- Thiếu dấu hiệu nhận biết.
-- Đã mua gói hoặc remote config = false mà vẫn hiện ad / vẫn để icon AD.
-- Không xử lý khi bấm vào ad.
-- Ad chưa load, vài giây sau tự bật lên. Khi không load được phải báo cho người dùng (toast/thông báo), không im lặng.
-- Ad không có tiếng.
-- Hai ad full màn liên tiếp, hoặc có thứ hiện / phát đè lên reward (popup, nhạc nền, app open).
+- Luồng Edge là Apply → `inter_apply` nếu placement bật → Choose Display Mode. Nút Apply trong popup chỉ chuyển các chế độ đã chọn sang Set Wallpaper. Cancel chỉ đóng popup.
+- Trên Set Wallpaper, nhãn **Ad** xuất hiện theo cờ `reward_function`. Chỉ nút **Set Wallpaper** gọi reward. Preview chỉ hiển thị viền xem trước và Back trở về Edge.
+- Chỉ ghi nhận đã kiếm thưởng qua `onUserEarnedReward`. Hoàn tất đúng một lần sau khi đóng hoặc show lỗi. Màn còn hoạt động mới được ghi cấu hình hay khởi động hiệu ứng.
+- Không fill, lỗi, đóng sớm hoặc placement tắt vẫn cho áp dụng hiệu ứng. Thao tác áp dụng của Edge và kết quả kiếm thưởng là hai giá trị độc lập.
+- Nút Set Wallpaper chống bấm lặp trong lúc chờ. Icon viền và Run style chọn trực tiếp.
+- Kiểm tra âm thanh, đóng sớm, bấm vào quảng cáo rồi quay về, và trường hợp không có mạng.
 
 ## Native
 
@@ -142,12 +91,12 @@ Native phải trông rõ là quảng cáo, đủ kích thước và có loading 
 **7 luật thiết kế**
 
 1. Layout rõ ràng, không bị cắt, không chồng lên nhau. Kiểm tra cả tiếng Ả Rập (RTL).
-2. Nền ad khác nền app.
-3. AdChoices "i" nằm trong khung ad (`ADCHOICES_TOP_RIGHT`). Lệch ra ngoài từ 50% trở lên là fail. Chỉ kiểm được bằng ad thật; ad test không có "i" là bình thường.
+2. Normal dùng nền phân biệt với app. Paid dùng nền và border theo thiết kế của placement, đồng thời giữ nhãn Ad đủ rõ.
+3. AdChoices phải thấy rõ và nằm trong khung ad, không đè nút X hoặc nội dung. Vị trí tùy chỉnh phải được xác nhận trên thiết bị với creative phù hợp.
 4. Nhãn "AD" nổi bật, tối thiểu 15px.
 5. Title được cắt sau 25 ký tự, và chữ bị cắt phải có "…".
-6. Đăng ký đủ asset với `NativeAdView` (headline, body, icon, CTA, media).
-7. MediaView tối thiểu 120×120dp.
+6. Đăng ký asset hiển thị với `NativeAdView` theo layout và dữ liệu được trả về.
+7. Khi có MediaView, kiểm tra giới hạn 120×120dp của checklist. Dòng Select App dùng layout ROW không có media.
 
 **Loading**
 
@@ -159,78 +108,71 @@ Native phải trông rõ là quảng cáo, đủ kích thước và có loading 
 **Kỹ thuật**
 
 - Hai tầng: load `_2f` trước, fail thì load bản thường.
-- `container.tag` để không load 2 lần cho cùng một khung.
+- Mỗi khung chỉ có một yêu cầu đang được dùng. Khi thay, recycle hoặc hủy màn, dọn ad cũ.
 - Load fail ở cả hai tầng: ẩn khung.
 - `destroy()` ad cũ khi thay ad hoặc rời màn.
-- Màn Language: `reloadNative` khi chọn ngôn ngữ (native\_language → native\_language\_select).
+- Language lần đầu và Permission dùng `NativeAdsUtils.replace` sau thao tác chọn hoặc cấp quyền thành công. Choose Language từ Settings dùng `native_all`.
 
 ## App Open (resume)
 
-App Open hiện khi người dùng quay lại app từ nền. Quản lý ở cấp Application (`AppOpenManager`).
+- `AppOpenResume` kết hợp `AppResumeAdHelper` từ `:ads`. Chỉ dùng khi app trở lại từ nền, loại Splash và AdActivity.
+- Chặn khi đang chạy inter, reward, Native Full, hoặc quay lại từ thao tác mở app ngoài, xin quyền hay bấm quảng cáo.
+- Placement tắt hoặc consent chưa cho phép thì dừng request và hiển thị. Kiểm tra hết hạn theo manager thư viện.
+- Kiểm tra thực tế màn nền của App Open để tránh lộ UI nhạy cảm.
 
-**Luật**
+## Native full
 
-- Không bao giờ hiện 2 ad full màn cùng lúc: đang có inter / reward / native full thì không hiện app open (dùng chung khóa `isFullscreenShowing`).
-- Nền phía sau ad không được trong suốt để lộ dữ liệu app. Dùng một lớp che (cover) đặc trước khi show. Màn không có ads thì chấp nhận.
-- Người dùng rời app để làm việc không thuộc app (mở camera hệ thống, cài đặt, chọn ảnh, xin quyền, mở link ngoài) thì lúc quay lại **không** hiện app open: gọi `startOutsideApp` để bật `skipNext`.
-- Không hiện ở Splash và ở các màn đang hiện ad full.
-- Ad hết hạn sau 4 giờ: bỏ và load lại.
-- Cold start dùng inter\_splash, không dùng app open. Warm start (từ nền về) mới dùng `app_open_resume`.
-- Config tắt hoặc chưa có consent: không load, không show.
+- Chỉ dùng trong Paid. Splash và sau inter dùng `NativeFullDialog`. OBD dùng trang quảng cáo trong ViewPager.
+- Native Full Splash và OBD có X mặc định **3 giây**. Native Full sau `inter_home` hoặc `inter_back` có X mặc định **5 giây**. OBD tự sang trang sau **7 giây**.
+- `time_close_native_full`, `time_close_native_full_after_inter` và `obd_full_auto_skip` dùng đơn vị mili giây. Delay X dương kẹp tối đa 15 giây. Giá trị 0 hiện X ngay, -1 giữ hành vi đặc biệt của từng flow.
+- Load fail, placement tắt hoặc cache chưa sẵn thì bỏ qua native full. Kiểm tra riêng X, Back, status bar và AdChoices trên cả dialog lẫn OBD.
 
-**Case sai**
+## Bảng placement Normal và Paid
 
-- Resume ad bật đè lên inter hoặc reward.
-- Thấy dữ liệu app qua nền trong suốt.
-- Xin quyền xong quay lại bị hiện app open.
+Mỗi dòng là một placement. Có tầng ưu tiên nghĩa là dùng ID `_2f` trước rồi đến ID thường. Paid chỉ chạy dòng có cờ placement đang bật. Bảng lấy từ Phụ lục A và áp dụng vị trí rewarded Edge mới.
 
-## Native full và native collapse
-
-**Native full** (`native_full_splash`, `native_full_after_inter`, `native_obd12_full`, `native_obd34_full`)
-
-- Hiện full màn như một trang riêng (`NativeFullActivity`; trong OBD là `NativeFullPageFragment`).
-- Theo kịch bản, `native_full_after_inter` hiện ngay sau khi đóng `inter_home` hoặc `inter_back`. Đây là đúng kịch bản, không phải lỗi.
-- Nút X điều khiển bằng config: `-1` = không có X, `0` = có X ngay, `N` = hiện X sau N giây. Giá trị N luôn kẹp tối đa 15 giây (`coerceAtMost(15)`).
-- OBD: mặc định 3; trang native full nằm giữa các trang onboarding, vuốt qua được.
-- Load fail hoặc config tắt: bỏ qua trang, đi tiếp.
-- Vẫn phải tuân theo 7 luật thiết kế của Native.
-
-**Native collapse** (`native_collapse` ở màn Edge)
-
-- Nằm ở đáy màn, có icon X để thu gọn.
-- Không được che nút thoát hoặc nút thao tác chính của màn.
-- Tự reload sau 15 giây (giá trị lấy từ config).
-- Màn có collapse thì không có banner.
-
-## Bảng đặt ads theo màn (kịch bản Kb ads)
-
-| Màn | Placement | Ghi chú |
-| --- | --- | --- |
-| Splash | banner\_splash, inter\_splash, native\_full\_splash | Banner hiện trước, rồi inter (loading + "This action may contain advertising", timeout 25s) |
-| Toàn app | app\_open\_resume | Theo luật App Open |
-| Language | native\_language, native\_language\_select, native\_language\_select\_2f | Native medium; reload khi chọn ngôn ngữ |
-| OBD | native\_obd1, native\_obd12\_full, native\_obd34\_full, native\_obd3 / \_2f | Native medium + native full (X mặc định 3 / -1 / 0) |
-| Permission | native\_permission |  |
-| Home | inter\_home | Khi vào Flashlight, Screenlight, LED, Flash Alert, Edge, Camera; theo interval |
-| Flashlight | inter (camera) | Khi mở Camera |
-| Toàn app | native\_custom | Giữa Flash & Flash Alert và Screenlight; Brightness/Color trong ScreenLight; Font Size/Text trong LED; dưới Flashlight modes |
-| Toàn app | banner\_all | Trừ Setting, màn có native ở dưới, màn có collapse |
-| Play LED, Play ScreenLight, Flash Alert | inter\_back | Khi bấm back |
-| Toàn app | native\_full\_after\_inter | Ngay sau inter\_home / inter\_back |
-| Edge | reward\_function | Apply = 1 lần; style/run từ thứ 3 = mở vĩnh viễn; icon AD |
-| Edge | native\_collapse | Đáy màn, có X, reload sau 15s |
-
-Remote config mặc định: `config_ads` = TRUE, `interval_between_interstitial` = 30000.
+| # | key | Loại | 2F | Normal | Màn / thời điểm | Kiểu layout (5.4.1) |
+|---|---|---|---|---|---|---|
+| 1 | `native_splash` | NATIVE | ✓ | OFF | Dưới màn Splash | MEDIUM_148 |
+| 2 | `inter_splash` | INTER (Splash) | ✓ | **ON** | Mở app, timeout 25s | – |
+| 3 | `native_full_splash` | NATIVE_FULL | ✓ | OFF | Ngay sau `inter_splash`, X 3s | FULL |
+| 4 | `app_open_resume` | OPEN | | **ON** | Quay lại app từ nền | – |
+| 5 | `native_language` | NATIVE | ✓ | **ON** | Dưới màn Language (mở lần đầu) | MEDIUM_180 |
+| 6 | `native_language_select` | NATIVE | ✓ | **ON** | Thay `native_language` khi chọn ngôn ngữ, cùng vị trí | MEDIUM_180 |
+| 7 | `native_obd1` | NATIVE | ✓ | **ON** | Dưới OBD1 | MEDIUM_148 |
+| 8 | `native_obd2` | NATIVE | ✓ | OFF | Dưới OBD2 | MEDIUM_148 |
+| 9 | `native_obd3` | NATIVE | ✓ | **ON** | Dưới OBD3 | MEDIUM_148 |
+| 10 | `native_obd4` | NATIVE | ✓ | **ON** | Dưới OBD4 | MEDIUM_148 |
+| 11 | `native_obd12_full` | NATIVE_FULL | ✓ | OFF | Giữa OBD1 và OBD2, X 3s, tự chuyển 7s | FULL |
+| 12 | `native_obd23_full` | NATIVE_FULL | ✓ | OFF | Giữa OBD2 và OBD3, X 3s, tự chuyển 7s | FULL |
+| 13 | `native_obd34_full` | NATIVE_FULL | ✓ | OFF | Giữa OBD3 và OBD4, X 3s, tự chuyển 7s | FULL |
+| 14 | `inter_start` | INTER | ✓ | OFF | Bấm Get Started ở OBD4 | – |
+| 15 | `native_permission` | NATIVE | | **ON** | Dưới màn Permission | MEDIUM_148 |
+| 16 | `native_permission_select` | NATIVE | | **ON** | Thay `native_permission` khi bật quyền | MEDIUM_148 |
+| 17 | `inter_home` | INTER | ✓ | OFF | Home → Flashlight, Screenlight, LED, Flash Alert, Edge, Camera | – |
+| 18 | `native_custom` | NATIVE | | OFF | Home, giữa hàng Flash/Flash Alert và card Screenlight | SMALL |
+| 19 | `native_feature` | NATIVE | | OFF | Flash (dưới nút bật/tắt), ScreenLight (dưới khung Color) | MEDIUM_148 (ScreenLight chưa có thiết kế) |
+| 20 | `native_card_select_app` | NATIVE_ROW | | OFF | Danh sách Select App, sau item thứ 4 | ROW |
+| 21 | `native_all` | NATIVE | | OFF | Cuối nội dung Flash Alert, Settings, Choose Language | MEDIUM_148 |
+| 22 | `banner_collap_edit` | BANNER_COLLAP | | OFF | Đáy màn LED và Edge | – |
+| 23 | `inter_back` | INTER | | **ON** | Back từ màn tính năng về Home | – |
+| 24 | `native_full_after_inter` | NATIVE_FULL | | OFF | Ngay sau `inter_home` / `inter_back`, X 5s | FULL |
+| 25 | `reward_function` | REWARD | ✓ | **ON** | Set Wallpaper (Edge), sau bước chọn chế độ. Không fill thì vẫn áp dụng | – |
+| 26 | `inter_play` | INTER | | OFF | ScreenLight / LED bấm icon phóng to | – |
+| 27 | `inter_apply` | INTER | ✓ | OFF | Apply cuối màn Edge | – |
+| 28 | `inter_click` | INTER | | OFF | Flash Alert bấm Incoming Calls / SMS / Notification | – |
+| 29 | `inter_setting` | INTER | | OFF | Settings bấm option Language | – |
 
 ## Checklist kiểm thử và debug
 
 **Trước khi giao bản build**
 
 - [ ] Tất cả ID là test ID; không bấm ad thật trên máy dev.
-- [ ] Tắt `config_ads` hoặc từng placement trên Firebase → ad và dấu hiệu AD đều biến mất, luồng màn vẫn đi đúng.
-- [ ] Tắt mạng → không có màn kẹt, không có khoảng trống, reward báo không có ad.
+- [ ] Kiểm thử riêng `FORCE_NORMAL` và `FORCE_FULL`. Tắt từng cờ placement rồi xác nhận ad và dấu hiệu tương ứng biến mất.
+- [ ] Tắt mạng rồi đi qua Splash, các điểm inter và Set Wallpaper. Kiểm tra flow tiếp tục và UI không kẹt.
+- [ ] Mỗi paid callback ghi một `admob_revenue` vào Firebase DebugView với `ad_placement` và `ad_format`. Ad test có thể trả doanh thu 0. Kiểm tra thêm Adjust trong môi trường SANDBOX.
 - [ ] Bấm nhanh 2 lần vào nút có inter → chỉ một ad, chỉ chuyển màn một lần.
-- [ ] Đóng inter → vào thẳng màn đích, không lộ màn cũ.
+- [ ] Đóng inter → đi tiếp đúng màn hoặc popup Edge, theo placement.
 - [ ] Ra nền rồi quay lại khi đang có inter / reward / native full → không có app open đè.
 - [ ] Xin quyền, mở camera, mở link ngoài rồi quay lại → không có app open.
 - [ ] Native: loading đúng chỗ, đủ cỡ, chỉ thay một lần; title có "…"; thử RTL.

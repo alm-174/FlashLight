@@ -15,16 +15,19 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.AdsManager
 import com.example.flashlight.core.ads.utils.NativeAdsUtils
+import com.example.flashlight.core.ads.utils.NativeFullAds
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.VerticalSpaceItemDecoration
 import com.example.flashlight.core.ui.applySystemBarsPadding
 import com.example.flashlight.core.ui.collectOn
 import com.example.flashlight.core.ui.getStringForLocale
 import com.example.flashlight.core.ui.observeInternet
+import com.example.flashlight.core.ui.startHandPulse
+import com.example.flashlight.core.ui.stopHandPulse
 import com.example.flashlight.databinding.ActivityLanguageBinding
 import com.example.flashlight.ui.onboarding.OnboardingActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -51,25 +54,13 @@ class LanguageActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarsPadding()
 
-        val placement = if (viewModel.selectReloaded) {
-            AdPlacement.NATIVE_LANGUAGE_SELECT
-        } else {
-            AdPlacement.NATIVE_LANGUAGE
+        val placement = when {
+            fromSettings -> AdPlacement.NATIVE_ALL
+            viewModel.selectReloaded -> AdPlacement.NATIVE_LANGUAGE_SELECT
+            else -> AdPlacement.NATIVE_LANGUAGE
         }
-
         NativeAdsUtils.bind(this, placement, binding.nativeContainer)
 
-        if (!fromSettings) {
-            AdsManager.preloadNative(
-                this,
-                AdPlacement.NATIVE_OBD12_FULL
-            )
-
-            AdsManager.preloadNative(
-                this,
-                AdPlacement.NATIVE_OBD34_FULL
-            )
-        }
         setupTopBar()
         setupList()
         renderTexts(viewModel.selectedCode.value)
@@ -115,7 +106,7 @@ class LanguageActivity : AppCompatActivity() {
 
         val adapter = LanguageAdapter(languages) { option ->
             viewModel.selectLanguage(option.code)
-            if (viewModel.markSelectReloaded()) {
+            if (!fromSettings && viewModel.markSelectReloaded()) {
                 NativeAdsUtils.replace(
                     activity = this,
                     from = AdPlacement.NATIVE_LANGUAGE,
@@ -136,7 +127,32 @@ class LanguageActivity : AppCompatActivity() {
             adapter.setSelectedCode(code)
             tvSave.isVisible = code != null
             renderTexts(code)
+            updateHands(adapter, code)
         }
+    }
+
+
+    private fun updateHands(adapter: LanguageAdapter, code: String?) {
+        when {
+            fromSettings -> {
+                adapter.handPosition = RecyclerView.NO_POSITION
+                binding.ivHandSave.stopHandPulse()
+            }
+            code == null -> {
+                adapter.handPosition = deviceLanguagePosition(adapter)
+                binding.ivHandSave.stopHandPulse()
+            }
+            else -> {
+                adapter.handPosition = RecyclerView.NO_POSITION
+                binding.ivHandSave.startHandPulse()
+            }
+        }
+    }
+
+
+    private fun deviceLanguagePosition(adapter: LanguageAdapter): Int {
+        val code = Locale.getDefault().language.let { if (it == "id") "in" else it }
+        return adapter.positionOf(code).takeIf { it >= 0 } ?: adapter.positionOf("en")
     }
 
     private fun renderTexts(languageCode: String?) {
@@ -168,10 +184,13 @@ class LanguageActivity : AppCompatActivity() {
         if (isNavigating) return
         val code = viewModel.selectedCode.value ?: return
         isNavigating = true
+        binding.ivHandSave.stopHandPulse()
         if (fromSettings) {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
             finish()
         } else {
+            NativeAdsUtils.preload(this, AdPlacement.NATIVE_OBD1)
+            NativeFullAds.preload(this, AdPlacement.NATIVE_OBD12_FULL)
             // Lưu bước xong TRƯỚC; rồi trong cùng 1 callback: đổi ngôn ngữ -> mở màn kế -> finish().
             // Activity đã finish() nên không bị tạo lại khi đổi locale (không load lại quảng cáo).
             viewModel.completeLanguageStep {
@@ -180,6 +199,12 @@ class LanguageActivity : AppCompatActivity() {
                 finish()
             }
         }
+    }
+
+    override fun onDestroy() {
+        binding.ivHandSave.stopHandPulse()
+        binding.rvLanguages.adapter = null // buộc các holder được recycle -> dừng bàn tay trong danh sách
+        super.onDestroy()
     }
 
     companion object {

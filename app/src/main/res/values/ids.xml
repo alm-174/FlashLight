@@ -2,4 +2,5 @@
 <resources>
     <item name="ad_gen" type="id" />
     <item name="ad_current" type="id" />
+    <item name="tag_hand_pulse" type="id" />
 </resources>
