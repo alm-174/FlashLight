@@ -19,20 +19,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.ads.admob.cmp.ConsentManager
-import com.example.flashlight.BuildConfig
 import com.example.flashlight.R
-import com.example.flashlight.core.ads.AdsMode
+import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.startOutsideApp
-import com.example.flashlight.core.data.AdsModeStore
+import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.utils.NativeAdsUtils
+import com.example.flashlight.core.ads.utils.setupInterBackToHome
 import com.example.flashlight.core.data.PrivacyOptionsStore
 import com.example.flashlight.core.network.NetworkMonitor
 import com.example.flashlight.core.ui.observeInternet
 import com.example.flashlight.databinding.ActivitySettingsBinding
 import com.example.flashlight.databinding.ViewSettingsRowBinding
 import com.example.flashlight.ui.language.LanguageActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.firebase.analytics.FirebaseAnalytics
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -44,7 +42,6 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
 
     @Inject lateinit var privacyOptionsStore: PrivacyOptionsStore
-    @Inject lateinit var adsModeStore: AdsModeStore
 
     @Inject
     lateinit var networkMonitor: NetworkMonitor
@@ -57,11 +54,12 @@ class SettingsActivity : AppCompatActivity() {
         )
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        NativeAdsUtils.bind(this, AdPlacement.NATIVE_ALL, binding.nativeContainer)
+        InterAdsUtils.preload(this, AdPlacement.INTER_SETTING)
 
         applyInsets()
         setupRows()
         setupClicks()
-        setupDebugAdsMode()
 
         binding.rowPrivacy.root.isVisible = false
 
@@ -107,9 +105,11 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupClicks() {
-        binding.btnBack.setOnClickListener { finish() }
+        setupInterBackToHome(binding.btnBack)
         binding.rowLanguage.root.setOnClickListener {
-            startActivity(LanguageActivity.newIntent(this, fromSettings = true))
+            InterAdsUtils.show(this, AdPlacement.INTER_SETTING) {
+                startActivity(LanguageActivity.newIntent(this, fromSettings = true))
+            }
         }
         binding.rowShare.root.setOnClickListener {
             //shareApp()
@@ -125,54 +125,6 @@ class SettingsActivity : AppCompatActivity() {
                 error?.let { Log.w("Ads", "Privacy options: ${it.message}") }
             }
         }
-    }
-
-    private fun setupDebugAdsMode() {
-        val row = binding.rowDebugAdsMode
-        row.root.isVisible = BuildConfig.DEBUG
-        if (!BuildConfig.DEBUG) return
-
-        row.bind(R.drawable.ic_settings, R.string.settings_debug_ads_mode)
-        row.tvValue.isVisible = true
-        lifecycleScope.launch {
-            row.tvValue.text = adsModeStore.current().name
-        }
-        row.root.setOnClickListener { showAdsModeDialog() }
-    }
-
-    private fun showAdsModeDialog() {
-        val modes = AdsMode.entries
-        val choices = (modes.map { it.name } + "SERVER_PAID").toTypedArray()
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings_debug_ads_mode)
-            .setItems(choices) { _, index ->
-                lifecycleScope.launch {
-                    val mode = modes.getOrNull(index)
-                    adsModeStore.update { mode ?: AdsMode.AUTO }
-
-                    if (mode == null) {
-                        FirebaseAnalytics.getInstance(this@SettingsActivity)
-                            .setUserProperty("test_user", "paid")
-                        FirebaseRemoteConfig.getInstance().fetchAndActivate()
-                            .addOnCompleteListener(this@SettingsActivity) { task ->
-                                if (!task.isSuccessful) {
-                                    Log.w("Ads", "SERVER_PAID fetch failed", task.exception)
-                                }
-                                restartForAdsMode()
-                            }
-                    } else {
-                        restartForAdsMode()
-                    }
-                }
-            }
-            .show()
-    }
-
-    private fun restartForAdsMode() {
-        if (!BuildConfig.DEBUG) return
-        val launcher = packageManager.getLaunchIntentForPackage(packageName)?.component ?: return
-        startActivity(Intent.makeRestartActivityTask(launcher))
-        Runtime.getRuntime().exit(0)
     }
 
     private fun currentLanguageName(): String {

@@ -20,7 +20,7 @@ import com.example.flashlight.core.data.PrivacyOptionsStore
 import com.example.flashlight.data.settings.OnboardingStep
 import com.example.flashlight.data.settings.SettingsRepository
 import com.example.flashlight.databinding.ActivitySplashBinding
-import com.example.flashlight.ui.ads.NativeFullActivity
+import com.example.flashlight.ui.ads.NativeFullDialog
 import com.example.flashlight.ui.home.HomeActivity
 import com.example.flashlight.ui.language.LanguageActivity
 import com.example.flashlight.ui.onboarding.OnboardingActivity
@@ -40,7 +40,6 @@ import com.example.flashlight.core.ads.AdsInitializer
 import com.example.flashlight.core.ads.RemoteConfigLoader
 import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.ads.utils.SplashAdsFlow
-import com.example.flashlight.core.data.AdsModeStore
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.UserMessagingPlatform
 import kotlinx.coroutines.Job
@@ -53,8 +52,6 @@ class SplashActivity : AppCompatActivity() {
     @Inject lateinit var settingsRepository: SettingsRepository
 
     @Inject lateinit var privacyOptionsStore: PrivacyOptionsStore
-
-    @Inject lateinit var adsModeStore: AdsModeStore
 
     private var progressJob: Job? = null
 
@@ -77,9 +74,13 @@ class SplashActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
 
-        // (2) Tạo giao diện TRƯỚC khi đụng tới binding
+
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        if (supportFragmentManager.findFragmentByTag(NativeFullDialog.TAG) != null) {
+            binding.root.visibility = View.INVISIBLE
+            return
+        }
         lifecycleScope.launch { preloadedStep = settingsRepository.onboardingStep.first() }
         applyBottomInsetToNative()
         fadeInBackground()
@@ -87,10 +88,6 @@ class SplashActivity : AppCompatActivity() {
         startFakeProgress()
 
         lifecycleScope.launch {
-            if (BuildConfig.DEBUG) {
-                AdConfig.debugOverride = adsModeStore.current()
-            }
-
             withTimeoutOrNull(2_000L) {
                 RemoteConfigLoader.awaitInitialFetch()
             }
@@ -190,7 +187,7 @@ class SplashActivity : AppCompatActivity() {
                 nativeContainer = binding.nativeSplashContainer,
                 prepareExit = ::prepareExit,
                 onInterShown = { binding.root.visibility = View.INVISIBLE },
-                onDone = { navigateNext(allowNativeFull = true) },
+                onDone = { interClosed -> navigateNext(allowNativeFull = interClosed) },
             )
         }
     }
@@ -210,15 +207,12 @@ class SplashActivity : AppCompatActivity() {
     private fun navigateNext(allowNativeFull: Boolean) {
         if (isFinishing || isDestroyed) return
 
-        val intents = buildList {
-            add(nextIntent)
-            if (allowNativeFull) {
-                NativeFullActivity.intentIfReady(
-                    this@SplashActivity, AdPlacement.NATIVE_FULL_SPLASH
-                )?.let { add(it) }
-            }
-        }
-        startActivities(intents.toTypedArray())
+        if (allowNativeFull && NativeFullDialog.showIfReady(
+                this, AdPlacement.NATIVE_FULL_SPLASH, destination = nextIntent, finishHost = true,
+            )
+        ) return
+
+        startActivity(nextIntent)
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)
         finish()

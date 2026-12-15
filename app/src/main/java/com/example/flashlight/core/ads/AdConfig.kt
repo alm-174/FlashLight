@@ -27,41 +27,32 @@ object AdConfig {
         put(KEY_CLOSE_AFTER_INTER_MS, 5_000L)
         put(KEY_OBD_AUTO_SKIP_MS, 7_000L)
 
-        AdPlacement.entries
-            .filterNot { it.key.endsWith("_2f") }
-            .forEach { put(it.key, true) }
+        AdPlacement.entries.forEach { put(it.key, true) }
     }
 
     private val values = DEFAULTS.toMutableMap()
 
     fun isPlacementEnabled(placement: AdPlacement): Boolean {
-        val primary = when (placement) {
-            AdPlacement.NATIVE_LANGUAGE_SELECT_2F -> AdPlacement.NATIVE_LANGUAGE_SELECT
-            AdPlacement.NATIVE_OBD3_2F -> AdPlacement.NATIVE_OBD3
-            else -> placement
-        }
-
-        if (!isFullAds && !primary.normalOn) return false
-        return values[primary.key] as? Boolean ?: true
+        if (!isFullAds && !placement.normalOn) return false
+        return values[placement.key] as? Boolean ?: true
     }
 
     fun canRequest(context: Context, placement: AdPlacement): Boolean =
         isPlacementEnabled(placement) &&
                 UserMessagingPlatform.getConsentInformation(context).canRequestAds()
 
-    var debugOverride: AdsMode = AdsMode.AUTO
+    /** Chỉ có tác dụng ở bản debug; đổi trong [AdsModeOverride.MODE]. */
+    val debugOverride: AdsMode get() = if (BuildConfig.DEBUG) AdsModeOverride.MODE else AdsMode.AUTO
 
     private val remoteFullAds: Boolean
         get() = values[KEY_CONFIG_ADS] as Boolean
 
     val isFullAds: Boolean
         get() {
-            if (BuildConfig.DEBUG) {
-                when (debugOverride) {
-                    AdsMode.FORCE_NORMAL -> return false
-                    AdsMode.FORCE_FULL -> return true
-                    AdsMode.AUTO -> Unit
-                }
+            when (debugOverride) {
+                AdsMode.FORCE_NORMAL -> return false
+                AdsMode.FORCE_FULL -> return true
+                AdsMode.AUTO -> Unit
             }
             return remoteFullAds
         }

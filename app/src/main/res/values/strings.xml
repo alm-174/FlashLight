@@ -5,6 +5,7 @@
     <!-- Common -->
     <string name="common_back">Back</string>
     <string name="common_close">Close</string>
+    <item type="string" name="close" translatable="false">@string/common_close</item>
     <string name="common_cancel">Cancel</string>
     <string name="common_save">Save</string>
     <string name="common_apply">Apply</string>
@@ -210,7 +211,7 @@
     <string name="ft_close">Close</string>
     <string name="ft_cancel">Cancel</string>
     <string name="ft_apply">Apply</string>
-    <string name="ft_ad">AD</string>
+    <string name="ft_ad">Ad</string>
     <string name="ad_not_ready">No ad available. Please try again later.</string>
     <string name="splash_ad_notice">This action may contain advertising</string>
     <string name="ad_loading">Loading ad…</string>
@@ -285,6 +286,10 @@
     <string name="edge_usage_access_title">Allow usage access</string>
     <string name="edge_usage_access_message">To show edge lighting only on the Home screen or only over other apps, %1$s needs usage access to detect the active screen. Without it, Home screen and other apps cannot be separated.</string>
     <string name="edge_usage_access_open">Open settings</string>
+    <string name="edge_set_wallpaper">Set Wallpaper</string>
+    <string name="edge_wallpaper_preview">Preview</string>
+    <string name="edge_wallpaper_exit_preview">Show wallpaper controls</string>
+    <string name="edge_wallpaper_save_failed">Could not save edge lighting settings</string>
     <string name="edge_mode_not_ready">This display mode is not available yet</string>
     <string name="edge_min_one_color">Keep at least one color</string>
     <string name="edge_notification_channel">Edge Lighting</string>
@@ -292,7 +297,6 @@
     <string name="edge_cat_weather">Weather &amp; Nature</string>
     <string name="edge_cat_arrow">Arrow</string>
     <string name="edge_cat_commerce">Light</string>
-    <string name="settings_debug_ads_mode" translatable="false">Ads mode (debug)</string>
 
 
     <string name="facebook_app_id" translatable="false">1773229580975013</string>
