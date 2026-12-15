@@ -88,6 +88,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.ads.NativeFullAfterInterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.App.NativeFullAfterInter" />
+
+        <activity
             android:name=".ui.screenlight.ScreenLightActivity"
             android:exported="false" />
         <activity
@@ -133,7 +138,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".ui.ads.NativeFullActivity"
+            android:name=".ui.edge.EdgeSetWallpaperActivity"
             android:exported="false" />
 
         <service

@@ -90,6 +90,50 @@ Sau log này mình đổi thêm: khi `finishHost` thì KHÔNG dismiss sớm (dia
 | Chế độ máy bay, Home rồi quay lại khi đang xem native full, xoay màn hình khi dialog hiện, FORCE_NORMAL | CHƯA kiểm tra. |
 | `screenrecord` xem từng frame | CHƯA làm. |
 
+## Việc 3 (bản 2) — native full SAU INTER chuyển từ Dialog sang Activity
+
+Thay cho cách Dialog + lớp che ở trên (Splash/OBD vẫn dùng `NativeFullDialog`, không động tới).
+
+- 3.1 `ui/ads/NativeFullAfterInterActivity.kt` (khai báo trong manifest, theme `Theme.App.NativeFullAfterInter`: nền đen, không ActionBar, `windowAnimationStyle` tắt). Tái sử dụng layout `dialog_native_full` + `applyCloseStatusBarInset`, layout `native_full_paid`. X hiện sau `time_close_native_full_after_inter`, Back chỉ có tác dụng sau khi X hiện (`OnBackPressedDispatcher`), App Open tắt khi vào và bật lại khi ra; đã thêm vào `listClassInValid` của `AppResumeAdHelper` (và điều kiện `canShow` trong `AppOpenResume`).
+- 3.2 `core/ads/utils/NativeFullHolder.kt` giữ native đã load (không qua Intent, không giữ Context). Holder rỗng (process bị kill) → đi thẳng màn tiếp theo rồi finish. Destroy native + xóa holder trong `onDestroy` (bỏ qua khi đổi cấu hình để xoay màn hình không mất quảng cáo; mốc đếm ngược cũng giữ trong holder).
+- 3.3 Màn tiếp theo nhận qua extra `destination` (Intent). Bấm X: `startActivity(đích)` trước, `finish()` sau, tắt hiệu ứng (API 34+: `overrideActivityTransition`, thấp hơn: `overridePendingTransition(0,0)`), có cờ `closed` chống bấm 2 lần. inter_back: màn con `finish()` ngay khi mở Activity native full, X chỉ cần finish để về Home.
+- 3.4 Load trước: giữ nguyên `NativeFullAds.preload` trước khi hiện inter. Native chưa có/lỗi → `launchIfReady` trả false và đi tiếp ngay.
+- 3.5 `startActivity` gọi trực tiếp trong `onAdClose` (callback sớm nhất; `onNextAction` không được gọi khi inter đóng bình thường) — không post/delay, không đợi RESUMED.
+- 3.6 `InterAdsUtils` không còn gọi `NativeFullDialog`. `NativeFullDialog` giữ lại cho Splash.
+- 3.7 Đã xóa `ScreenCover` và mọi tham chiếu.
+- 3.8 Log `AdFlow` vẫn còn nhưng chỉ chạy khi `BuildConfig.DEBUG`.
+
+### Log đo trên emulator (FORCE_FULL, chạy tự động bằng script bấm X theo log; không bấm quảng cáo)
+
+**inter_home (có màn đích, Home → LedActivity):**
+```
+36.973 inter.onAdClose
+36.985 openedFull=true
+37.126 NativeFullAfterInterActivity.onCreate     (+153ms)
+37.207 NativeFullAfterInterActivity.onResume     (+234ms)   (Home không resume giữa chừng)
+37.964 HomeActivity.onStop
+-- bấm X --
+43.601 đóng, startActivity(Led)
+43.707 NativeFullAfterInterActivity.onPause
+44.068 LedActivity.onCreate
+45.592 LedActivity.onResume                       (Home không resume)
+```
+**inter_back (LedActivity → Home):**
+```
+08.552 inter.onAdClose
+08.579 openedFull=true
+08.723 NativeFullAfterInterActivity.onCreate     (+171ms)
+08.826 NativeFullAfterInterActivity.onResume     (+274ms)   (LedActivity không resume lại)
+09.409 LedActivity.onStop / 09.560 onDestroy     (finish ngay khi mở)
+-- bấm X --
+15.027 đóng
+15.141 NativeFullAfterInterActivity.onPause
+15.280 HomeActivity.onResume                      (+253ms)
+```
+Trong cả hai luồng, màn hiện tại (Home / màn con) KHÔNG resume giữa inter và native full, và KHÔNG resume giữa native full và màn tiếp theo (khác bản Dialog: màn cũ resume +96ms sau inter). Chưa quay `screenrecord` nên chưa xem từng frame bằng mắt; độ trễ tuyệt đối trên emulator rất chậm (LedActivity.onCreate mất ~1,2s).
+
+Chưa kiểm tra: chế độ máy bay, native không load được (sau bản Activity), bấm Home khi đang xem, xoay màn hình, process-kill/holder rỗng, FORCE_NORMAL.
+
 ## Những chỗ DỪNG / chưa làm và lý do
 - Không đo được 3 lượt cho inter_home và inter_back như yêu cầu: emulator và công cụ điều khiển xử lý thao tác trễ nhiều giây (có lần quảng cáo đã mở 17 giây trước khi mình đóng được), preload native hết hạn 60s trước khi bấm X, và nhiều lần thao tác chạm rơi vào màn khác. Chỉ có 1 mẫu "trước" và 1 mẫu "sau" (đều inter_back).
 - Không có quay màn hình `screenrecord`; kết luận "không còn chớp" dựa trên log thời gian, chưa kiểm bằng mắt từng frame.

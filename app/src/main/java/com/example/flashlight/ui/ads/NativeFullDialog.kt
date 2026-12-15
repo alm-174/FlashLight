@@ -36,7 +36,6 @@ import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.ads.utils.adFlow
 import com.example.flashlight.core.ads.utils.NativeFullAds
 import com.example.flashlight.core.ads.utils.NativeLayout
-import com.example.flashlight.core.ads.utils.ScreenCover
 import com.example.flashlight.databinding.DialogNativeFullBinding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -77,8 +76,6 @@ class NativeFullDialog : DialogFragment(R.layout.dialog_native_full) {
             window.setLayout(MATCH_PARENT, MATCH_PARENT)
         }
         AppOpenResume.blockedByScreen = true
-        // Dialog đã hiện → gỡ lớp che đen của màn host (nếu có).
-        ScreenCover.hide(requireActivity())
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -136,7 +133,6 @@ class NativeFullDialog : DialogFragment(R.layout.dialog_native_full) {
         adFlow("dialog.closeAndReport (bấm X/Back)")
         val args = requireArguments()
         val host = requireActivity()
-        ScreenCover.hide(host)
 
         if (args.getString(ARG_PLACEMENT) == AdPlacement.NATIVE_FULL_AFTER_INTER.name) {
             NativeFullAds.preload(host, AdPlacement.NATIVE_FULL_AFTER_INTER)

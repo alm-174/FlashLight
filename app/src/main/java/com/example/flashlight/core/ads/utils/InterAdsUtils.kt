@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -20,7 +19,7 @@ import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsInitializer
 import com.example.flashlight.core.ads.AppOpenResume
-import com.example.flashlight.ui.ads.NativeFullDialog
+import com.example.flashlight.ui.ads.NativeFullAfterInterActivity
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
 import kotlinx.coroutines.launch
@@ -104,11 +103,6 @@ object InterAdsUtils {
         }
         activity.lifecycle.addObserver(observer)
 
-        // Lớp che đen: chỉ khi native full đã load sẵn, để không lộ màn hiện tại giữa inter và native full.
-        val coverShown = showNativeFull && activity is AppCompatActivity &&
-            NativeFullAds.isReady(activity, AdPlacement.NATIVE_FULL_AFTER_INTER)
-        if (coverShown) ScreenCover.show(activity)
-
         var interClosed = false
         val finishShow = once {
             adFlow("finishShow ${placement.key} interClosed=$interClosed")
@@ -118,20 +112,17 @@ object InterAdsUtils {
             val alive = !activity.isFinishing && !activity.isDestroyed
             if (alive && interClosed) preload(activity, placement)
 
-            // Mở native full NGAY ở callback đóng inter (không đợi RESUMED).
-            // showIfReady tự bỏ qua nếu FragmentManager đã lưu state / native chưa load.
+            // Mở NativeFullAfterInterActivity NGAY ở callback đóng inter (không post/delay, không đợi RESUMED).
+            // Native chưa load/lỗi → trả false và đi tiếp ngay.
             val openedFull = alive && interClosed && showNativeFull &&
-                activity is AppCompatActivity && NativeFullDialog.showIfReady(
-                    activity = activity,
-                    placement = AdPlacement.NATIVE_FULL_AFTER_INTER,
+                NativeFullAfterInterActivity.launchIfReady(
+                    host = activity,
                     destination = nativeFullDestination,
                     finishHost = nativeFullOnBack,
                 )
             adFlow("openedFull=$openedFull")
             if (openedFull) return@once
 
-            // Mọi nhánh không mở dialog: gỡ lớp che rồi đi tiếp, không để kẹt màn đen.
-            if (coverShown) ScreenCover.hide(activity)
             if (!alive) return@once
             activity.lifecycleScope.launch {
                 activity.lifecycle.withResumed {
