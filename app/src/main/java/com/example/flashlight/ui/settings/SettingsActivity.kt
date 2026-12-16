@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.ads.admob.cmp.ConsentManager
+import com.example.flashlight.BuildConfig
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.startOutsideApp
@@ -104,12 +105,17 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
         binding.rowPrivacy.root.setOnClickListener {
-            openUrl(getString(R.string.privacy_policy_url))
+            // Debug: mở form consent của thư viện để test. Release: mở URL chính sách.
+            if (BuildConfig.DEBUG) openConsentForm() else openUrl(getString(R.string.privacy_policy_url))
         }
         binding.rowPolicy.root.setOnClickListener {
-            ConsentManager.getInstance(this).launchPrivacyForm { error ->
-                error?.let { Log.w("Ads", "Privacy options: ${it.message}") }
-            }
+            openConsentForm()
+        }
+    }
+
+    private fun openConsentForm() {
+        ConsentManager.getInstance(this).launchPrivacyForm { error ->
+            error?.let { Log.w("Ads", "Privacy options: ${it.message}") }
         }
     }
 

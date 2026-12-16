@@ -124,8 +124,13 @@ class SplashActivity : AppCompatActivity() {
         val consentManager = ConsentManager.getInstance(this)
         val consentInfo = UserMessagingPlatform.getConsentInformation(this)
 
+        // Thư viện có thể gọi onResponse nhiều lần, chỉ xử lý lần đầu.
+        var handled = false
         val response = object : OnConsentResponse {
             override fun onResponse(errorMessage: String?) {
+                if (handled) return
+                handled = true
+                if (isFinishing || isDestroyed) return
                 lifecycleScope.launch {
                     errorMessage?.let { Log.w("Ads", "UMP: $it") }
 
@@ -161,9 +166,9 @@ class SplashActivity : AppCompatActivity() {
         }
 
         if (BuildConfig.DEBUG) {
-            consentManager.initReleaseConsent(response)//initDebugConsent(onConsentResponse = response)
+            consentManager.initDebugConsent(onConsentResponse = response)
         } else {
-            consentManager.initReleaseConsent(response)
+            consentManager.initReleaseConsent(onConsentResponse = response)
         }
     }
 
