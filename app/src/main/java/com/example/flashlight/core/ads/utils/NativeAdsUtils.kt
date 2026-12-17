@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -29,6 +30,7 @@ import com.google.android.gms.ads.nativead.NativeAdView
 object NativeAdsUtils {
     private const val PRELOAD_EXPIRY_MS = 60_000L
     private const val REPLACE_TIMEOUT_MS = 15_000L
+    private const val REFRESH_MIN_INTERVAL_MS = 5_000L
 
     private val handler = Handler(Looper.getMainLooper())
     private val preloads = mutableMapOf<AdPlacement, Request>()
@@ -88,6 +90,7 @@ object NativeAdsUtils {
         val layout: NativeLayout,
         var shownAd: ContentAd? = null,
         var request: Request? = null,
+        var lastRequestAt: Long = 0L,
         var replacementStarted: Boolean = false,
         var removeObserver: (() -> Unit)? = null,
     )
@@ -166,6 +169,24 @@ object NativeAdsUtils {
         }
 
         val slot = createSlot(activity, container, p, layout)
+        slot.lastRequestAt = SystemClock.elapsedRealtime()
+        loadIntoSlot(activity, p, container, slot)
+    }
+
+    fun refresh(activity: AppCompatActivity, p: AdPlacement, container: FrameLayout) {
+        if (activity.isFinishing || activity.isDestroyed || !canRequest(activity, p)) return
+
+        val slot = slots[container]
+        if (slot == null) {
+            bind(activity, p, container)
+            return
+        }
+        if (slot.placement != p || slot.request != null) return
+
+        val now = SystemClock.elapsedRealtime()
+        if (now - slot.lastRequestAt < REFRESH_MIN_INTERVAL_MS) return
+
+        slot.lastRequestAt = now
         loadIntoSlot(activity, p, container, slot)
     }
 

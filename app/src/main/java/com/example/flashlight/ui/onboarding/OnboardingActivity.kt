@@ -37,6 +37,9 @@ class OnboardingActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOnboardingBinding
     private val viewModel: OnboardingViewModel by viewModels()
     private var isNavigating = false
+    private var interStartRequested = false
+    private val visitedContentPages = mutableSetOf<Int>()
+    private var lastSelectedContentIndex: Int? = null
 
     @Inject
     lateinit var networkMonitor: NetworkMonitor
@@ -121,16 +124,20 @@ class OnboardingActivity : AppCompatActivity() {
                     if (page.index == contentPages.lastIndex) R.string.onboarding_get_started
                     else R.string.common_next
                 )
-                showBottomNativeFor(page.index)
+                val entered = lastSelectedContentIndex != page.index
+                val revisited = !visitedContentPages.add(page.index)
+                lastSelectedContentIndex = page.index
+                showBottomNativeFor(contentIndex = page.index, refresh = entered && revisited)
                 if (page.index != contentPages.lastIndex) {
                     preloadFullAfter(page.index)
                 }
             }
-            is ObdPage.AdFull, null -> Unit
+            is ObdPage.AdFull -> lastSelectedContentIndex = null
+            null -> Unit
         }
     }
 
-    private fun showBottomNativeFor(contentIndex: Int) {
+    private fun showBottomNativeFor(contentIndex: Int, refresh: Boolean = false) {
         val slots = listOf(binding.nativeObd1, binding.nativeObd2, binding.nativeObd3, binding.nativeObd4)
         val containers = listOf(
             binding.nativeObd1Content, binding.nativeObd2Content,
@@ -141,7 +148,11 @@ class OnboardingActivity : AppCompatActivity() {
             AdPlacement.NATIVE_OBD3, AdPlacement.NATIVE_OBD4,
         )
         slots.forEachIndexed { index, slot -> slot.isVisible = index == contentIndex }
-        NativeAdsUtils.bind(this, placements[contentIndex], containers[contentIndex])
+        if (refresh) {
+            NativeAdsUtils.refresh(this, placements[contentIndex], containers[contentIndex])
+        } else {
+            NativeAdsUtils.bind(this, placements[contentIndex], containers[contentIndex])
+        }
     }
 
     private fun preloadFullAfter(contentIndex: Int) {
@@ -151,7 +162,10 @@ class OnboardingActivity : AppCompatActivity() {
             2 -> AdPlacement.NATIVE_OBD34_FULL
             else -> return
         }
-        if (!AdConfig.canRequest(this, placement) || !waitingForFull.add(placement)) return
+        val alreadyInserted = pages.any { it is ObdPage.AdFull && it.placement == placement }
+        if (alreadyInserted || !AdConfig.canRequest(this, placement) ||
+            !waitingForFull.add(placement)
+        ) return
 
         NativeFullAds.preload(this, placement)
         lifecycleScope.launch {
@@ -197,7 +211,11 @@ class OnboardingActivity : AppCompatActivity() {
         if (current < pages.lastIndex) {
             binding.viewPager.currentItem = current + 1
         } else {
-            InterAdsUtils.loadAndShow(this, this, AdPlacement.INTER_START) { completeOnboarding() }
+            if (interStartRequested || isNavigating) return
+            interStartRequested = true
+            InterAdsUtils.loadAndShow(this, this, AdPlacement.INTER_START) {
+                if (!isFinishing && !isDestroyed) completeOnboarding()
+            }
         }
     }
 
