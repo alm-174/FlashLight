@@ -24,10 +24,7 @@ import com.example.flashlight.databinding.DialogNativeFullBinding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/**
- * Native full hiện SAU inter. Là Activity riêng (không phải Dialog) để không còn lộ màn cũ giữa inter,
- * native full và màn tiếp theo. Quảng cáo lấy từ [NativeFullHolder], màn tiếp theo nhận qua Intent.
- */
+
 class NativeFullAfterInterActivity : AppCompatActivity() {
 
     private var canClose = false
@@ -83,11 +80,9 @@ class NativeFullAfterInterActivity : AppCompatActivity() {
         binding.btnClose.setOnClickListener { if (canClose) close() }
     }
 
-    /** startActivity(đích) TRƯỚC, finish SAU, tắt hiệu ứng chuyển màn. Chống gọi 2 lần. */
     private fun close() {
         if (closed) return
         closed = true
-        NativeFullAds.preload(this, AdPlacement.NATIVE_FULL_AFTER_INTER)
         destination?.let { startActivity(it) }
         finish()
         disableTransition()

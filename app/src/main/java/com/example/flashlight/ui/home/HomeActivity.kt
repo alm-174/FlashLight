@@ -26,9 +26,10 @@ import com.example.flashlight.ui.led.LedPlayActivity
 import com.example.flashlight.ui.screenlight.ScreenLightActivity
 import com.example.flashlight.ui.settings.SettingsActivity
 import com.example.flashlight.core.ads.AppOpenResume
-import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.InterAdsUtils
 import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.ads.utils.NativeFullAds
+import com.example.flashlight.ui.ads.NativeFullAfterInterActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -54,7 +55,6 @@ class HomeActivity : AppCompatActivity() {
             // Native SMALL giữa hàng Flash/Alert và card ScreenLight. NativeAdsUtils tự ẩn container
             // khi placement tắt và tự hủy quảng cáo ở onDestroy.
             NativeAdsUtils.bind(this, AdPlacement.NATIVE_CUSTOM, binding.nativeContainer)
-            InterAdsUtils.preload(this, AdPlacement.INTER_HOME)
         }
 
         applyInsets()
@@ -70,7 +70,6 @@ class HomeActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         AppOpenResume.start(this)
-        NativeFullAds.preload(this, AdPlacement.NATIVE_FULL_AFTER_INTER)
     }
 
     /** Cộng chiều cao thanh trạng thái / thanh điều hướng vào padding SẴN CÓ của nội dung. */
@@ -113,8 +112,25 @@ class HomeActivity : AppCompatActivity() {
 
     private fun openWithInter(target: Class<out Activity>) {
         val destination = Intent(this, target)
-        InterAdsUtils.show(this, AdPlacement.INTER_HOME, nativeFullDestination = destination) {
-            startActivity(destination)
+        var nativeRequested = false
+        InterAdsUtils.loadAndShow(
+            this,
+            this,
+            AdPlacement.INTER_HOME,
+            onShow = {
+                nativeRequested = true
+                NativeFullAds.preload(this, AdPlacement.NATIVE_FULL_AFTER_INTER)
+            },
+        ) {
+            val opened = nativeRequested && NativeFullAfterInterActivity.launchIfReady(
+                host = this,
+                destination = destination,
+                finishHost = false,
+            )
+            if (!opened) {
+                if (nativeRequested) NativeAdsUtils.destroy(AdPlacement.NATIVE_FULL_AFTER_INTER)
+                startActivity(destination)
+            }
         }
     }
 

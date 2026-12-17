@@ -13,7 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.InterAdsUtils
 import com.example.flashlight.core.ads.utils.setupInterBackToHome
 import com.example.flashlight.core.ads.AppOpenResume
 import com.example.flashlight.core.ads.utils.BannerAdsUtils
@@ -80,14 +80,13 @@ class LedActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.rootLed.fitSystemBars()
 
-        InterAdsUtils.preload(this, AdPlacement.INTER_PLAY)
         BannerAdsUtils.load(this, AdPlacement.BANNER_COLLAP_EDIT, binding.bannerContainer)
 
         binding.header.tvTitle.setText(R.string.led_title)
         setupInterBackToHome(binding.header.btnBack)
         binding.preview.clipToOutline = true
         binding.btnFullscreen.setOnClickListener {
-            InterAdsUtils.show(this, AdPlacement.INTER_PLAY) {
+            InterAdsUtils.loadAndShow(this, this, AdPlacement.INTER_PLAY) {
                 startActivity(Intent(this, LedPlayActivity::class.java))
             }
         }

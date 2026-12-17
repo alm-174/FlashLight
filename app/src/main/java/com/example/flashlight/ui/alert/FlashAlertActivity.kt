@@ -5,7 +5,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
-import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.InterAdsUtils
 import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.ads.utils.setupInterBackToHome
 import com.example.flashlight.core.network.NetworkMonitor
@@ -33,7 +33,6 @@ class FlashAlertActivity : AppCompatActivity() {
         binding.rootAlert.fitSystemBars()
 
         NativeAdsUtils.bind(this, AdPlacement.NATIVE_ALL, binding.nativeContainer)
-        InterAdsUtils.preload(this, AdPlacement.INTER_CLICK)
 
         binding.header.tvTitle.setText(R.string.alert_title)
         setupInterBackToHome(binding.header.btnBack)
@@ -51,7 +50,7 @@ class FlashAlertActivity : AppCompatActivity() {
         item.tvTitle.setText(type.titleRes)
         item.tvSubtitle.setText(type.subtitleRes)
         item.root.setOnClickListener {
-            InterAdsUtils.show(this, AdPlacement.INTER_CLICK) {
+            InterAdsUtils.loadAndShow(this, this, AdPlacement.INTER_CLICK) {
                 startActivity(AlertDetailActivity.newIntent(this, type))
             }
         }

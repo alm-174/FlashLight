@@ -20,7 +20,7 @@ import com.example.flashlight.BuildConfig
 import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.startOutsideApp
-import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.InterAdsUtils
 import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.ads.utils.setupInterBackToHome
 import com.example.flashlight.core.network.NetworkMonitor
@@ -49,7 +49,6 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         NativeAdsUtils.bind(this, AdPlacement.NATIVE_ALL, binding.nativeContainer)
-        InterAdsUtils.preload(this, AdPlacement.INTER_SETTING)
 
         applyInsets()
         setupRows()
@@ -91,7 +90,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun setupClicks() {
         setupInterBackToHome(binding.btnBack)
         binding.rowLanguage.root.setOnClickListener {
-            InterAdsUtils.show(this, AdPlacement.INTER_SETTING) {
+            InterAdsUtils.loadAndShow(this, this, AdPlacement.INTER_SETTING) {
                 startActivity(LanguageActivity.newIntent(this, fromSettings = true))
             }
         }

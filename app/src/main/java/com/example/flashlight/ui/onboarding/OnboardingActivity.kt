@@ -17,7 +17,7 @@ import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AppOpenResume
-import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.InterAdsUtils
 import com.example.flashlight.core.ads.utils.NativeAdsUtils
 import com.example.flashlight.core.ads.utils.NativeFullAds
 import com.example.flashlight.core.network.NetworkMonitor
@@ -122,9 +122,7 @@ class OnboardingActivity : AppCompatActivity() {
                     else R.string.common_next
                 )
                 showBottomNativeFor(page.index)
-                if (page.index == contentPages.lastIndex) {
-                    InterAdsUtils.preload(this, AdPlacement.INTER_START)
-                } else {
+                if (page.index != contentPages.lastIndex) {
                     preloadFullAfter(page.index)
                 }
             }
@@ -199,7 +197,7 @@ class OnboardingActivity : AppCompatActivity() {
         if (current < pages.lastIndex) {
             binding.viewPager.currentItem = current + 1
         } else {
-            InterAdsUtils.show(this, AdPlacement.INTER_START) { completeOnboarding() }
+            InterAdsUtils.loadAndShow(this, this, AdPlacement.INTER_START) { completeOnboarding() }
         }
     }
 

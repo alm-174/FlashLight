@@ -24,7 +24,7 @@ import com.example.flashlight.R
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.startOutsideApp
 import com.example.flashlight.core.ads.utils.BannerAdsUtils
-import com.example.flashlight.core.ads.utils.InterAdsUtils
+import com.example.flashlight.core.ads.InterAdsUtils
 import com.example.flashlight.core.ads.utils.setupInterBackToHome
 import com.example.flashlight.core.ui.ColorPaletteAdapter
 import com.example.flashlight.core.ui.DefaultPalette
@@ -184,10 +184,8 @@ class EdgeLightingActivity : AppCompatActivity() {
         setupSliders()
         binding.switchEnable.setOnCheckedChangeListener(enableListener)
 
-        InterAdsUtils.preload(this, AdPlacement.INTER_APPLY)
-
         binding.btnApply.setOnClickListener {
-            InterAdsUtils.show(this, AdPlacement.INTER_APPLY) {
+            InterAdsUtils.loadAndShow(this, this, AdPlacement.INTER_APPLY) {
                 showDisplayModeDialog()
             }
         }

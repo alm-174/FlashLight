@@ -134,9 +134,6 @@ class NativeFullDialog : DialogFragment(R.layout.dialog_native_full) {
         val args = requireArguments()
         val host = requireActivity()
 
-        if (args.getString(ARG_PLACEMENT) == AdPlacement.NATIVE_FULL_AFTER_INTER.name) {
-            NativeFullAds.preload(host, AdPlacement.NATIVE_FULL_AFTER_INTER)
-        }
         // ĐIỀU HƯỚNG TRƯỚC, đóng dialog SAU: dialog vẫn che màn cũ cho tới khi màn mới lên.
         val destination = BundleCompat.getParcelable(args, ARG_DESTINATION, Intent::class.java)
         adFlow("điều hướng destination=${destination?.component?.shortClassName} finishHost=${args.getBoolean(ARG_FINISH_HOST)}")
