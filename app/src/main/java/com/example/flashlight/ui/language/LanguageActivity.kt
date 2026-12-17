@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.app.LocaleManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.isVisible
@@ -90,7 +91,7 @@ class LanguageActivity : AppCompatActivity() {
     }
 
     private fun setupList() {
-        val languages = listOf(
+        val defaultLanguages = listOf(
             LanguageOption("vi", "Việt Nam", R.drawable.ic_flag_vi),
             LanguageOption("es", "Español", R.drawable.ic_flag_es),
             LanguageOption("hi", "हिन्दी", R.drawable.ic_flag_hi),
@@ -103,6 +104,17 @@ class LanguageActivity : AppCompatActivity() {
             LanguageOption("it", "Italiano", R.drawable.ic_flag_it),
             LanguageOption("in", "Indonesia", R.drawable.ic_flag_id)
         )
+
+        val systemLocale = LocaleManagerCompat.getSystemLocales(this)[0]
+        val deviceCode = codeFor(systemLocale, defaultLanguages)
+        val languages = defaultLanguages.sortedByDescending { it.code == deviceCode }
+        val handCode = deviceCode ?: "en"
+
+        val appliedCode = if (fromSettings) {
+            codeFor(AppCompatDelegate.getApplicationLocales()[0] ?: systemLocale, languages)
+        } else {
+            null
+        }
 
         val adapter = LanguageAdapter(languages) { option ->
             viewModel.selectLanguage(option.code)
@@ -124,22 +136,22 @@ class LanguageActivity : AppCompatActivity() {
         binding.rvLanguages.adapter = adapter
 
         viewModel.selectedCode.collectOn(this) { code ->
-            adapter.setSelectedCode(code)
+            adapter.setSelectedCode(code ?: appliedCode)
             tvSave.isVisible = code != null
             renderTexts(code)
-            updateHands(adapter, code)
+            updateHands(adapter, code, handCode)
         }
     }
 
 
-    private fun updateHands(adapter: LanguageAdapter, code: String?) {
+    private fun updateHands(adapter: LanguageAdapter, code: String?, handCode: String) {
         when {
             fromSettings -> {
                 adapter.handPosition = RecyclerView.NO_POSITION
                 binding.ivHandSave.stopHandPulse()
             }
             code == null -> {
-                adapter.handPosition = deviceLanguagePosition(adapter)
+                adapter.handPosition = adapter.positionOf(handCode)
                 binding.ivHandSave.stopHandPulse()
             }
             else -> {
@@ -150,9 +162,17 @@ class LanguageActivity : AppCompatActivity() {
     }
 
 
-    private fun deviceLanguagePosition(adapter: LanguageAdapter): Int {
-        val code = Locale.getDefault().language.let { if (it == "id") "in" else it }
-        return adapter.positionOf(code).takeIf { it >= 0 } ?: adapter.positionOf("en")
+    private fun norm(code: String): String = when (val normalized = code.lowercase(Locale.ROOT)) {
+        "id" -> "in"
+        "he" -> "iw"
+        "yi" -> "ji"
+        else -> normalized
+    }
+
+    private fun codeFor(locale: Locale?, options: List<LanguageOption>): String? {
+        locale ?: return null
+        val lang = norm(locale.language)
+        return options.firstOrNull { norm(it.code) == lang }?.code
     }
 
     private fun renderTexts(languageCode: String?) {
