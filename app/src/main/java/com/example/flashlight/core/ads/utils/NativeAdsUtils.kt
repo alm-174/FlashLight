@@ -28,6 +28,7 @@ import com.google.android.gms.ads.nativead.NativeAdView
 
 object NativeAdsUtils {
     private const val PRELOAD_EXPIRY_MS = 60_000L
+    private const val REPLACE_TIMEOUT_MS = 15_000L
 
     private val handler = Handler(Looper.getMainLooper())
     private val preloads = mutableMapOf<AdPlacement, Request>()
@@ -87,6 +88,7 @@ object NativeAdsUtils {
         val layout: NativeLayout,
         var shownAd: ContentAd? = null,
         var request: Request? = null,
+        var replacementStarted: Boolean = false,
         var removeObserver: (() -> Unit)? = null,
     )
 
@@ -163,7 +165,17 @@ object NativeAdsUtils {
             return
         }
 
-        val slot = Slot(p, layout)
+        val slot = createSlot(activity, container, p, layout)
+        loadIntoSlot(activity, p, container, slot)
+    }
+
+    private fun createSlot(
+        activity: AppCompatActivity,
+        container: FrameLayout,
+        placement: AdPlacement,
+        layout: NativeLayout,
+    ): Slot {
+        val slot = Slot(placement, layout)
         slots[container] = slot
 
         val observer = object : DefaultLifecycleObserver {
@@ -174,7 +186,7 @@ object NativeAdsUtils {
         activity.lifecycle.addObserver(observer)
         slot.removeObserver = { activity.lifecycle.removeObserver(observer) }
 
-        loadIntoSlot(activity, p, container, slot)
+        return slot
     }
 
     fun replace(
@@ -183,16 +195,16 @@ object NativeAdsUtils {
         to: AdPlacement,
         container: FrameLayout,
     ) {
-        if (from == to || !canRequest(activity, to)) return
+        val layout = to.layout ?: return
+        if (from == to || activity.isFinishing || activity.isDestroyed ||
+            !canRequest(activity, to)
+        ) return
 
-        val slot = slots[container]
-        if (slot == null) {
-            bind(activity, to, container, layout = from.layout ?: to.layout)
-            return
-        }
+        val slot = slots[container] ?: createSlot(activity, container, from, layout)
+        if (slot.placement != from || slot.replacementStarted) return
 
-        if (slot.placement != from) return
-        loadIntoSlot(activity, to, container, slot)
+        slot.replacementStarted = true
+        loadIntoSlot(activity, to, container, slot, replacementLayout = layout)
     }
 
     fun destroy(p: AdPlacement) {
@@ -207,16 +219,32 @@ object NativeAdsUtils {
         placement: AdPlacement,
         container: FrameLayout,
         slot: Slot,
+        replacementLayout: NativeLayout? = null,
     ) {
         slot.request?.discard()
 
-        if (slot.shownAd == null) {
-            container.removeAllViews()
-            activity.layoutInflater.inflate(slot.layout.shimmer(), container, true)
-            container.isVisible = true
+        val layout = replacementLayout ?: slot.layout
+        val oldView = if (replacementLayout != null && slot.shownAd != null) {
+            container.getChildAt(0)
+        } else {
+            null
         }
 
-        val cachedRequest = preloads.remove(placement)
+        val shimmer = if (slot.shownAd == null || replacementLayout != null) {
+            if (oldView == null) container.removeAllViews()
+            oldView?.visibility = View.INVISIBLE
+            val loading = activity.layoutInflater.inflate(layout.shimmer(), container, false)
+            if (oldView != null && oldView.height > 0) {
+                loading.layoutParams.height = oldView.height
+            }
+            container.addView(loading)
+            container.isVisible = true
+            loading
+        } else {
+            null
+        }
+
+        val cachedRequest = if (replacementLayout == null) preloads.remove(placement) else null
         val request = cachedRequest ?: Request()
         slot.request = request
 
@@ -227,17 +255,14 @@ object NativeAdsUtils {
             }
 
             slot.request = null
+            request.discard()
 
             if (ad == null || activity.isFinishing || activity.isDestroyed ||
-                !canRequest(activity, placement)
+                !canRequest(activity, placement) || !render(activity, ad, layout, container)
             ) {
                 release(ad)
-                hideIfEmpty(container, slot)
-                return@consume
-            }
-
-            if (!render(activity, ad, slot.layout, container)) {
-                release(ad)
+                if (shimmer != null) container.removeView(shimmer)
+                oldView?.visibility = View.VISIBLE
                 hideIfEmpty(container, slot)
                 return@consume
             }
@@ -248,6 +273,9 @@ object NativeAdsUtils {
             release(oldAd)
         }
 
+        if (replacementLayout != null) {
+            handler.postDelayed({ request.complete(null) }, REPLACE_TIMEOUT_MS)
+        }
         if (cachedRequest == null) {
             requestAd(activity.applicationContext, placement, request)
         }
@@ -257,6 +285,7 @@ object NativeAdsUtils {
         val priorityId = placement.priorityId
 
         fun load(adId: String, fallbackId: String?) {
+            adFlow("native request ${placement.key} tier=${if (fallbackId != null) "2f" else "standard"}")
             AdmobFactory.INSTANCE.requestNativeAd(
                 context,
                 adId,

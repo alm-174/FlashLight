@@ -55,11 +55,7 @@ class LanguageActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarsPadding()
 
-        val placement = when {
-            fromSettings -> AdPlacement.NATIVE_ALL
-            viewModel.selectReloaded -> AdPlacement.NATIVE_LANGUAGE_SELECT
-            else -> AdPlacement.NATIVE_LANGUAGE
-        }
+        val placement = if (fromSettings) AdPlacement.NATIVE_ALL else AdPlacement.NATIVE_LANGUAGE
         NativeAdsUtils.bind(this, placement, binding.nativeContainer)
 
         setupTopBar()
