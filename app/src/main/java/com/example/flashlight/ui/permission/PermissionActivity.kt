@@ -61,12 +61,7 @@ class PermissionActivity : AppCompatActivity() {
         permissionAdReplaced =
             savedInstanceState?.getBoolean("permission_ad_replaced") == true
 
-        val placement = if (permissionAdReplaced) {
-            AdPlacement.NATIVE_PERMISSION_SELECT
-        } else {
-            AdPlacement.NATIVE_PERMISSION
-        }
-        NativeAdsUtils.bind(this, placement, binding.nativeContainer)
+        NativeAdsUtils.bind(this, AdPlacement.NATIVE_PERMISSION, binding.nativeContainer)
 
         setupViews()
         setupListeners()
