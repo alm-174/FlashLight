@@ -150,6 +150,7 @@ android {
 dependencies {
 
     implementation(project(":ads"))
+    implementation("com.adjust.sdk:adjust-android:5.5.0")
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

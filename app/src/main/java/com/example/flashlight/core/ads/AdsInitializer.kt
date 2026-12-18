@@ -8,6 +8,9 @@ import com.ads.admob.config.NetworkProvider
 import com.ads.admob.listener.AdmobCallBack
 import java.util.concurrent.atomic.AtomicBoolean
 import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 
 object AdsInitializer {
@@ -28,6 +31,13 @@ object AdsInitializer {
             return
         }
 
+        CoroutineScope(Dispatchers.Main).launch {
+            RemoteConfigLoader.awaitConfigForSdk()
+            startSdk(app, onReady)
+        }
+    }
+
+    private fun startSdk(app: Application, onReady: () -> Unit) {
         val adjust = AfAdjustConfig.Build(
             adjustToken = ADJUST_TOKEN,
             adRevenueKey = ADJUST_REVENUE_TOKEN,
@@ -50,10 +60,13 @@ object AdsInitializer {
                 override fun initialized() {
                     Log.d("AdsInitializer", "Admob initialized")
 
-                    isReady = true
-                    onReady()
-                    pending.forEach { it() }
-                    pending.clear()
+                    CoroutineScope(Dispatchers.Main).launch {
+                        RemoteConfigLoader.onAdjustInitialized()
+                        isReady = true
+                        onReady()
+                        pending.forEach { it() }
+                        pending.clear()
+                    }
                 }
             }
         )

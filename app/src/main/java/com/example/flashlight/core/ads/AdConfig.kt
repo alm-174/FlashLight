@@ -20,7 +20,7 @@ object AdConfig {
     fun defaultsJson(): String = JSONObject(DEFAULTS).toString()
 
     private val DEFAULTS: Map<String, Any> = buildMap {
-        put(KEY_CONFIG_ADS, false)
+        put(KEY_CONFIG_ADS, true)
         put(KEY_INTERVAL_INTER, 20_000L)
         put(KEY_SPLASH_TIMEOUT_MS, 25_000L)
         put(KEY_CLOSE_FULL_MS, 3_000L)
@@ -33,7 +33,7 @@ object AdConfig {
     private val values = DEFAULTS.toMutableMap()
 
     fun isPlacementEnabled(placement: AdPlacement): Boolean {
-        if (!isFullAds && !placement.normalOn) return false
+        if (!adsEnabled || (!isFullAds && !placement.normalOn)) return false
         return values[placement.key] as? Boolean ?: true
     }
 
@@ -41,21 +41,20 @@ object AdConfig {
         isPlacementEnabled(placement) &&
                 UserMessagingPlatform.getConsentInformation(context).canRequestAds()
 
-    /** Chỉ có tác dụng ở bản debug; đổi trong [AdsModeOverride.MODE]. */
-    val debugOverride: AdsMode get() = if (BuildConfig.DEBUG) AdsModeOverride.MODE else AdsMode.AUTO
+    val debugOverride: AdsMode
+        get() = if (BuildConfig.DEBUG) AdsModeOverride.DEBUG_FORCE else AdsMode.AUTO
 
-    internal val remoteFullAds: Boolean
-        get() = values[KEY_CONFIG_ADS] as Boolean
+    internal var attributedOrganicUser: Boolean = true
 
-    val isFullAds: Boolean
-        get() {
-            when (debugOverride) {
-                AdsMode.FORCE_NORMAL -> return false
-                AdsMode.FORCE_FULL -> return true
-                AdsMode.AUTO -> Unit
-            }
-            return remoteFullAds
+    val isOrganicUser: Boolean
+        get() = when (debugOverride) {
+            AdsMode.FORCE_NORMAL -> true
+            AdsMode.FORCE_FULL -> false
+            AdsMode.AUTO -> attributedOrganicUser
         }
+
+    val adsEnabled: Boolean get() = values[KEY_CONFIG_ADS] as Boolean
+    val isFullAds: Boolean get() = !isOrganicUser
 
     val interIntervalMs: Long get() = values[KEY_INTERVAL_INTER] as Long
     val splashTimeoutMs: Long get() = values[KEY_SPLASH_TIMEOUT_MS] as Long
@@ -76,12 +75,12 @@ object AdConfig {
 
 
     fun applyRemoteJson(raw: String) {
-        // (1) Chuỗi → JSONObject. Hỏng cú pháp thì thôi, giữ giá trị đang có
+        // JSON lỗi phải dùng mặc định của app, tránh giữ flag từ nhóm trước.
         val json = try {
             JSONObject(raw)
         } catch (e: JSONException) {
-            Log.w("Ads", "ads_config không phải JSON hợp lệ, dùng mặc định", e)
-            return
+            Log.w("Ads", "JSON cấu hình quảng cáo không hợp lệ, dùng mặc định", e)
+            JSONObject()
         }
 
         // (2) Duyệt từng key của DEFAULTS, lấy giá trị trong JSON theo đúng kiểu
@@ -97,7 +96,7 @@ object AdConfig {
                     else -> default
                 }
             } catch (e: JSONException) {
-                Log.w("Ads", "ads_config: '$key' sai kiểu, dùng mặc định", e)
+                Log.w("Ads", "Cấu hình quảng cáo: '$key' sai kiểu, dùng mặc định", e)
                 default
             }
         }
