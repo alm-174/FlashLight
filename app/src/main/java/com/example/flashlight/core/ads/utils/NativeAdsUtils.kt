@@ -7,6 +7,7 @@ import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -19,7 +20,6 @@ import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsInitializer
 import com.example.flashlight.core.ads.AppOpenResume
-import com.example.flashlight.core.ads.formatNativeCallToAction
 import com.example.flashlight.core.ui.applyBottomSystemBarsInset
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
@@ -347,5 +347,14 @@ object NativeAdsUtils {
         override fun onAdImpression() = Unit
         override fun onAdFailedToShow(adError: AdError) = Unit
         override fun populateNativeAd() = Unit
+    }
+}
+
+internal fun NativeAdView.formatNativeCallToAction() {
+    val button = callToActionView as? TextView ?: return
+    button.setAllCaps(false)
+    val label = button.text.toString()
+    if (label == "INSTALL") {
+        button.text = label.lowercase().replaceFirstChar(Char::uppercaseChar)
     }
 }

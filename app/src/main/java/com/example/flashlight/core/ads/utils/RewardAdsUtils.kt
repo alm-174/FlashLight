@@ -1,139 +1,165 @@
 package com.example.flashlight.core.ads.utils
 
 import android.app.Activity
-import android.content.Context
-import android.os.SystemClock
 import android.util.Log
+import androidx.annotation.MainThread
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import com.ads.admob.AdmobManager
-import com.ads.admob.admob.AdmobFactory
 import com.ads.admob.data.ContentAd
-import com.ads.admob.listener.RewardAdCallBack
+import com.ads.admob.helper.reward.RewardAdConfig
+import com.ads.admob.helper.reward.RewardAdHelper
+import com.ads.admob.listener.RewardAdRequestCallBack
+import com.ads.admob.listener.RewardAdShowCallBack
 import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AdsInitializer
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.rewarded.RewardItem
 
 object RewardAdsUtils {
     private const val TAG = "Ads"
-    private const val CACHE_LIFETIME_MS = 60 * 60 * 1_000L
 
-    private class CachedAd(val content: ContentAd.AdmobAd.ApRewardAd, val loadedAt: Long) {
-        fun isFresh(): Boolean = SystemClock.elapsedRealtime() - loadedAt < CACHE_LIFETIME_MS
-    }
-
-    private val cachedAds = mutableMapOf<AdPlacement, CachedAd>()
-    private val loading = mutableSetOf<AdPlacement>()
-
-    fun preload(context: Context, placement: AdPlacement) {
-        if (!canRequest(context, placement) || cachedAds[placement]?.isFresh() == true ||
-            !loading.add(placement)
-        ) return
-
-        cachedAds.remove(placement)
-        val appContext = context.applicationContext
-        val priorityId = placement.priorityId?.takeUnless { it == placement.unitId }
-
-        fun request(unitId: String, fallbackId: String?) {
-            AdmobFactory.INSTANCE.requestRewardAd(
-                context = appContext,
-                adId = unitId,
+    fun load(
+        activity: Activity,
+        placement: AdPlacement,
+        isLoadAndShow: Boolean = false,
+        onAdLoaded: (() -> Unit)? = null,
+        onAdLoadFail: (() -> Unit)? = null,
+    ) {
+        val helper = RewardAdHelper.getInstance(placement.key)
+        helper.setRewardAdConfig(
+            RewardAdConfig(
+                idAds = placement.unitId,
+                idAdsPriority = placement.priorityId?.takeUnless { it == placement.unitId },
+                canShowAds = AdConfig.isPlacementEnabled(placement),
+                canReloadAds = false,
                 adPlacement = placement.key,
-                adCallback = Callback(
-                    loaded = { data ->
-                        loading.remove(placement)
-                        if (data is ContentAd.AdmobAd.ApRewardAd && canRequest(appContext, placement)) {
-                            cachedAds[placement] = CachedAd(data, SystemClock.elapsedRealtime())
-                        }
-                    },
-                    failedToLoad = { error ->
-                        Log.w(TAG, "${placement.key} load lỗi: $error")
-                        if (fallbackId != null && canRequest(appContext, placement)) {
-                            request(fallbackId, fallbackId = null)
-                        } else {
-                            loading.remove(placement)
-                        }
-                    },
-                ),
+                reloadIfFirstFail = false,
             )
-        }
-
-        request(priorityId ?: placement.unitId, priorityId?.let { placement.unitId })
+        )
+        request(activity, placement, isLoadAndShow, onAdLoaded, onAdLoadFail)
     }
 
     fun show(
         activity: Activity,
+        lifecycleOwner: LifecycleOwner,
         placement: AdPlacement,
-        onFinish: (rewarded: Boolean) -> Unit,
+        action: () -> Unit,
     ) {
-        val done = onceWithValue(onFinish)
-        if (activity.isFinishing || activity.isDestroyed || !canRequest(activity, placement) ||
-            AdmobManager.isShowAdsFullScreen
-        ) {
-            done(false)
-            return
+        val complete = once(action)
+        RewardAdHelper.getInstance(placement.key).forceShowRewardAd(
+            activity,
+            lifecycleOwner,
+            object : RewardAdShowCallBack {
+                override fun onAdClose() = complete()
+
+                override fun onAdFailedToShow(adError: AdError) {
+                    Log.w(TAG, "${placement.key}: show failed: ${adError.message}")
+                    complete()
+                }
+            },
+        )
+    }
+
+    fun loadAndShow(
+        activity: Activity,
+        lifecycleOwner: LifecycleOwner,
+        placement: AdPlacement,
+        action: () -> Unit,
+    ) {
+        fun alive(): Boolean =
+            !activity.isFinishing && !activity.isDestroyed &&
+                    lifecycleOwner.lifecycle.currentState != Lifecycle.State.DESTROYED
+
+        fun resumed(): Boolean =
+            alive() && lifecycleOwner.lifecycle.currentState
+                .isAtLeast(Lifecycle.State.RESUMED)
+
+        if (!resumed()) return
+
+        val go = once {
+            if (alive()) action()
         }
 
-        val ad = cachedAds[placement]?.takeIf { it.isFresh() }?.content
-        val appContext = activity.applicationContext
-        if (ad == null) {
-            cachedAds.remove(placement)
-            done(false)
-            preload(appContext, placement)
+        if (!AdsInitializer.isReady || !AdConfig.canRequest(activity, placement)) {
+            go()
             return
         }
 
         if (!tryReserveFullscreenAd()) {
-            done(false)
+            go()
             return
         }
 
-        cachedAds.remove(placement)
-        var earned = false
-        val finish = onceWithValue<Boolean> { rewarded ->
-            releaseFullscreenAd()
-            done(rewarded)
-            preload(appContext, placement)
+        val release = once { releaseFullscreenAd() }
+        val observer = object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) {
+                release()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        val finish = once {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            release()
+            go()
         }
 
-        // Factory giữ listener doanh thu của thư viện và chuyển tiếp callback kiếm thưởng.
         try {
-            AdmobFactory.INSTANCE.showRewardAd(
+            load(
                 activity = activity,
-                rewardedAd = ad,
-                adCallback = Callback(
-                    earned = { earned = true },
-                    closed = { finish(earned) },
-                    failedToShow = { error ->
-                        Log.w(TAG, "${placement.key} show lỗi: $error")
-                        finish(false)
-                    },
-                ),
+                placement = placement,
+                isLoadAndShow = true,
+                onAdLoaded = {
+                    if (resumed() && AdConfig.canRequest(activity, placement)) {
+                        show(activity, lifecycleOwner, placement, action = finish)
+                    } else {
+                        finish()
+                    }
+                },
+                onAdLoadFail = finish,
             )
         } catch (error: RuntimeException) {
-            Log.w(TAG, "${placement.key} show lỗi", error)
-            finish(false)
+            Log.w(TAG, "${placement.key}: request failed", error)
+            finish()
         }
     }
 
-    private fun canRequest(context: Context, placement: AdPlacement): Boolean =
-        AdsInitializer.isReady && AdConfig.canRequest(context, placement)
+    private fun request(
+        activity: Activity,
+        placement: AdPlacement,
+        isLoadAndShow: Boolean,
+        onAdLoaded: (() -> Unit)?,
+        onAdLoadFail: (() -> Unit)?,
+    ) {
+        RewardAdHelper.getInstance(placement.key).requestRewardAds(
+            activity,
+            isLoadAndShow,
+            object : RewardAdRequestCallBack {
+                override fun onAdLoaded(data: ContentAd) {
+                    Log.d(TAG, "${placement.key}: onAdLoaded")
+                    onAdLoaded?.invoke()
+                }
 
-    private class Callback(
-        private val loaded: (ContentAd) -> Unit = {},
-        private val failedToLoad: (LoadAdError) -> Unit = {},
-        private val earned: () -> Unit = {},
-        private val closed: () -> Unit = {},
-        private val failedToShow: (AdError) -> Unit = {},
-    ) : RewardAdCallBack {
-        override fun onAdLoaded(data: ContentAd) = loaded(data)
-        override fun onAdFailedToLoad(loadAdError: LoadAdError) = failedToLoad(loadAdError)
-        override fun onUserEarnedReward(rewardItem: RewardItem?) = earned()
-        override fun onAdClose() = closed()
-        override fun onAdFailedToShow(adError: AdError) = failedToShow(adError)
-        override fun onAdClicked() = Unit
-        override fun onAdImpression() = Unit
-        override fun onRewardShow() = Unit
+                override fun onAdFailedToLoad(loadAdError: LoadAdError) {
+                    Log.w(TAG, "${placement.key}: load failed: ${loadAdError.message}")
+                    onAdLoadFail?.invoke()
+                }
+            },
+        )
     }
+}
+
+@MainThread
+private fun tryReserveFullscreenAd(): Boolean = synchronized(AdmobManager) {
+    if (AdmobManager.isShowAdsFullScreen) return@synchronized false
+    AdmobManager.adsShowFullScreen()
+    true
+}
+
+@MainThread
+private fun releaseFullscreenAd() {
+    synchronized(AdmobManager) { AdmobManager.adsFullScreenDismiss() }
 }

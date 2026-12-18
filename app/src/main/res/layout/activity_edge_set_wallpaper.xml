@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <com.example.flashlight.ui.edge.EdgeLightingView
+    <com.example.flashlight.ui.edge.view.EdgeLightingView
         android:id="@+id/edgePreview"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

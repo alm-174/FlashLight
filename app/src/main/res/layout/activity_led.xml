@@ -8,7 +8,7 @@
     android:layout_height="match_parent"
     android:background="@color/background"
     android:orientation="vertical"
-    tools:context=".ui.led.LedActivity">
+    tools:context=".ui.led.activity.LedActivity">
 
     <include
         android:id="@+id/header"
@@ -43,7 +43,7 @@
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop" />
 
-                <com.example.flashlight.ui.led.MarqueeView
+                <com.example.flashlight.ui.led.view.MarqueeView
                     android:id="@+id/previewMarquee"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />

@@ -71,7 +71,6 @@
                     android:layout_height="@dimen/home_header_button"
                     android:background="@drawable/bg_round_button"
                     android:contentDescription="@string/home_camera_cd"
-                    android:foreground="?attr/selectableItemBackgroundBorderless"
                     android:padding="10dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_camera" />
@@ -83,7 +82,6 @@
                     android:layout_marginStart="@dimen/home_header_button_gap"
                     android:background="@drawable/bg_round_button"
                     android:contentDescription="@string/home_settings_cd"
-                    android:foreground="?attr/selectableItemBackgroundBorderless"
                     android:padding="10dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_settings"

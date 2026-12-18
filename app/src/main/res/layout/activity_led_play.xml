@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@android:color/black"
-    tools:context=".ui.led.LedPlayActivity">
+    tools:context=".ui.led.activity.LedPlayActivity">
 
     <ImageView
         android:id="@+id/ivBackground"
@@ -16,7 +16,7 @@
         android:importantForAccessibility="no"
         android:scaleType="centerCrop" />
 
-    <com.example.flashlight.ui.led.MarqueeView
+    <com.example.flashlight.ui.led.view.MarqueeView
         android:id="@+id/marquee"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

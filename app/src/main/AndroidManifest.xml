@@ -51,7 +51,7 @@
         tools:targetApi="33">
 
         <activity
-            android:name=".ui.splash.SplashActivity"
+            android:name=".ui.splash.activity.SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.App.Starting">
             <intent-filter>
@@ -65,80 +65,80 @@
             android:exported="false" />
 
         <activity
-            android:name=".ui.language.LanguageActivity"
+            android:name=".ui.language.activity.LanguageActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.onboarding.OnboardingActivity"
+            android:name=".ui.onboarding.activity.OnboardingActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.permission.PermissionActivity"
+            android:name=".ui.permission.activity.PermissionActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.home.HomeActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.flash.FlashActivity"
+            android:name=".ui.home.activity.HomeActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.settings.SettingsActivity"
+            android:name=".ui.flash.activity.FlashActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.ads.NativeFullAfterInterActivity"
+            android:name=".ui.settings.activity.SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.ads.activity.NativeFullAfterInterActivity"
             android:exported="false"
             android:theme="@style/Theme.App.NativeFullAfterInter" />
 
         <activity
-            android:name=".ui.screenlight.ScreenLightActivity"
+            android:name=".ui.screenlight.activity.ScreenLightActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.screenlight.ScreenLightPlayActivity"
+            android:name=".ui.screenlight.activity.ScreenLightPlayActivity"
             android:exported="false"
             android:theme="@style/Theme.App.Fullscreen" />
 
         <activity
-            android:name=".ui.led.LedActivity"
+            android:name=".ui.led.activity.LedActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.led.LedPlayActivity"
+            android:name=".ui.led.activity.LedPlayActivity"
             android:exported="false"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.App.Fullscreen" />
 
         <activity
-            android:name=".ui.nointernet.NoInternetActivity"
+            android:name=".ui.nointernet.activity.NoInternetActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.alert.FlashAlertActivity"
+            android:name=".ui.alert.activity.FlashAlertActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.alert.AlertDetailActivity"
+            android:name=".ui.alert.activity.AlertDetailActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.alert.AlertTestActivity"
+            android:name=".ui.alert.activity.AlertTestActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.camera.CameraActivity"
+            android:name=".ui.camera.activity.CameraActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.alert.SelectAppActivity"
+            android:name=".ui.alert.activity.SelectAppActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.edge.EdgeLightingActivity"
+            android:name=".ui.edge.activity.EdgeLightingActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.edge.EdgeSetWallpaperActivity"
+            android:name=".ui.edge.activity.EdgeSetWallpaperActivity"
             android:exported="false" />
 
         <service
@@ -161,7 +161,7 @@
         </service>
 
         <service
-            android:name=".ui.edge.EdgeOverlayService"
+            android:name=".ui.edge.service.EdgeOverlayService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property

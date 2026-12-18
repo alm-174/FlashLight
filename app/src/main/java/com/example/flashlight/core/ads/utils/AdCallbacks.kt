@@ -10,10 +10,3 @@ internal fun once(block: () -> Unit): () -> Unit {
         }
     }
 }
-
-internal fun <T> onceWithValue(block: (T) -> Unit): (T) -> Unit {
-    val called = AtomicBoolean(false)
-    return { value ->
-        if (called.compareAndSet(false, true)) block(value)
-    }
-}

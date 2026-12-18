@@ -5,7 +5,7 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.InterAdsUtils
-import com.example.flashlight.ui.ads.NativeFullAfterInterActivity
+import com.example.flashlight.ui.ads.activity.NativeFullAfterInterActivity
 
 fun AppCompatActivity.setupInterBackToHome(backButton: View) {
     val placement = AdPlacement.INTER_BACK

@@ -2,14 +2,17 @@ package com.example.flashlight.core.ads
 
 import android.app.Activity
 import android.app.Application
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.ads.admob.AdmobManager
 import com.ads.admob.helper.appoppen.AppResumeAdConfig
 import com.ads.admob.helper.appoppen.AppResumeAdHelper
-import com.example.flashlight.ui.ads.NativeFullAfterInterActivity
-import com.example.flashlight.ui.splash.SplashActivity
+import com.example.flashlight.ui.ads.activity.NativeFullAfterInterActivity
+import com.example.flashlight.ui.splash.activity.SplashActivity
 import com.google.android.gms.ads.AdActivity
 
 object AppOpenResume : Application.ActivityLifecycleCallbacks {
@@ -116,4 +119,18 @@ object AppOpenResume : Application.ActivityLifecycleCallbacks {
     override fun onActivityStopped(activity: Activity) = Unit
     override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
     override fun onActivityDestroyed(activity: Activity) = Unit
+}
+
+/**
+ * Mở một màn NGOÀI app (cài đặt, chia sẻ, Play Store, email, trình duyệt...).
+ * Tự báo AppOpenResume bỏ qua lần quay lại tới.
+ */
+fun Activity.startOutsideApp(intent: Intent) {
+    AppOpenResume.skipNext()
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        AppOpenResume.cancelSkip()        // không mở được → người dùng không rời app
+        Log.w("Ads", "Không mở được: $intent", e)
+    }
 }

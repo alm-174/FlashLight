@@ -25,7 +25,6 @@ import com.ads.admob.listener.NativeAdCallback
 import com.example.flashlight.core.ads.AdConfig
 import com.example.flashlight.core.ads.AdPlacement
 import com.example.flashlight.core.ads.AppOpenResume
-import com.example.flashlight.core.ads.formatNativeCallToAction
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
@@ -116,7 +115,6 @@ object SplashAdsFlow {
         }
         var interClosed = false
         val done = once {
-            stopNative()
             interHelper.cancel()
             if (!activity.isFinishing && !activity.isDestroyed) onDone(interClosed)
         }
@@ -167,8 +165,7 @@ object SplashAdsFlow {
         nativeHelper?.requestAds(NativeAdParam.Request)
 
         activity.lifecycleScope.launch {
-            if (nativeHelper != null) {
-                waitForNativeDisplay(activity, nativeHelper, nativeContainer)
+            if (nativeHelper != null && !waitForNativeDisplay(activity, nativeHelper, nativeContainer)) {
                 stopNative()
             }
             // The Splash helper caches loaded ads without forwarding onAdLoaded.
@@ -209,7 +206,7 @@ object SplashAdsFlow {
         activity: ComponentActivity,
         nativeHelper: NativeAdHelper,
         container: FrameLayout,
-    ) = coroutineScope {
+    ): Boolean = coroutineScope {
         val firstFrame = CompletableDeferred<Boolean>()
         val displayFinished = CompletableDeferred<Unit>()
         val visibilityJob = launch {
@@ -237,6 +234,7 @@ object SplashAdsFlow {
             } else if (rendered == null) {
                 Log.d("Ads", "skip native_splash: no rendered ad after ${NATIVE_FRAME_TIMEOUT_MS}ms")
             }
+            rendered == true
         } finally {
             visibilityJob.cancel()
         }

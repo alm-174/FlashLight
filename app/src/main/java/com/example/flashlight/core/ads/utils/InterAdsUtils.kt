@@ -3,6 +3,7 @@ package com.example.flashlight.core.ads
 import android.app.Activity
 import android.util.Log
 import androidx.lifecycle.LifecycleOwner
+import com.ads.admob.admob.AdmobFactory
 import com.ads.admob.data.ContentAd
 import com.ads.admob.helper.interstitial.InterstitialAdConfig
 import com.ads.admob.helper.interstitial.InterstitialAdsHelper
@@ -77,7 +78,12 @@ object InterAdsUtils {
         onShow: (() -> Unit)? = null,
         action: () -> Unit,
     ) {
-        if (!AdConfig.isPlacementEnabled(placement)) {
+        if (!AdsInitializer.isReady || !AdConfig.isPlacementEnabled(placement)) {
+            action.invoke()
+            return
+        }
+        if (!AdmobFactory.INSTANCE.isShowAdsIntervalValid()) {
+            Log.d(TAG, "${placement.key}: skip load, interstitial interval not reached")
             action.invoke()
             return
         }

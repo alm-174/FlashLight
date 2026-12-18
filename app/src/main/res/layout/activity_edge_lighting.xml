@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/background"
-    tools:context=".ui.edge.EdgeLightingActivity">
+    tools:context=".ui.edge.activity.EdgeLightingActivity">
 
     <LinearLayout
         android:id="@+id/rootEdge"
@@ -126,7 +126,7 @@
 
                 <!-- ========== RUN STYLE ========== -->
 
-                <com.example.flashlight.ui.edge.EdgeLightingView
+                <com.example.flashlight.ui.edge.view.EdgeLightingView
                     android:id="@+id/edgePreview"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
