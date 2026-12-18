@@ -56,14 +56,7 @@ object NativeAdsUtils {
         )
         val nativeView = host.getChildAt(0) as? NativeAdView ?: return false
         nativeView.formatNativeCallToAction()
-        if (layout == NativeLayout.FULL) {
-            nativeView.adChoicesView = nativeView.findViewById<AdChoicesView>(R.id.ad_choices)
-            nativeView.mediaView?.setImageScaleType(ImageView.ScaleType.CENTER_CROP)
-            nativeView.findViewById<ImageView>(R.id.ad_app_icon)?.clipToOutline = true
-            // Native full tràn viền: thẻ thông tin ở đáy phải tự cộng chiều cao nav bar
-            // (các màn chứa nó không padding, vì media cần tràn xuống tận đáy).
-            nativeView.findViewById<View>(R.id.ad_bottom_card)?.applyBottomSystemBarsInset()
-        }
+        if (layout == NativeLayout.FULL) styleFullNativeView(nativeView)
 
         container.removeAllViews()
         container.addView(
@@ -76,6 +69,15 @@ object NativeAdsUtils {
         )
         container.isVisible = true
         return true
+    }
+
+    internal fun styleFullNativeView(nativeView: NativeAdView) {
+        nativeView.adChoicesView = nativeView.findViewById<AdChoicesView>(R.id.ad_choices)
+        nativeView.mediaView?.setImageScaleType(ImageView.ScaleType.CENTER_CROP)
+        nativeView.findViewById<ImageView>(R.id.ad_app_icon)?.clipToOutline = true
+        // Native full tràn viền: thẻ thông tin ở đáy phải tự cộng chiều cao nav bar
+        // (các màn chứa nó không padding, vì media cần tràn xuống tận đáy).
+        nativeView.findViewById<View>(R.id.ad_bottom_card)?.applyBottomSystemBarsInset()
     }
 
     fun unbind(container: FrameLayout) {

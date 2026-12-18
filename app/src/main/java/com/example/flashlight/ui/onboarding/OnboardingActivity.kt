@@ -2,6 +2,7 @@ package com.example.flashlight.ui.onboarding
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
@@ -9,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -37,6 +39,13 @@ class OnboardingActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOnboardingBinding
     private val viewModel: OnboardingViewModel by viewModels()
     private var isNavigating = false
+    private var swipeOrigin: Int? = null
+    private var deferredBackwardDestination: Int? = null
+    private var leavingBackwardFullBySwipe = false
+    private val usedBackwardPairs = mutableSetOf<Int>()
+    private var backwardFull: ObdPage.AdFull? = null
+    private var backwardFullShown = false
+    private var closingBackwardFull = false
 
     @Inject
     lateinit var networkMonitor: NetworkMonitor
@@ -65,6 +74,7 @@ class OnboardingActivity : AppCompatActivity() {
             pages.add(ObdPage.Content(index, page))
         }
 
+        savedInstanceState?.getIntArray(STATE_BACKWARD_PAIRS)?.let { usedBackwardPairs.addAll(it.toList()) }
         setupViewPager(savedInstanceState?.getInt(STATE_CONTENT_PAGE) ?: 0)
         updateForPage(binding.viewPager.currentItem)
         setupButtons()
@@ -91,9 +101,52 @@ class OnboardingActivity : AppCompatActivity() {
 
                 override fun onPageSelected(position: Int) {
                     AppOpenResume.blockedByScreen =
-                        pagerAdapter.isNativeFullPage(position)
+                        backwardFull != null || pagerAdapter.isNativeFullPage(position)
+                    val active = backwardFull
+                    if (active != null && pages.getOrNull(position) != active) {
+                        if (leavingBackwardFullBySwipe) {
+                            finishBackwardFull(active.placement, "user skipped")
+                        }
+                        return
+                    }
 
-                    updateForPage(position)
+                    if (backwardSwipeDestination(pages.getOrNull(position)) == null) {
+                        updateForPage(position)
+                    }
+                }
+
+                override fun onPageScrollStateChanged(state: Int) {
+                    if (!DEMO_OBD_BACKWARD_FULL) return
+                    val pager = binding.viewPager
+                    when (state) {
+                        ViewPager2.SCROLL_STATE_DRAGGING -> {
+                            deferredBackwardDestination = null
+                            swipeOrigin = (pages.getOrNull(pager.currentItem) as? ObdPage.Content)?.index
+                            backwardFull?.let {
+                                leavingBackwardFullBySwipe = true
+                                if (!backwardFullShown) finishBackwardFull(it.placement, "user skipped")
+                            }
+                        }
+                        ViewPager2.SCROLL_STATE_IDLE -> {
+                            val selected = pages.getOrNull(pager.currentItem)
+                            val destination = backwardSwipeDestination(selected)
+                            swipeOrigin = null
+                            if (destination != null) {
+                                deferredBackwardDestination = destination
+                                pager.post {
+                                    if (deferredBackwardDestination == destination &&
+                                        !isFinishing && !isDestroyed &&
+                                        pager.scrollState == ViewPager2.SCROLL_STATE_IDLE &&
+                                        pages.getOrNull(pager.currentItem) == selected
+                                    ) {
+                                        deferredBackwardDestination = null
+                                        showBackwardFull(destination)
+                                    }
+                                }
+                            }
+                        }
+                        ViewPager2.SCROLL_STATE_SETTLING -> Unit
+                    }
                 }
 
                 override fun onPageScrolled(
@@ -112,6 +165,99 @@ class OnboardingActivity : AppCompatActivity() {
             }
         )
     }
+
+    private fun backwardSwipeDestination(page: ObdPage?): Int? {
+        val origin = swipeOrigin ?: return null
+        val destination = origin - 1
+        val placement = fullPlacementAfter(destination) ?: return null
+        return when (page) {
+            is ObdPage.Content -> destination.takeIf { page.index == it }
+            is ObdPage.AdFull -> destination.takeIf {
+                page.backwardDestination == null && page.placement == placement
+            }
+            null -> null
+        }
+    }
+
+    internal fun isForwardFullOnBackwardSwipe(placement: AdPlacement): Boolean =
+        (backwardSwipeDestination(ObdPage.AdFull(placement)) != null ||
+            deferredBackwardDestination?.let(::fullPlacementAfter) == placement ||
+            backwardFull?.placement == placement) &&
+            pages.getOrNull(binding.viewPager.currentItem) == ObdPage.AdFull(placement)
+
+    private fun showBackwardFull(destination: Int) {
+        if (backwardFull != null) return
+        val placement = fullPlacementAfter(destination) ?: return
+        val pager = binding.viewPager
+        val destinationPosition = contentPosition(destination)
+        if (destinationPosition < 0) return
+        if (destination in usedBackwardPairs || !AdConfig.isFullAds ||
+            !AdConfig.isPlacementEnabled(placement) || !AdConfig.canRequest(this, placement)
+        ) {
+            if (pager.currentItem == destinationPosition) updateForPage(destinationPosition)
+            else pager.setCurrentItem(destinationPosition, false)
+            return
+        }
+
+        val insertAt = contentPosition(destination + 1)
+        if (insertAt < 0) return
+        usedBackwardPairs.add(destination)
+        val page = ObdPage.AdFull(placement, backwardDestination = destination)
+        backwardFull = page
+        backwardFullShown = false
+        AppOpenResume.blockedByScreen = true
+        pages.add(insertAt, page)
+        pagerAdapter.notifyItemInserted(insertAt)
+        pager.setCurrentItem(insertAt, false)
+    }
+
+    internal fun markBackwardFullShown(placement: AdPlacement): Boolean {
+        val active = backwardFull ?: return false
+        if (active.placement != placement || closingBackwardFull ||
+            pages.getOrNull(binding.viewPager.currentItem) != active
+        ) return false
+        backwardFullShown = true
+        return true
+    }
+
+    internal fun finishBackwardFull(placement: AdPlacement, reason: String) {
+        val page = backwardFull ?: return
+        val destination = page.backwardDestination ?: return
+        if (page.placement != placement || closingBackwardFull) return
+        closingBackwardFull = true
+        val pager = binding.viewPager
+        pager.post {
+            if (isFinishing || isDestroyed) return@post
+            swipeOrigin = null
+            val adPosition = pages.indexOf(page)
+            if (adPosition >= 0) {
+                pages.removeAt(adPosition)
+                pagerAdapter.notifyItemRemoved(adPosition)
+            }
+            val destinationPosition = contentPosition(destination)
+            pager.setCurrentItem(destinationPosition, false)
+
+            // ViewPager2 can snap to a neighbor when it reconciles a removed current item.
+            pager.doOnLayout {
+                pager.post landing@{
+                    if (isFinishing || isDestroyed) return@landing
+                    val target = contentPosition(destination)
+                    backwardFull = null
+                    backwardFullShown = false
+                    closingBackwardFull = false
+                    leavingBackwardFullBySwipe = false
+                    if (pager.currentItem != target) pager.setCurrentItem(target, false)
+                    setSwipeEnabled(true)
+                    updateForPage(target)
+                    AppOpenResume.blockedByScreen = false
+                    Log.d("Ads", "obd backward full: pair=${page.pairName} $reason → OBD${destination + 1}")
+                }
+            }
+        }
+    }
+
+    private fun contentPosition(index: Int): Int =
+        pages.indexOfFirst { it is ObdPage.Content && it.index == index }
 
     private fun updateForPage(position: Int) {
         when (val page = pages.getOrNull(position)) {
@@ -144,13 +290,15 @@ class OnboardingActivity : AppCompatActivity() {
         NativeAdsUtils.bind(this, placements[contentIndex], containers[contentIndex])
     }
 
+    private fun fullPlacementAfter(contentIndex: Int): AdPlacement? = when (contentIndex) {
+        0 -> AdPlacement.NATIVE_OBD12_FULL
+        1 -> AdPlacement.NATIVE_OBD23_FULL
+        2 -> AdPlacement.NATIVE_OBD34_FULL
+        else -> null
+    }
+
     private fun preloadFullAfter(contentIndex: Int) {
-        val placement = when (contentIndex) {
-            0 -> AdPlacement.NATIVE_OBD12_FULL
-            1 -> AdPlacement.NATIVE_OBD23_FULL
-            2 -> AdPlacement.NATIVE_OBD34_FULL
-            else -> return
-        }
+        val placement = fullPlacementAfter(contentIndex) ?: return
         if (!AdConfig.canRequest(this, placement) || !waitingForFull.add(placement)) return
 
         NativeFullAds.preload(this, placement)
@@ -182,7 +330,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     fun goNextFromFull(placement: AdPlacement) {
         val current = pages.getOrNull(binding.viewPager.currentItem) as? ObdPage.AdFull ?: return
-        if (current.placement == placement) goNext()
+        if (current.placement == placement && current.backwardDestination == null) goNext()
     }
 
     // ---------- Nút ----------
@@ -213,6 +361,15 @@ class OnboardingActivity : AppCompatActivity() {
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                val active = backwardFull
+                if (active != null) {
+                    if (binding.viewPager.isUserInputEnabled) {
+                        finishBackwardFull(active.placement, "user skipped")
+                    }
+                    return
+                }
+                swipeOrigin = null
+                deferredBackwardDestination = null
                 // Đang ở trang quảng cáo và chưa hết đếm ngược → không cho thoát
                 if (!binding.viewPager.isUserInputEnabled) return
 
@@ -272,10 +429,10 @@ class OnboardingActivity : AppCompatActivity() {
         }
 
         val alreadyInserted = pages.any {
-            it is ObdPage.AdFull && it.placement == placement
+            it is ObdPage.AdFull && it.placement == placement && it.backwardDestination == null
         }
 
-        if (alreadyInserted ||
+        if (backwardFull != null || alreadyInserted ||
             insertAt <= binding.viewPager.currentItem ||
             binding.viewPager.scrollState != ViewPager2.SCROLL_STATE_IDLE ||
             !NativeFullAds.isReady(this, placement)
@@ -289,7 +446,9 @@ class OnboardingActivity : AppCompatActivity() {
         val current = binding.viewPager.currentItem
         val content = (pages.getOrNull(current) as? ObdPage.Content)
             ?: pages.drop(current + 1).filterIsInstance<ObdPage.Content>().firstOrNull()
-        outState.putInt(STATE_CONTENT_PAGE, content?.index ?: contentPages.lastIndex)
+        val restoreIndex = backwardFull?.backwardDestination ?: content?.index ?: contentPages.lastIndex
+        outState.putInt(STATE_CONTENT_PAGE, restoreIndex)
+        outState.putIntArray(STATE_BACKWARD_PAIRS, usedBackwardPairs.toIntArray())
         super.onSaveInstanceState(outState)
     }
 
@@ -299,7 +458,9 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private companion object {
+        const val DEMO_OBD_BACKWARD_FULL = true
         const val STATE_CONTENT_PAGE = "obd_content_page"
+        const val STATE_BACKWARD_PAIRS = "obd_backward_pairs"
         const val FULL_PRELOAD_WINDOW_MS = 10_000L
         const val FULL_PRELOAD_CHECK_MS = 100L
     }

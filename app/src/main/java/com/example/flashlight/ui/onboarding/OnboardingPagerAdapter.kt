@@ -22,7 +22,7 @@ class OnboardingPagerAdapter(
             }
 
             is ObdPage.AdFull -> {
-                NativeFullPageFragment.newInstance(page.placement)
+                NativeFullPageFragment.newInstance(page.placement, page.backwardDestination)
             }
         }
     }
@@ -30,7 +30,10 @@ class OnboardingPagerAdapter(
     override fun getItemId(position: Int): Long =
         when (val page = pages[position]) {
             is ObdPage.Content -> page.index.toLong()
-            is ObdPage.AdFull -> 100L + page.placement.ordinal
+            is ObdPage.AdFull -> {
+                val offset = if (page.backwardDestination == null) 100L else 200L
+                offset + page.placement.ordinal
+            }
         }
 
     override fun containsItem(itemId: Long): Boolean =

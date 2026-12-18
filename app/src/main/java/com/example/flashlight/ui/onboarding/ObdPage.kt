@@ -7,5 +7,10 @@ sealed class ObdPage {
     data class Content(val index: Int, val page: OnboardingPage) : ObdPage()
 
     /** Trang native full */
-    data class AdFull(val placement: AdPlacement) : ObdPage()
+    data class AdFull(
+        val placement: AdPlacement,
+        val backwardDestination: Int? = null,
+    ) : ObdPage() {
+        val pairName: String get() = placement.key.removePrefix("native_obd").removeSuffix("_full")
+    }
 }
