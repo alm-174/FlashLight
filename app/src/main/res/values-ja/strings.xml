@@ -168,6 +168,7 @@
     <string name="settings_share">シェア</string>
     <string name="settings_rate">アプリを評価</string>
     <string name="settings_privacy">プライバシーポリシー</string>
+    <string name="settings_privacy_options">プライバシー オプション</string>
     <string name="settings_policy">ポリシー設定</string>
 
     <!-- Rate dialog: 0-5 stars -->
@@ -201,4 +202,8 @@
     <string name="language_fr">フランス語</string>
     <string name="language_it">イタリア語</string>
     <string name="language_in">インドネシア語</string>
+    <string name="edge_set_wallpaper">壁紙を設定</string>
+    <string name="edge_wallpaper_preview">プレビュー</string>
+    <string name="edge_wallpaper_exit_preview">壁紙の操作ボタンを表示</string>
+    <string name="edge_wallpaper_save_failed">エッジ照明の設定を保存できませんでした</string>
 </resources>

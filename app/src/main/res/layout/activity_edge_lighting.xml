@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/background"
-    tools:context=".ui.edge.EdgeLightingActivity">
+    tools:context=".ui.edge.activity.EdgeLightingActivity">
 
     <LinearLayout
         android:id="@+id/rootEdge"
@@ -126,7 +126,7 @@
 
                 <!-- ========== RUN STYLE ========== -->
 
-                <com.example.flashlight.ui.edge.EdgeLightingView
+                <com.example.flashlight.ui.edge.view.EdgeLightingView
                     android:id="@+id/edgePreview"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -165,43 +165,17 @@
                         android:layout_marginTop="9dp"
                         android:orientation="horizontal">
 
-                        <FrameLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="4dp">
+                        <TextView
+                            android:id="@+id/runRun"
+                            style="@style/Ft.RunStyle"
+                            android:layout_marginEnd="4dp"
+                            android:text="@string/edge_run_run" />
 
-                            <TextView
-                                android:id="@+id/runRun"
-                                style="@style/Ft.RunStyle"
-                                android:layout_width="match_parent"
-                                android:layout_marginStart="0dp"
-                                android:layout_marginEnd="0dp"
-                                android:text="@string/edge_run_run" />
-
-                            <include
-                                android:id="@+id/badgeRunRun"
-                                layout="@layout/view_ad_badge_run" />
-                        </FrameLayout>
-
-                        <FrameLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="4dp">
-
-                            <TextView
-                                android:id="@+id/runRRun"
-                                style="@style/Ft.RunStyle"
-                                android:layout_width="match_parent"
-                                android:layout_marginStart="0dp"
-                                android:layout_marginEnd="0dp"
-                                android:text="@string/edge_run_r_run" />
-
-                            <include
-                                android:id="@+id/badgeRunRRun"
-                                layout="@layout/view_ad_badge_run" />
-                        </FrameLayout>
+                        <TextView
+                            android:id="@+id/runRRun"
+                            style="@style/Ft.RunStyle"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/edge_run_r_run" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -210,43 +184,17 @@
                         android:layout_marginTop="9dp"
                         android:orientation="horizontal">
 
-                        <FrameLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="4dp">
+                        <TextView
+                            android:id="@+id/runCrawler"
+                            style="@style/Ft.RunStyle"
+                            android:layout_marginEnd="4dp"
+                            android:text="@string/edge_run_crawler" />
 
-                            <TextView
-                                android:id="@+id/runCrawler"
-                                style="@style/Ft.RunStyle"
-                                android:layout_width="match_parent"
-                                android:layout_marginStart="0dp"
-                                android:layout_marginEnd="0dp"
-                                android:text="@string/edge_run_crawler" />
-
-                            <include
-                                android:id="@+id/badgeRunCrawler"
-                                layout="@layout/view_ad_badge_run" />
-                        </FrameLayout>
-
-                        <FrameLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="4dp">
-
-                            <TextView
-                                android:id="@+id/runRCrawler"
-                                style="@style/Ft.RunStyle"
-                                android:layout_width="match_parent"
-                                android:layout_marginStart="0dp"
-                                android:layout_marginEnd="0dp"
-                                android:text="@string/edge_run_r_crawler" />
-
-                            <include
-                                android:id="@+id/badgeRunRCrawler"
-                                layout="@layout/view_ad_badge_run" />
-                        </FrameLayout>
+                        <TextView
+                            android:id="@+id/runRCrawler"
+                            style="@style/Ft.RunStyle"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/edge_run_r_crawler" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -255,43 +203,17 @@
                         android:layout_marginTop="9dp"
                         android:orientation="horizontal">
 
-                        <FrameLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="4dp">
+                        <TextView
+                            android:id="@+id/runSnake"
+                            style="@style/Ft.RunStyle"
+                            android:layout_marginEnd="4dp"
+                            android:text="@string/edge_run_snake" />
 
-                            <TextView
-                                android:id="@+id/runSnake"
-                                style="@style/Ft.RunStyle"
-                                android:layout_width="match_parent"
-                                android:layout_marginStart="0dp"
-                                android:layout_marginEnd="0dp"
-                                android:text="@string/edge_run_snake" />
-
-                            <include
-                                android:id="@+id/badgeRunSnake"
-                                layout="@layout/view_ad_badge_run" />
-                        </FrameLayout>
-
-                        <FrameLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="4dp">
-
-                            <TextView
-                                android:id="@+id/runRSnake"
-                                style="@style/Ft.RunStyle"
-                                android:layout_width="match_parent"
-                                android:layout_marginStart="0dp"
-                                android:layout_marginEnd="0dp"
-                                android:text="@string/edge_run_r_snake" />
-
-                            <include
-                                android:id="@+id/badgeRunRSnake"
-                                layout="@layout/view_ad_badge_run" />
-                        </FrameLayout>
+                        <TextView
+                            android:id="@+id/runRSnake"
+                            style="@style/Ft.RunStyle"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/edge_run_r_snake" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -439,55 +361,29 @@
                         android:layout_width="match_parent"
                         android:text="@string/ft_apply" />
 
-                    <TextView
-                        android:id="@+id/tvAdBadge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="top|end"
-                        android:background="@drawable/bg_ad_badge"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="2dp"
-                        android:text="@string/ft_ad"
-                        android:textColor="#FFFFFF"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
                 </FrameLayout>
 
 
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
+
         <FrameLayout
-            android:id="@+id/collapseWrapper"
+            android:id="@+id/bannerContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="15dp"
-            android:layout_marginEnd="15dp"
-            android:layout_marginBottom="8dp"
-            android:background="@drawable/bg_native_ad">
+            android:visibility="gone">
 
             <FrameLayout
-                android:id="@+id/collapseSlot"
+                android:id="@+id/bannerContent"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp">
+                android:layout_height="wrap_content">
 
-                <include layout="@layout/native_loading_collapse" />
+                <include
+                    android:id="@id/shimmer_container_banner"
+                    layout="@layout/shimmer_row_paid" />
+
             </FrameLayout>
-
-            <ImageView
-                android:id="@+id/btnCloseCollapse"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="4dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/common_close"
-                android:padding="4dp"
-                android:src="@drawable/ic_close"
-                android:visibility="gone"
-                app:tint="@color/black" />
 
         </FrameLayout>
     </LinearLayout>

@@ -168,6 +168,7 @@
     <string name="settings_share">Compartilhar</string>
     <string name="settings_rate">Avaliar app</string>
     <string name="settings_privacy">Política de privacidade</string>
+    <string name="settings_privacy_options">Opções de privacidade</string>
     <string name="settings_policy">Configuração de política</string>
 
     <!-- Rate dialog: 0-5 stars -->
@@ -201,4 +202,8 @@
     <string name="language_fr">Francês</string>
     <string name="language_it">Italiano</string>
     <string name="language_in">Indonésio</string>
+    <string name="edge_set_wallpaper">Definir papel de parede</string>
+    <string name="edge_wallpaper_preview">Prévia</string>
+    <string name="edge_wallpaper_exit_preview">Mostrar controles do papel de parede</string>
+    <string name="edge_wallpaper_save_failed">Não foi possível salvar as configurações da iluminação das bordas</string>
 </resources>

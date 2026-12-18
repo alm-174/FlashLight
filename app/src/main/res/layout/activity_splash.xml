@@ -29,10 +29,12 @@
         android:layout_height="@dimen/splash_logo_size"
         android:contentDescription="@string/splash_title"
         android:src="@drawable/bg_splash_logo_placeholder"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/tvAppName"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.34"
+        app:layout_constraintVertical_chainStyle="packed" />
 
     <!-- App name -->
     <TextView
@@ -44,44 +46,73 @@
         android:textColor="@color/text_primary"
         android:textSize="@dimen/splash_title_size"
         app:fontFamily="@font/pathway_extreme_bold"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/ivLogo" />
 
-    <LinearLayout
-        android:id="@+id/splashAdLoading"
+    <TextView
+        android:id="@+id/tvProgress"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="100dp"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        android:layout_marginBottom="4dp"
+        android:text="0%"
+        android:textColor="@android:color/white"
+        android:textSize="16sp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        app:fontFamily="@font/google_sans_medium"
+        app:layout_constraintBottom_toTopOf="@id/progressSplash"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-        <ProgressBar
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:indeterminate="true" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/splash_ad_notice"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-
-    </LinearLayout>
-
-    <!-- Banner quảng cáo dưới đáy -->
-    <FrameLayout
-        android:id="@+id/bannerContainer"
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progressSplash"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:minHeight="50dp"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="8dp"
+        android:max="100"
+        app:trackThickness="6dp"
+        app:trackCornerRadius="20dp"
+        app:indicatorColor="@color/primary"
+        app:trackColor="@android:color/white"
+        app:indicatorTrackGapSize="0dp"
+        app:trackStopIndicatorSize="0dp"
+        app:layout_constraintBottom_toTopOf="@id/tvAdNotice"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/tvAdNotice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="@string/splash_ad_notice"
+        android:textColor="@android:color/white"
+        android:textSize="14sp"
+        app:fontFamily="@font/google_sans_regular"
+        app:layout_constraintBottom_toTopOf="@id/nativeSplashSlot"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <FrameLayout
+        android:id="@+id/nativeSplashSlot"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <FrameLayout
+            android:id="@+id/nativeSplashContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:visibility="gone" />
+    </FrameLayout>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -168,6 +168,7 @@
     <string name="settings_share">Bagikan</string>
     <string name="settings_rate">Beri Nilai Aplikasi</string>
     <string name="settings_privacy">Kebijakan Privasi</string>
+    <string name="settings_privacy_options">Opsi privasi</string>
     <string name="settings_policy">Pengaturan Kebijakan</string>
 
     <!-- Rate dialog: 0-5 stars -->
@@ -201,4 +202,8 @@
     <string name="language_fr">Prancis</string>
     <string name="language_it">Italia</string>
     <string name="language_in">Indonesia</string>
+    <string name="edge_set_wallpaper">Atur wallpaper</string>
+    <string name="edge_wallpaper_preview">Pratinjau</string>
+    <string name="edge_wallpaper_exit_preview">Tampilkan kontrol wallpaper</string>
+    <string name="edge_wallpaper_save_failed">Setelan pencahayaan tepi tidak dapat disimpan</string>
 </resources>

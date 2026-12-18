@@ -71,7 +71,6 @@
                     android:layout_height="@dimen/home_header_button"
                     android:background="@drawable/bg_round_button"
                     android:contentDescription="@string/home_camera_cd"
-                    android:foreground="?attr/selectableItemBackgroundBorderless"
                     android:padding="10dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_camera" />
@@ -83,7 +82,6 @@
                     android:layout_marginStart="@dimen/home_header_button_gap"
                     android:background="@drawable/bg_round_button"
                     android:contentDescription="@string/home_settings_cd"
-                    android:foreground="?attr/selectableItemBackgroundBorderless"
                     android:padding="10dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_settings"
@@ -425,10 +423,8 @@
                 android:id="@+id/nativeContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/ft_card_gap">
-
-                <include layout="@layout/native_loading_medium" />
-            </FrameLayout>
+                android:layout_marginTop="@dimen/ft_card_gap"
+                android:visibility="gone" />
 
             <!-- ========== THẺ SCREENLIGHT ========== -->
             <LinearLayout
@@ -744,12 +740,4 @@
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <FrameLayout
-        android:id="@+id/bannerContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="50dp" />
-
-
 </LinearLayout>

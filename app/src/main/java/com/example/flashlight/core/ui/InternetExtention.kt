@@ -10,7 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.flashlight.core.network.NetworkMonitor
-import com.example.flashlight.ui.nointernet.NoInternetDialog
+import com.example.flashlight.ui.nointernet.dialog.NoInternetDialog
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch

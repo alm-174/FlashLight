@@ -8,7 +8,7 @@
     android:layout_height="match_parent"
     android:background="@color/background"
     android:orientation="vertical"
-    tools:context=".ui.led.LedActivity">
+    tools:context=".ui.led.activity.LedActivity">
 
     <include
         android:id="@+id/header"
@@ -43,7 +43,7 @@
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop" />
 
-                <com.example.flashlight.ui.led.MarqueeView
+                <com.example.flashlight.ui.led.view.MarqueeView
                     android:id="@+id/previewMarquee"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
@@ -92,14 +92,6 @@
                     android:textSize="18sp" />
             </LinearLayout>
 
-            <FrameLayout
-                android:id="@+id/nativeContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/ft_card_gap">
-
-                <include layout="@layout/native_loading_medium" />
-            </FrameLayout>
 
             <!-- ========== FONT SIZE + SPEED ========== -->
             <LinearLayout
@@ -337,6 +329,16 @@
         android:id="@+id/bannerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="50dp" />
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/bannerContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <include layout="@layout/layout_banner_control" />
+
+        </FrameLayout>
+    </FrameLayout>
 
 </LinearLayout>

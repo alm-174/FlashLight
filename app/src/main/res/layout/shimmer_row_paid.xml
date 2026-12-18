@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/shimmerContainerNative"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:shimmer_auto_start="true"
+    app:shimmer_base_alpha="0.5"
+    app:shimmer_duration="1200">
+
+    <LinearLayout
+        android:id="@+id/ad_unit_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:minHeight="64dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="24dp">
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_native_skeleton"
+            android:backgroundTint="@color/white_20" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1">
+
+            <View
+                android:layout_width="96dp"
+                android:layout_height="12dp"
+                android:background="@drawable/bg_native_skeleton"
+                android:backgroundTint="@color/white_20" />
+
+            <View
+                android:layout_width="72dp"
+                android:layout_height="10dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_native_skeleton"
+                android:backgroundTint="@color/white_20" />
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_native_skeleton"
+            android:backgroundTint="@color/white_20" />
+
+    </LinearLayout>
+
+</com.facebook.shimmer.ShimmerFrameLayout>

@@ -15,7 +15,7 @@
         android:layout_marginVertical="32dp"
         android:importantForAccessibility="noHideDescendants"
         app:shimmer_auto_start="false"
-        app:shimmer_base_alpha="0.9"
+        app:shimmer_base_alpha="0.5"
         app:shimmer_highlight_alpha="1"
         app:shimmer_duration="1200">
 
